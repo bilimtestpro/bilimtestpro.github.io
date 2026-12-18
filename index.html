@@ -1462,7 +1462,7 @@ var INIT_META = [{"topic": "Guruhlash qonuni", "questionsToAsk": 20}, {"topic": 
 
 var SK = 'edutest_v3';
 // APP_VER sw.js dagi CACHE bilan bir xil bo'lishi SHART (sw versiyasini oshirganda buni ham oshiring)
-var APP_VER = 'bilimtest-v190';
+var APP_VER = 'bilimtest-v191';
 (function(){
   try{
     if('serviceWorker' in navigator && navigator.serviceWorker.controller) return; // SW bor - o'zining yangilanish banneri ishlaydi
@@ -1685,8 +1685,16 @@ function startDbPolling(){
       var local=localGetDB();
       // SERVER - HAQIQAT MANBAI. Lokal v bilan emas, oxirgi ko'rilgan
       if(remoteV === serverV()) return; // serverda o'zgarish yo'q
+      // 2026-12-19: o'quvchi — faqat "yadro" (savollar/sozlamalar/foydalanuvchilar) o'zgarganda yoki 10 daqiqada bir.
+      // Boshqalarning natijasi har topshirilganda butun bazani qayta yuklamaymiz (imtihon paytidagi yuklash bo'roni).
+      if(ME && ME.role==='student' && typeof window._srvCv==='number'){
+        var _lcv=-1, _lfa=0; try{ _lcv=parseInt(localStorage.getItem('bt_server_cv')||'-1',10); _lfa=parseInt(localStorage.getItem('bt_full_at')||'0',10)||0; }catch(_e){}
+        if(window._srvCv===_lcv && Date.now()-_lfa<600000) return;
+      }
+      var _cvAt=window._srvCv;
       var remote=await sbPull(); // FAQAT haqiqatan ozgargan bolsa, tolik blokni tortamiz
       if(!remote) return;
+      try{ if(typeof _cvAt==='number') localStorage.setItem('bt_server_cv', String(_cvAt)); localStorage.setItem('bt_full_at', String(Date.now())); }catch(_e){}
       if(true){
         if(mergeLocalAdds(remote,local)+applyPendingDeletes(remote)){ remote.v=(remote.v||0)+1; dbSetRaw(JSON.stringify(remote)); sbPush(remote); }
         else dbSetRaw(JSON.stringify(remote));
@@ -1888,6 +1896,7 @@ async function sbPullVersion() {
     if(!res.ok){ markConnLost(); return null; }
     markConnOk();
     var data = await res.json();
+    window._srvCv = (data && typeof data.cv==='number') ? data.cv : null;
     return (data && typeof data.v==='number') ? data.v : 0;
   } catch(e) { markConnLost(); return null; }
 }
