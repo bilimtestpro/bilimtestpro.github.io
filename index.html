@@ -1462,7 +1462,7 @@ var INIT_META = [{"topic": "Guruhlash qonuni", "questionsToAsk": 20}, {"topic": 
 
 var SK = 'edutest_v3';
 // APP_VER sw.js dagi CACHE bilan bir xil bo'lishi SHART (sw versiyasini oshirganda buni ham oshiring)
-var APP_VER = 'bilimtest-v191';
+var APP_VER = 'bilimtest-v192';
 (function(){
   try{
     if('serviceWorker' in navigator && navigator.serviceWorker.controller) return; // SW bor - o'zining yangilanish banneri ishlaydi
@@ -3472,7 +3472,7 @@ async function doRegister(){
   document.getElementById('auth-err').innerHTML='<div class="alt ai">&#x23F3; Saqlanmoqda...</div>';
   try{
     var rr=await fetch(DB_SERVER+'/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},nu,{ptok:_rgV.ptok,etok:_rgV.etok}))});
-    if(rr.status===409){showErr("Bu login band! Boshqa login tanlang.");return;}
+    if(rr.status===409){ if(await _rgTryLogin(user,pass,email)) return; showErr("Bu login band! Boshqa login tanlang.");return;}
     if(rr.status===429){showErr("Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring.");return;}
     if(rr.status===400){ var _eb={}; try{ _eb=await rr.clone().json(); }catch(e){}
       if(_eb.error==='school_required'){ _fillSchoolSel(); showErr("Maktabingizni tanlang!"); return; } }
@@ -12492,24 +12492,33 @@ function _tgpGet(){ try{ var o=JSON.parse(sessionStorage.getItem('et_tgp')||'nul
 function _tgpSet(o){ try{ if(o) sessionStorage.setItem('et_tgp',JSON.stringify(o)); else sessionStorage.removeItem('et_tgp'); }catch(e){} }
 var _tgpTimer=null;
 // o={code,want,ctx,exp}; ui={st(html,ok), done(btnText)}; onOk(s) — tasdiqlangach
+var _tgpCheckNow=null, _tgpBusy=false;
+// 2026-12-19: Telegram'dan sahifaga qaytilishi bilan darhol tekshirish (2 s kutmasdan; iPhone fonda taymerni to'xtatadi)
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&_tgpCheckNow) _tgpCheckNow(); });
+window.addEventListener('focus',function(){ if(_tgpCheckNow) _tgpCheckNow(); });
 function _tgpPoll(o,ui,onOk){
   clearInterval(_tgpTimer);
-  _tgpTimer=setInterval(async function(){
-    if(Date.now()>o.exp){ clearInterval(_tgpTimer); _tgpSet(null); ui.st('Vaqt tugadi. Tugmani qayta bosing.',false); ui.done(); return; }
+  var tick=async function(){
+    if(_tgpBusy) return;
+    if(Date.now()>o.exp){ clearInterval(_tgpTimer); _tgpCheckNow=null; _tgpSet(null); ui.st('Vaqt tugadi. Tugmani qayta bosing.',false); ui.done(); return; }
+    _tgpBusy=true;
     try{ var s=await (await fetch(DB_SERVER+'/tg_phone_status?code='+encodeURIComponent(o.code))).json();
-      if(s.st==='ok'){ clearInterval(_tgpTimer); _tgpSet(null); await onOk(s); }
+      if(s.st==='ok'){ clearInterval(_tgpTimer); _tgpCheckNow=null; _tgpSet(null); await onOk(s); }
       else if(s.st==='mismatch'){ clearInterval(_tgpTimer); _tgpSet(null);
         ui.st('&#x274C; Siz kiritgan raqam <b>'+_cEsc(s.want)+'</b> Telegram raqamingiz <b>'+_cEsc(s.phone)+'</b> bilan mos tushmadi. Telegram\'dagi raqamni yozib, qayta urinib ko\'ring.',false); ui.done(); }
       else if(s.st==='expired'){ clearInterval(_tgpTimer); _tgpSet(null); ui.st('Havola eskirdi. Tugmani qayta bosing.',false); ui.done(); }
     }catch(e){}
-  },2000);
+    finally{ _tgpBusy=false; }
+  };
+  _tgpCheckNow=tick;
+  _tgpTimer=setInterval(tick,2000);
 }
 async function _tgpStart(want,ctx,ui,onOk){
-  var r=await fetch(DB_SERVER+'/tg_phone_start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:want})});
+  var r=await fetch(DB_SERVER+'/tg_phone_start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:want,ret:(ctx==='rg'?'rg-'+(typeof authRole!=='undefined'?authRole:''):ctx)})});
   var j={}; try{ j=await r.json(); }catch(e){}
   if(!r.ok) throw new Error(j.error||('HTTP '+r.status));
-  var o={code:j.code,want:want,ctx:ctx,exp:Date.now()+14*60*1000}; _tgpSet(o);
-  ui.st('&#x23F3; Telegram\'da <b>"Telefon raqamni yuborish"</b> ni bosing, so\'ng <b>"Saytga qaytish"</b>. Kutilmoqda...');
+  var o={code:j.code,want:want,ctx:ctx,exp:Date.now()+14*60*1000}; _tgpSet(o); try{ _tgpDraftSave(o); }catch(e){}
+  ui.st('&#x23F3; Telegram\'da <b>"Telefon raqamni yuborish"</b> ni bosing va shu sahifaga qayting — '+(ctx==='rg'?'ro\'yxatdan o\'tish o\'zi yakunlanadi.':'raqam o\'zi tushadi.'));
   _tgpPoll(o,ui,onOk);
   _tgOpen(j.url);
 }
@@ -12520,6 +12529,7 @@ async function _rgPhoneOk(s){
   var inp=document.getElementById('rg-phone'); if(inp) inp.value=s.phone;
   var b=document.getElementById('rg-phone-btn'); if(b){ b.disabled=false; b.innerHTML='&#x1F504; Boshqa raqam'; }
   _rgSt('rg-phone-st','&#x2705; Telefon tasdiqlandi. Shu Telegram orqali parolni tiklash ham mumkin bo\'ladi.',true);
+  try{ _rgAutoSubmit(); }catch(e){}
 }
 function rgPhoneChanged(){
   var v=_phNorm(document.getElementById('rg-phone').value);
@@ -13672,6 +13682,95 @@ html{scroll-behavior:auto}
   function proReady(){ var f=function(){ document.documentElement.classList.add('pro-ready'); }; try{ requestAnimationFrame(f); }catch(e){} setTimeout(f,60); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',proReady); else proReady();
 })();
+</script>
+<script id="tgp-ret">
+// ── 2026-12-09/19: Telegram'da raqam tasdiqlangach saytga qaytish ──
+// Foydalanuvchi shu oynaga qaytsa — tasdiq darhol tekshiriladi va ro'yxat o'zi yakunlanadi (panelga kiradi).
+// Bot tugmasi saytni ?tgp=<kod>&r=<joy> bilan YANGI oynada ochsa ham — forma localStorage'dan (14 daqiqa) tiklanadi.
+var _TGPD='et_tgp_draft';
+function _tgpDraftSave(o){
+  var d={o:o, at:Date.now()};
+  if(o.ctx==='rg'){
+    d.role=(typeof authRole!=='undefined')?authRole:null; d.f={};
+    var fr=document.getElementById('form-rg');
+    if(fr) [].forEach.call(fr.querySelectorAll('input,select,textarea'),function(x){
+      if(!x.id||x.type==='file'||(x.type==='password'&&x.id!=='rg-p')) return;
+      d.f[x.id]=(x.type==='checkbox'||x.type==='radio')?(x.checked?1:0):x.value; });
+    if(typeof _rgV!=='undefined'&&_rgV.etok) d.ev={etok:_rgV.etok,email:_rgV.email};
+  }
+  localStorage.setItem(_TGPD,JSON.stringify(d));
+}
+function _tgpDraftGet(){ try{ var d=JSON.parse(localStorage.getItem(_TGPD)||'null'); if(d&&d.o&&d.o.exp>Date.now()) return d; localStorage.removeItem(_TGPD); }catch(e){} return null; }
+function _tgpDraftClear(){ try{ localStorage.removeItem(_TGPD); }catch(e){} }
+function _rgFilled(){ var g=function(i){ var e=document.getElementById(i); return e?String(e.value||'').trim():''; };
+  return !!(g('rg-n')&&g('rg-u')&&document.getElementById('rg-p')&&document.getElementById('rg-p').value); }
+var _rgAutoBusy=false;
+async function _rgAutoSubmit(){
+  if(typeof ME!=='undefined'&&ME) return;
+  var fr=document.getElementById('form-rg'); if(!fr||fr.style.display==='none') return;
+  if(!_rgFilled()){ _rgSt('rg-phone-st','&#x2705; Telefon tasdiqlandi. Qolgan maydonlarni to\'ldirib, <b>"Ro\'yxatdan o\'tish"</b> ni bosing.',true); return; }
+  if(_rgAutoBusy) return; _rgAutoBusy=true;
+  try{ await doRegister(); }finally{ _rgAutoBusy=false; }
+}
+// login band: shu login+parol bizniki bo'lsa (boshqa oyna allaqachon ro'yxatdan o'tkazgan) — kiramiz
+async function _rgTryLogin(user,pass,email){
+  var sl=null; try{ sl=await serverLogin(user,pass,authRole); }catch(e){}
+  if(sl&&sl.ok){
+    _authToken=sl.token; try{ await syncFromCloud(); }catch(e){}
+    var u=(getDB().users||[]).find(function(x){ return x.login===user&&x.role===authRole; });
+    if(!u) return false;
+    _tgpDraftClear(); document.getElementById('auth-err').innerHTML=''; ME=u; afterLogin(); return true;
+  }
+  if(sl&&sl.status===403&&authRole==='teacher'){
+    _tgpDraftClear(); showAuthTab('li');
+    document.getElementById('auth-err').innerHTML='<div class="alt as mt8">&#x2705; Ma\'lumotlaringiz adminga jo\'natildi! Admin tasdiqlagandan keyin tizimga kirishingiz mumkin bo\'ladi.'+(email?' Natija <b>'+_cEsc(email)+'</b> manziliga xabar qilinadi.':'')+'</div>';
+    return true;
+  }
+  return false;
+}
+// kirish bo'lsa yoki ustoz arizasi jo'natilsa — localStorage'dagi forma (parol bilan) o'chiriladi
+(function(){
+  var oAL=afterLogin; afterLogin=function(){ _tgpDraftClear(); return oAL.apply(this,arguments); };
+  var oDR=doRegister; doRegister=async function(){ var r=await oDR.apply(this,arguments);
+    try{ var ae=document.getElementById('auth-err'); if(ae&&/adminga jo/.test(ae.innerHTML)) _tgpDraftClear(); }catch(e){} return r; };
+})();
+// URL: ?tgp=<kod>&r=rg-student|rg-teacher|spw|pw|apw
+var _tgpUrl=(function(){
+  var q; try{ q=new URLSearchParams(location.search); }catch(e){ return null; }
+  var code=(q.get('tgp')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,40); if(!code) return null;
+  var r=(q.get('r')||'').replace(/[^a-z-]/g,'').slice(0,20);
+  try{ var u=new URL(location.href); u.searchParams.delete('tgp'); u.searchParams.delete('r'); history.replaceState(history.state,'',u.pathname+(u.search||'')+u.hash); }catch(e){}
+  var d=_tgpDraftGet(); if(d&&d.o.code!==code) d=null;
+  var o=d?d.o:{code:code,want:'',ctx:(/^rg-/.test(r)?'rg':r),exp:Date.now()+14*60*1000};
+  if(!o.ctx) return null;
+  _tgpSet(o);
+  return {o:o, d:d, role:d?d.role:(/^rg-(student|teacher)$/.test(r)?r.slice(3):null)};
+})();
+// eski oyna ro'yxatni allaqachon tugatgan bo'lsa — o'sha yangi kirishni olamiz
+async function _tgpAdoptSession(){
+  if(typeof ME!=='undefined'&&ME) return true;
+  var s=null; try{ s=JSON.parse(localStorage.getItem('et_sess_persist')||'null'); }catch(e){}
+  if(!s||!s.id||!s.t||!s.exp||s.exp<Date.now()||s.exp-7*24*3600*1000<Date.now()-15*60*1000) return false;
+  _authToken=s.t; try{ await syncFromCloud(); }catch(e){}
+  try{ restoreSession(); }catch(e){}
+  return !!(typeof ME!=='undefined'&&ME);
+}
+window.addEventListener('storage',function(e){
+  if(e.key==='et_sess_persist'&&e.newValue&&_tgpUrl&&_tgpUrl.o.ctx==='rg'&&!(typeof ME!=='undefined'&&ME)) _tgpAdoptSession();
+});
+document.addEventListener('DOMContentLoaded',function(){ if(!_tgpUrl||_tgpUrl.o.ctx!=='rg') return; setTimeout(async function(){
+  if(typeof ME!=='undefined'&&ME) return;
+  var t=_tgpUrl, role=t.role; if(role!=='student'&&role!=='teacher') return;
+  if(!t.d&&await _tgpAdoptSession()) return;
+  try{ goAuth(role); showAuthTab('rg'); }catch(e){ return; }
+  var f=(t.d&&t.d.f)||{};
+  Object.keys(f).forEach(function(id){ var x=document.getElementById(id); if(!x) return;
+    if(x.type==='checkbox'||x.type==='radio') x.checked=!!f[id]; else { x.value=f[id]; try{ x.dispatchEvent(new Event('change')); x.dispatchEvent(new Event('input')); }catch(e){} } });
+  if(t.d&&t.d.ev&&typeof _rgV!=='undefined'){ _rgV.etok=t.d.ev.etok; _rgV.email=t.d.ev.email; _rgSt('rg-email-st','&#x2705; Email tasdiqlandi.',true); }
+  setTimeout(function(){ Object.keys(f).forEach(function(id){ var x=document.getElementById(id); if(x&&x.tagName==='SELECT'&&x.value!==f[id]) x.value=f[id]; }); },250);
+  _rgSt('rg-phone-st','&#x23F3; Telegram tasdig\'i tekshirilmoqda...');
+  setTimeout(function(){ try{ _rgPhoneResume(); }catch(e){} },300);
+},250); });
 </script>
 </body>
       </html>

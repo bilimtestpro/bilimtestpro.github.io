@@ -1,4 +1,4 @@
-﻿const CACHE = 'bilimtest-v191';
+﻿const CACHE = 'bilimtest-v192';
 const IMG_CACHE = 'bilimtest-img-v1';
 const FILES = ['./', './index.html'];
 
