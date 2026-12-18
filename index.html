@@ -1169,7 +1169,7 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
     <div class="card">
       <h2 style="margin-bottom:10px">Barcha natijalar</h2>
       <p class="ts tm" style="margin-bottom:12px">Faqat ko'rish uchun — bu yerdan hech narsani o'zgartirib bo'lmaydi.</p>
-      <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>O'quvchi</th><th>Sinf</th><th>Mavzu</th><th>Natija</th><th>Ball</th><th>Turi</th><th>Sana</th><th></th></tr></thead><tbody id="admin-results-tbody"></tbody></table></div>
+      <div id="admin-results-box"></div>
     </div>
   </div>
 
@@ -1460,7 +1460,7 @@ var INIT_META = [{"topic": "Guruhlash qonuni", "questionsToAsk": 20}, {"topic": 
 
 var SK = 'edutest_v3';
 // APP_VER sw.js dagi CACHE bilan bir xil bo'lishi SHART (sw versiyasini oshirganda buni ham oshiring)
-var APP_VER = 'bilimtest-v183';
+var APP_VER = 'bilimtest-v184';
 (function(){
   try{
     if('serviceWorker' in navigator && navigator.serviceWorker.controller) return; // SW bor - o'zining yangilanish banneri ishlaydi
@@ -7799,12 +7799,70 @@ function renderAdminOverview(){
     return '<tr><td class="ts">'+t+'</td><td>'+getQsByTopic(t).length+'</td></tr>';
   }).join('')||'<tr><td colspan="2" style="text-align:center;padding:14px;color:var(--mut)">Mavzular yoq</td></tr>';
 }
+// 2026-12-19: admin natijalari bosqichma-bosqich — Maktab → Sinf → O'quvchi → natijalar (faqat o'quvchilar)
+var _arSel={school:null,cls:null,stu:null};
+function arGo(level,val){
+  if(level==='school'){ _arSel={school:val,cls:null,stu:null}; }
+  else if(level==='cls'){ _arSel.cls=val; _arSel.stu=null; }
+  else if(level==='stu'){ _arSel.stu=val; }
+  else { _arSel={school:null,cls:null,stu:null}; }
+  renderAdminResults();
+  try{ document.getElementById('admin-results-box').scrollIntoView({block:'nearest'}); }catch(e){}
+}
+function _arData(){
+  var db=getDBro(), users=db.users||[], byId={}, schools={};
+  users.forEach(function(u){ byId[u.id]=u; if(u.role==='teacher'&&!u.parentId&&u.school) schools[u.id]=u.maktab||u.name||'Maktab'; });
+  var rows=(db.results||[]).map(function(r){
+    var stu=r.sid?byId[r.sid]:null;
+    if(!stu) stu=users.find(function(u){ return u.role==='student'&&u.name===r.student&&(u.cls===(r.cls||r.class)); })||null;
+    var sch=(stu&&stu.schoolId)||'';
+    if(!sch&&r.tid&&byId[r.tid]) sch=_uOwner(byId[r.tid])||'';
+    if(sch&&!schools[sch]) sch='';
+    return {r:r, sch:sch||'_none', cls:String(r.cls||r.class||(stu&&stu.cls)||'—'), stuKey:(stu&&stu.id)||('n:'+r.student+'|'+(r.cls||r.class||'')), stuName:(stu&&stu.name)||r.student||'—'};
+  });
+  schools['_none']="Maktabga biriktirilmagan";
+  return {rows:rows, schools:schools};
+}
+function _arStat(list){ var n=list.length, s=0, st={}; list.forEach(function(x){ s+=(+x.r.pct||0); st[x.stuKey]=1; }); return {n:n, avg:n?Math.round(s/n):0, stu:Object.keys(st).length}; }
+function _arTile(onclick,title,sub,avg){
+  var bc=avg>=70?'bgr':avg>=50?'byl':'brd';
+  return '<button type="button" class="ar-tile" onclick="'+_cEsc(onclick)+'"><b>'+_cEsc(title)+'</b><span class="ts tm">'+sub+'</span><span class="bdg '+bc+'">'+avg+'%</span></button>';
+}
 function renderAdminResults(){
-  var db=getDB(),res=(db.results||[]).slice().reverse();
-  document.getElementById('admin-results-tbody').innerHTML=res.slice(0,300).map(function(r,i){
-    var bc=r.pct>=70?'bgr':r.pct>=50?'byl':'brd';var c=r.cls||r.class||'';var idAttr=r.id?"'"+r.id+"'":'null';
-    return '<tr><td>'+(i+1)+'</td><td><strong>'+_cEsc(r.student)+'</strong></td><td>'+c+'</td><td class="ts">'+r.topic+'</td><td>'+resFrac(r)+'</td><td><span class="bdg '+bc+'">'+r.pct+'%</span></td><td><span class="bdg '+(r.mode==='exam'?'bbl':'bgy')+'">'+(r.mode==='exam'?'Imtihon':'Sinov')+'</span></td><td class="ts tm">'+r.date+'</td><td>'+(r.details&&r.details.length?'<button class="btn bpu bsm" onclick="showResultDetail('+idAttr+')">&#x1F50D;</button>':'')+'</td></tr>';
-  }).join('')||'<tr><td colspan="9" style="text-align:center;padding:20px;color:var(--mut)">Natijalar yoq</td></tr>';
+  var box=document.getElementById('admin-results-box'); if(!box) return;
+  var D=_arData(), S=_arSel, h='';
+  var esc=function(v){ return String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); };
+  // yo'l ko'rsatkich
+  var crumbs=['<a href="#" onclick="arGo();return false">Barcha maktablar</a>'];
+  if(S.school) crumbs.push(S.cls?'<a href="#" onclick="'+_cEsc("arGo('school','"+esc(S.school)+"');return false")+'">'+_cEsc(D.schools[S.school]||'Maktab')+'</a>':'<b>'+_cEsc(D.schools[S.school]||'Maktab')+'</b>');
+  if(S.cls) crumbs.push(S.stu?'<a href="#" onclick="'+_cEsc("arGo('cls','"+esc(S.cls)+"');return false")+'">'+_cEsc(S.cls)+' sinf</a>':'<b>'+_cEsc(S.cls)+' sinf</b>');
+  if(S.stu){ var sn=D.rows.find(function(x){ return x.stuKey===S.stu; }); crumbs.push('<b>'+_cEsc(sn?sn.stuName:'')+'</b>'); }
+  h+='<div class="ar-crumbs">'+crumbs.join(' <span class="tm">/</span> ')+'</div>';
+  if(!S.school){
+    var keys=Object.keys(D.schools).filter(function(k){ return D.rows.some(function(x){ return x.sch===k; }); });
+    keys.sort(function(a,b){ return a==='_none'?1:b==='_none'?-1:String(D.schools[a]).localeCompare(String(D.schools[b])); });
+    h+=keys.length?'<div class="ar-grid">'+keys.map(function(k){ var st=_arStat(D.rows.filter(function(x){ return x.sch===k; }));
+      return _arTile("arGo('school','"+esc(k)+"')", D.schools[k], st.stu+" o'quvchi · "+st.n+' natija', st.avg); }).join('')+'</div>':'<p class="ts tm">Natijalar yo\'q</p>';
+  } else if(!S.cls){
+    var inS=D.rows.filter(function(x){ return x.sch===S.school; }), cl={};
+    inS.forEach(function(x){ (cl[x.cls]=cl[x.cls]||[]).push(x); });
+    var ck=Object.keys(cl).sort(function(a,b){ return a.localeCompare(b,'uz',{numeric:true}); });
+    h+=ck.length?'<div class="ar-grid">'+ck.map(function(c){ var st=_arStat(cl[c]);
+      return _arTile("arGo('cls','"+esc(c)+"')", c+' sinf', st.stu+" o'quvchi · "+st.n+' natija', st.avg); }).join('')+'</div>':'<p class="ts tm">Natijalar yo\'q</p>';
+  } else if(!S.stu){
+    var inC=D.rows.filter(function(x){ return x.sch===S.school&&x.cls===S.cls; }), sb={};
+    inC.forEach(function(x){ (sb[x.stuKey]=sb[x.stuKey]||[]).push(x); });
+    var sk=Object.keys(sb).sort(function(a,b){ return String(sb[a][0].stuName).localeCompare(String(sb[b][0].stuName),'uz'); });
+    h+='<div class="ar-grid">'+sk.map(function(k){ var st=_arStat(sb[k]);
+      return _arTile("arGo('stu','"+esc(k)+"')", sb[k][0].stuName, st.n+' ta natija', st.avg); }).join('')+'</div>';
+  } else {
+    var mine=D.rows.filter(function(x){ return x.stuKey===S.stu; }).map(function(x){ return x.r; }).reverse();
+    h+='<div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Mavzu</th><th>Natija</th><th>Ball</th><th>Turi</th><th>Sana</th><th></th></tr></thead><tbody>'+
+      mine.map(function(r,i){ var bc=r.pct>=70?'bgr':r.pct>=50?'byl':'brd'; var idAttr=r.id?"'"+r.id+"'":'null';
+        return '<tr><td>'+(i+1)+'</td><td class="ts">'+_cEsc(r.topic||'')+'</td><td>'+resFrac(r)+'</td><td><span class="bdg '+bc+'">'+r.pct+'%</span></td><td><span class="bdg '+(r.mode==='exam'?'bbl':'bgy')+'">'+(r.mode==='exam'?'Imtihon':'Sinov')+'</span></td><td class="ts tm">'+_cEsc(r.date||'')+'</td><td>'+(r.details&&r.details.length?'<button class="btn bg bsm" onclick="showResultDetail('+idAttr+')">Batafsil</button>':'')+'</td></tr>'; }).join('')+
+      '</tbody></table></div>';
+  }
+  box.innerHTML=h;
 }
 function renderAdminErrors(){
   var db=getDB(),res=db.results||[];
@@ -13327,6 +13385,13 @@ th{background:#f8fafc;font-size:12px;letter-spacing:.02em}
 .ux-new button:hover{border-color:var(--pri)!important;background:#f8fbff!important}
 .ux-new button b{font-size:0!important;line-height:0;margin-bottom:6px}
 .alt{border-radius:8px}
+.ar-crumbs{font-size:14px;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ar-crumbs a{color:var(--pri);text-decoration:none;font-weight:600}
+.ar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.ar-tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px 16px;border:1px solid var(--bdr);border-radius:12px;background:#fff;cursor:pointer;font:inherit;color:var(--txt);transition:border-color .15s,background .15s}
+.ar-tile:hover{border-color:var(--pri);background:#f8fbff}
+.ar-tile b{font-size:15px}
+@media(max-width:760px){.ar-grid{grid-template-columns:1fr}.ar-tile{min-height:64px}}
 .pro-tic{display:inline-flex;width:16px;height:16px;margin-right:7px;vertical-align:-3px;flex-shrink:0}
 .pro-tic svg{width:16px;height:16px}
 .pro-kbd{display:none}
