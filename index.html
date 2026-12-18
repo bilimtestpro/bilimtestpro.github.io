@@ -1462,7 +1462,7 @@ var INIT_META = [{"topic": "Guruhlash qonuni", "questionsToAsk": 20}, {"topic": 
 
 var SK = 'edutest_v3';
 // APP_VER sw.js dagi CACHE bilan bir xil bo'lishi SHART (sw versiyasini oshirganda buni ham oshiring)
-var APP_VER = 'bilimtest-v192';
+var APP_VER = 'bilimtest-v193';
 (function(){
   try{
     if('serviceWorker' in navigator && navigator.serviceWorker.controller) return; // SW bor - o'zining yangilanish banneri ishlaydi
@@ -1560,7 +1560,7 @@ function _sessionExpired(){
   }
 }
 var _AUTH_HOSTS=/^https:\/\/[^\/]*\.(?:nip\.io|duckdns\.org)(?::\d+)?(?=\/)/;
-var _AUTH_PATHS=/^\/(?:db_get|db_save|result_add|ai_check|parse|parse_batch|parse_batch_start|parse_batch_status\/[^\/?#]+|extract_batch_start|convert_emfs|compose_parts|parse_document|parse_image|eng_generate|practice_generate|mock_set|mock_practice|mock_grade_writing|generate_test_start|generate_test_status\/[^\/?#]+|upload_image|notify_teacher|notify_teacher_status|parent_link_create|report_issue|r2_stats|send_email_smtp|ms_draft_gen|ms_drafts|ms_bank_save|vocab_image|auth\/contact|grade_submit|q_check)(?:[?#]|$)/;
+var _AUTH_PATHS=/^\/(?:db_get|db_save|result_add|ai_check|parse|parse_batch|parse_batch_start|parse_batch_status\/[^\/?#]+|extract_batch_start|convert_emfs|compose_parts|parse_document|parse_image|eng_generate|practice_generate|mock_set|mock_practice|mock_grade_writing|generate_test_start|generate_test_status\/[^\/?#]+|upload_image|notify_teacher|notify_teacher_status|parent_link_create|report_issue|r2_stats|send_email_smtp|ms_draft_gen|ms_drafts|ms_bank_save|vocab_image|auth\/contact|grade_submit|q_check|qs_full)(?:[?#]|$)/;
 (function(){
   var origFetch=window.fetch.bind(window);
   window.fetch=function(input,init){
@@ -1875,7 +1875,7 @@ async function sbPull() {
       var _ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
       var _tm = _ctl ? setTimeout(function(){ try{ _ctl.abort(); }catch(e){} }, 40000) : null;
       try {
-        res = await fetch(DB_SERVER+'/db_get', _ctl ? {signal:_ctl.signal} : undefined);
+        res = await fetch(DB_SERVER+'/db_get?qs=stub', _ctl ? {signal:_ctl.signal} : undefined);
         if (!res.ok) { if (_tm) clearTimeout(_tm); markConnLost(); return null; }
         data = await res.json();
       } catch (_e) { if (_att === 1) throw _e; }
@@ -2996,7 +2996,35 @@ function getAllQs() {
       var rtClassOk=tTeachesCls(rt,q.subject,ME.cls);
       return rtSchoolOk && rtClassOk;
     });
-  });
+  }).map(_qFullOf);
+}
+// ── 2026-12-19: o'quvchiga kirishda savollarning qisqa yozuvi (_stub) keladi; to'liq matn kerak bo'lganda /qs_full ──
+var _qFull={};
+function _qFullOf(q){ return (q&&q._stub&&_qFull[q.id])?_qFull[q.id]:q; }
+function _qsHasStub(qs){ return (qs||[]).some(function(q){ return q&&q._stub&&!_qFull[q.id]; }); }
+var _qFullInflight={};
+async function ensureQsFull(qs){
+  var need=[]; (qs||[]).forEach(function(q){ if(q&&q._stub&&!_qFull[q.id]&&need.indexOf(String(q.id))<0) need.push(String(q.id)); });
+  for(var i=0;i<need.length;i+=300){
+    var part=need.slice(i,i+300), key=part.join(',');
+    if(!_qFullInflight[key]) _qFullInflight[key]=(async function(){
+      var r=await fetch(DB_SERVER+'/qs_full',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:part})});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      var j=await r.json(); var got={}; (j.qs||[]).forEach(function(q){ if(q&&q.id!=null){ _qFull[q.id]=q; got[q.id]=q; } });
+      // qurilmadagi nusxaga ham (F5 / internet uzilsa ham shu mavzu ochiladi)
+      try{ var db=getDB(), ch=0; (db.userQs||[]).forEach(function(q,k){ if(q&&q._stub&&got[q.id]){ db.userQs[k]=got[q.id]; ch++; } }); if(ch) dbSetRaw(JSON.stringify(db)); }catch(e){}
+    })();
+    try{ await _qFullInflight[key]; } finally{ delete _qFullInflight[key]; }
+  }
+  return (qs||[]).map(_qFullOf);
+}
+// test/duel/jang boshlanishidan oldin: savollar to'liq bo'lmasa yuklab, keyin fn ni qayta chaqiradi. true = kutilmoqda
+function _needQsFull(qs, fn){
+  if(!_qsHasStub(qs)) return false;
+  try{ showTestToast('Savollar yuklanmoqda...'); }catch(e){}
+  ensureQsFull(qs).then(function(){ if(_qsHasStub(qs)){ alert("Savollarni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."); return; } fn(); })
+    .catch(function(){ alert("Savollarni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."); });
+  return true;
 }
 function getTopics() { var qs=getAllQs(),t=[]; qs.forEach(function(q){if(q.topic&&t.indexOf(q.topic)<0)t.push(q.topic);}); return t; }
 
@@ -3984,7 +4012,8 @@ function examTaken(t){
 }
 function selectTopicByName(t,el){
   selTopic=t;
-  try{ preloadTopicImages(getQsByTopic(t)); }catch(e){}
+  // savollar to'liq matni mavzu tanlanganda fonda yuklanadi (test boshlanguncha tayyor bo'ladi)
+  try{ ensureQsFull(getQsByTopic(t)).then(function(){ try{ preloadTopicImages(getQsByTopic(t)); }catch(e){} }).catch(function(){}); }catch(e){}
   document.querySelectorAll('.tbtn').forEach(function(b){b.classList.remove('on');});
   el.classList.add('on');
   var mc=document.getElementById('mode-card');
@@ -5833,6 +5862,8 @@ function startTest(mode){
   if(mode==='exam'&&!_rv&&examTaken(selTopic)){ alert("Siz bu mavzudan imtihonni allaqachon topshirgansiz. Imtihon faqat bir marta topshiriladi (keyingi o'quv yilida yoki sinfingiz o'zgarsa ham)."); return; }
   var rawQs=_rv?_reviewQs.qs:getQsByTopic(selTopic);
   if(!rawQs.length){alert("Bu mavzuda savollar yo'q!");return;}
+  if(_needQsFull(rawQs,function(){ startTest(mode); })) return;
+  if(_rv) rawQs=rawQs.map(_qFullOf);
   var meta=getTopicMeta(selTopic);
   var toAsk=(meta&&!_rv)?meta.questionsToAsk:rawQs.length;
   toAsk=Math.min(toAsk,rawQs.length);
@@ -10825,6 +10856,7 @@ async function joinBattle(){
   var session=res.data[0];
   if(session.status==='finished'){msg.innerHTML='<div class="alt ar">Bu o\'yin allaqachon tugagan.</div>';return;}
   BT.session=session; BT.role='student'; BT.answered={};
+  try{ await ensureQsFull(getQsByTopic(session.topic)); }catch(e){}
   var qs=getQsByTopic(session.topic);
   BT.qs=qs;
   await _sb.from('battle_answers').insert({session_id:session.id,student_login:ME.login,student_name:ME.name,q_idx:-1,correct:false,answer_ms:0}).select();
@@ -10994,6 +11026,7 @@ function startDuel(){
   else startOnlineDuel();
 }
 function startBotDuel(){
+  if(_needQsFull(getQsByTopic(DL.topic),startBotDuel)) return;
   var qs=duelPick(DL.topic,DL.level,10);
   if(qs.length<3){ alert('Bu mavzuda yetarli savol yoq!'); closeDuelModal(); return; }
   DL.questions=qs; DL.idx=0; DL.answers=[]; DL._pend=[]; DL.botScore=0; DL.botDone=false; DL.myDone=false; DL.startTs=Date.now();
@@ -11114,6 +11147,7 @@ function showDuelResult(myScore, oppScore, oppName, ratingDelta){
     '</div>';
 }
 async function startOnlineDuel(){
+  try{ await ensureQsFull(getQsByTopic(DL.topic)); }catch(e){}
   document.getElementById('duel-modal-body').innerHTML='<div style="text-align:center;padding:24px 0"><div style="font-size:32px">&#x1F50D;</div><p class="ts tm mt8">Raqib qidirilmoqda...</p><button class="btn bg bsm mt12" onclick="closeDuelModal()">Bekor qilish</button></div>';
   var existing=await _sb.from('duel_queue').select('*').eq('subject',DL.subject).eq('topic',DL.topic).eq('level',DL.level).eq('status','waiting').neq('student_login',ME.login).order('created_at').limit(1);
   if(existing.data && existing.data.length){
