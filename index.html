@@ -1462,7 +1462,7 @@ var INIT_META = [{"topic": "Guruhlash qonuni", "questionsToAsk": 20}, {"topic": 
 
 var SK = 'edutest_v3';
 // APP_VER sw.js dagi CACHE bilan bir xil bo'lishi SHART (sw versiyasini oshirganda buni ham oshiring)
-var APP_VER = 'bilimtest-v189';
+var APP_VER = 'bilimtest-v190';
 (function(){
   try{
     if('serviceWorker' in navigator && navigator.serviceWorker.controller) return; // SW bor - o'zining yangilanish banneri ishlaydi
@@ -1719,12 +1719,18 @@ function sbPush(db, force) {
   _pushChain=p.catch(function(){ return false; });
   return p;
 }
+// 2026-12-19: server shu versiyadan keyin qo'shilgan natija/hisoblarni "o'chirilgan" deb hisoblamasin
+function _withBaseV(db){
+  var b=0; try{ b=parseInt(localStorage.getItem('bt_server_v')||'0',10)||0; }catch(e){}
+  if(!b) return db;
+  var o={}; for(var k in db){ if(Object.prototype.hasOwnProperty.call(db,k)) o[k]=db[k]; } o._baseV=b; return o;
+}
 async function _sbPushOnce(db) {
   try {
     var res = await fetch(DB_SERVER+'/db_save', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ value: JSON.stringify(db) })
+      body: JSON.stringify({ value: JSON.stringify(_withBaseV(db)) })
     });
     if(res.status===409){
       markConnOk();
