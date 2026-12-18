@@ -13,11 +13,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="BilimTest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=185">
+<link rel="icon" href="favicon.ico?v=185" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=185">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=185">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=185">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -408,6 +408,7 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
 </style>
 <script>try{var _p=JSON.parse(sessionStorage.getItem('et_pre')||'null');if(sessionStorage.getItem('et_sess')||(_p&&_p.pg==='pg-auth'))document.documentElement.classList.add('et-restoring');}catch(e){}setTimeout(function(){document.documentElement.classList.remove('et-restoring');},3000);</script>
 <style>html.et-restoring .pg{visibility:hidden}</style>
+<style id="pro-boot">html{background:#f5f7fa!important}html:not(.pro-ready) body{visibility:hidden;animation:proBoot 0s linear 2.5s forwards}html.pro-ready body{animation:proIn .18s ease-out}@keyframes proBoot{to{visibility:visible}}@keyframes proIn{from{opacity:0}to{opacity:1}}</style>
 <style>
 .lvb{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px;line-height:1.5;white-space:nowrap}
 .lvb i{width:9px;height:9px;border-radius:50%;display:inline-block}
@@ -485,7 +486,7 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
 </svg>
 </div>
 <nav class="nav">
-  <div class="logo"><img src="icon-192.png" alt="" style="height:30px;width:30px;border-radius:8px;vertical-align:middle;margin-right:8px;background:#fff">Bilim<span class="pro-wm">Test</span></div>
+  <div class="logo"><img src="icon-192.png?v=185" alt="" style="height:30px;width:30px;border-radius:8px;vertical-align:middle;margin-right:8px;background:#fff">Bilim<span class="pro-wm">Test</span></div>
   <div class="nav-r">
     <span id="nav-user" style="font-weight:600;opacity:.9"></span>
     <div style="position:relative;display:none" id="notif-bell-wrap">
@@ -515,7 +516,7 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
       </ul>
     </div>
     <div class="card pro-hero-r">
-      <div class="pro-m-brand"><img src="icon-192.png" alt=""><b>Bilim<span class="pro-wm">Test</span></b><span>Maktab o'quvchilari uchun test platformasi</span></div>
+      <div class="pro-m-brand"><img src="icon-192.png?v=185" alt=""><b>Bilim<span class="pro-wm">Test</span></b><span>Maktab o'quvchilari uchun test platformasi</span></div>
       <h2 class="pro-d-only">Tizimga kirish</h2>
       <p class="ts tm pro-d-only" style="margin:4px 0 16px">Davom etish uchun rolingizni tanlang</p>
       <p class="pro-m-only pro-m-ask">Kim sifatida kirasiz?</p>
@@ -537,7 +538,7 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
 <!-- AUTH -->
 <div class="pg" id="pg-auth">
   <div class="pro-auth-side">
-    <img src="icon-192.png" alt="">
+    <img src="icon-192.png?v=185" alt="">
     <h2>BilimTest'ga xush kelibsiz</h2>
     <p>Hisobingizga kiring yoki bir daqiqada ro'yxatdan o'ting.</p>
     <ul class="pro-feat">
@@ -548,6 +549,7 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
   </div>
   <div class="pro-auth-form" style="max-width:400px;margin:0 auto">
     <div class="card">
+      <img class="pro-auth-logo" src="icon-192.png?v=185" alt="BilimTest" width="56" height="56">
       <h2 id="auth-title" style="text-align:center;margin-bottom:4px"></h2>
       <p class="tm ts" id="auth-sub" style="text-align:center;margin-bottom:18px"></p>
       <div style="display:flex;gap:0;margin-bottom:18px;border-radius:10px;overflow:hidden;border:1px solid var(--bdr)">
@@ -560,8 +562,8 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
         <a class="fp-link" onclick="openForgot()">Parolni unutdingizmi?</a>
         <button class="btn bp bfw blg mt8" onclick="doLogin()">Kirish</button>
         <div id="g-signin-box" style="display:none"><div class="or">yoki</div><div id="g-signin"></div></div>
-        <div style="text-align:center;margin-top:10px"><button type="button" onclick="tgLoginBtn()" style="background:#229ED9;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer"><i class="tg-logo"></i>Telegram orqali kirish</button></div>
-        <p class="ts tm" style="margin-top:10px;text-align:center;line-height:1.5">&#x1F4A1; Umumiy/maktab kompyuteridan foydalansangiz, brauzer parolni saqlashni so'rasa <b>"Hech qachon"</b> yoki <b>"Yo'q, rahmat"</b> tugmasini bosing - shunda boshqa o'quvchi sizning hisobingizdan foydalana olmaydi.</p>
+        <div style="text-align:center;margin-top:10px"><button type="button" class="pro-tg" onclick="tgLoginBtn()" style="background:#229ED9;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer"><i class="tg-logo"></i>Telegram orqali kirish</button></div>
+        <p class="ts tm pro-tip" style="margin-top:10px;text-align:center;line-height:1.5">Umumiy/maktab kompyuteridan foydalansangiz, brauzer parolni saqlashni so'rasa <b>"Hech qachon"</b> yoki <b>"Yo'q, rahmat"</b> tugmasini bosing - shunda boshqa o'quvchi sizning hisobingizdan foydalana olmaydi.</p>
       </div>
       <div id="form-rg" style="display:none">
         <div class="fg"><label id="rg-n-lb">Ism Familiya</label><input type="text" id="rg-n" placeholder="Masalan: Abror Karimov"></div>
@@ -623,7 +625,7 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
     <div class="ch">
       <div><h2 id="tp-gr"></h2><p class="ts tm" id="tp-sub"></p></div>
       <div style="display:flex;gap:8px">
-        <button class="btn bs bsm" onclick="showPg('pg-profile');renderMyClassCard()">&#x1F464; Mening profilim</button>
+        <button class="btn bs bsm pro-ghost" onclick="showPg('pg-profile');renderMyClassCard()">&#x1F464; Mening profilim</button>
       </div>
     </div>
   </div>
@@ -1460,7 +1462,7 @@ var INIT_META = [{"topic": "Guruhlash qonuni", "questionsToAsk": 20}, {"topic": 
 
 var SK = 'edutest_v3';
 // APP_VER sw.js dagi CACHE bilan bir xil bo'lishi SHART (sw versiyasini oshirganda buni ham oshiring)
-var APP_VER = 'bilimtest-v184';
+var APP_VER = 'bilimtest-v185';
 (function(){
   try{
     if('serviceWorker' in navigator && navigator.serviceWorker.controller) return; // SW bor - o'zining yangilanish banneri ishlaydi
@@ -3305,11 +3307,13 @@ function togglePw(id,el){
   var inp=document.getElementById(id);
   if(inp.classList.contains('pwmask')){
     var shown=inp.classList.toggle('pwshow');
-    el.innerHTML=shown?'&#x1F576;&#xFE0F;':'&#x1F441;'; return;
+    el.innerHTML=shown?PW_EYE_OFF:PW_EYE; return;
   }
-  if(inp.type==='password'){inp.type='text';el.innerHTML='&#x1F576;&#xFE0F;';}
-  else{inp.type='password';el.innerHTML='&#x1F441;';}
+  if(inp.type==='password'){inp.type='text';el.innerHTML=PW_EYE_OFF;}
+  else{inp.type='password';el.innerHTML=PW_EYE;}
 }
+var PW_EYE='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var PW_EYE_OFF='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2M6.6 6.6A17.6 17.6 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/></svg>';
 function goAuth(role){
   try{ if(!window._gisInit){ window._gisInit=1; setTimeout(function(){ try{ initGoogleLogin(); }catch(e){} },0); } }catch(e){}
   authRole=role;
@@ -7787,7 +7791,7 @@ function renderAdminOverview(){
     '<div class="sc"><div class="sn">'+exam.length+'</div><div class="sl">Imtihonlar</div></div>'+
     '<div class="sc"><div class="sn">'+avg+'%</div><div class="sl">O\'rtacha ball</div></div>'+
     '<div class="sc"><div class="sn">'+myClassList().length+'</div><div class="sl">Sinflar</div></div>'+
-    '<div class="sc" style="border:2px solid var(--accent)"><div class="sn" style="color:var(--purd)">&#x2B50; '+proCount+'</div><div class="sl">Pro obunachi (ustoz)</div></div>'+
+    '<div class="sc" style="border:2px solid var(--accent)"><div class="sn" style="color:var(--purd)">'+proCount+'</div><div class="sl">Pro obunachi (ustoz)</div></div>'+
     '<div class="sc"><div class="sn">'+freeCount+'</div><div class="sl">Bepul rejadagi ustoz</div></div>';
   // Xotira holatini har safar "Umumiy" bo'limi ochilganda avtomatik
   loadStorageStats();
@@ -13327,7 +13331,7 @@ input:focus,select:focus,textarea:focus,.mathedit:focus{border-color:var(--pri)!
   .pro-m-brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin:8px 0 36px}
   .pro-m-brand img{width:76px;height:76px;border-radius:18px;margin-bottom:8px;box-shadow:0 6px 20px rgba(29,78,216,.15)}
   .pro-m-brand b{font-size:26px;font-weight:750;letter-spacing:-.02em}
-  .pro-m-brand span{font-size:14px;color:var(--mut)}
+  .pro-m-brand > span{font-size:14px;color:var(--mut)}
   .pro-m-ask{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 10px 2px;text-transform:none}
   .pro-hero-r .rcard{min-height:72px;padding:16px!important;background:#fff;border-radius:14px}
   .pro-hero-r .rcard h3{font-size:16.5px}
@@ -13392,6 +13396,19 @@ th{background:#f8fafc;font-size:12px;letter-spacing:.02em}
 .ar-tile:hover{border-color:var(--pri);background:#f8fbff}
 .ar-tile b{font-size:15px}
 @media(max-width:760px){.ar-grid{grid-template-columns:1fr}.ar-tile{min-height:64px}}
+.pro-auth-logo{display:block;width:56px;height:56px;margin:0 auto 14px}
+.pro-eye{display:inline-flex;color:#64748b;font-size:0!important;padding:4px}
+.pro-eye:hover{color:var(--pri)}
+.pro-tip{font-size:12px!important;color:#94a3b8!important;max-width:34ch;margin-left:auto!important;margin-right:auto!important}
+.pro-tip b{font-weight:600;color:#64748b}
+.pro-tg{width:100%;border-radius:10px!important;padding:12px 18px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:filter .15s}
+.pro-tg:hover{filter:brightness(1.06)}
+.btn.pro-ghost{background:#fff!important;color:var(--pri)!important;border:1px solid #c7d4f2!important;box-shadow:none!important}
+.btn.pro-ghost:hover{background:#f1f5fe!important}
+@media (min-width:1024px) and (hover:hover){.pro-auth-logo{display:none}}
+*{-webkit-tap-highlight-color:transparent}
+button,a,.rcard,.ar-tile,.hub-card,.opt{touch-action:manipulation}
+html{scroll-behavior:auto}
 .pro-tic{display:inline-flex;width:16px;height:16px;margin-right:7px;vertical-align:-3px;flex-shrink:0}
 .pro-tic svg{width:16px;height:16px}
 .pro-kbd{display:none}
@@ -13465,6 +13482,7 @@ th{background:#f8fafc;font-size:12px;letter-spacing:.02em}
   function chrome(){
     try{ var b=document.getElementById('notif-bell-btn'); if(b&&!b.getAttribute('data-pro')){ for(var i=0;i<b.childNodes.length;i++){ var n=b.childNodes[i]; if(n.nodeType===3&&n.nodeValue.trim()){ var s=document.createElement('span'); s.innerHTML=BELL; s.style.display='inline-flex'; b.replaceChild(s,n); break; } } b.setAttribute('data-pro','1'); } }catch(e){}
     try{ var f=document.getElementById('rep-fab'); if(f&&!f.getAttribute('data-pro')){ var s0=f.querySelector('span'); if(s0&&!/[A-Za-z]/.test(s0.textContent)) s0.innerHTML=MSG; f.setAttribute('data-pro','1'); } }catch(e){}
+    try{ document.querySelectorAll('span[onclick^="togglePw"]:not([data-pro])').forEach(function(e){ e.innerHTML=PW_EYE; e.classList.add('pro-eye'); e.setAttribute('data-pro','1'); }); }catch(e){}
   }
   // o'quvchi bo'limlari: emoji o'rniga chiziqli ikonka
   try{
@@ -13547,6 +13565,8 @@ th{background:#f8fafc;font-size:12px;letter-spacing:.02em}
   },{passive:true});
   function devInit(){ tabIcons(); testBar(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',devInit); else devInit();
+  function proReady(){ requestAnimationFrame(function(){ document.documentElement.classList.add('pro-ready'); }); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',proReady); else proReady();
 })();
 </script>
 </body>

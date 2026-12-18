@@ -1,4 +1,4 @@
-﻿const CACHE = 'bilimtest-v184';
+﻿const CACHE = 'bilimtest-v185';
 const IMG_CACHE = 'bilimtest-img-v1';
 const FILES = ['./', './index.html'];
 
@@ -45,6 +45,8 @@ self.addEventListener('activate', function(e) {
 });
 
 function isImageRequest(url) {
+  // saytning o'z rasmlari (logotip, ikonkalar) — keshda abadiy qolmasin
+  if (url.indexOf(self.location.origin) === 0) return false;
   return /\/storage\/v1\/object\/public\/edutest-images\//.test(url) ||
          /\.(png|jpe?g|webp|gif)(\?|$)/i.test(url);
 }
