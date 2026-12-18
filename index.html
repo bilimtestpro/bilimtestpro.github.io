@@ -1462,7 +1462,7 @@ var INIT_META = [{"topic": "Guruhlash qonuni", "questionsToAsk": 20}, {"topic": 
 
 var SK = 'edutest_v3';
 // APP_VER sw.js dagi CACHE bilan bir xil bo'lishi SHART (sw versiyasini oshirganda buni ham oshiring)
-var APP_VER = 'bilimtest-v186';
+var APP_VER = 'bilimtest-v187';
 (function(){
   try{
     if('serviceWorker' in navigator && navigator.serviceWorker.controller) return; // SW bor - o'zining yangilanish banneri ishlaydi
@@ -3810,13 +3810,13 @@ function renderTopics(){
     // Papka ichidasiz - shu papkadagi mavzularni korsatamiz
     var inFolder=topics.filter(function(t){return folderOf[t]===_curFolder;});
     inFolder.sort(function(a,b){return a.localeCompare(b,'uz',{numeric:true});});
-    var html='<div class="tbtn" style="border-style:dashed" onclick="_curFolder=null;renderTopics()"><div style="font-weight:700">&#8592; Orqaga</div><div style="font-size:11px;color:var(--mut);margin-top:3px">Kitoblar royxatiga</div></div>';
+    var html='<div class="tbtn" style="border-style:dashed" onclick="_curFolder=null;renderTopics()"><div style="font-weight:700">&#8592; Orqaga</div><div style="font-size:11px;color:var(--mut);margin-top:3px">Kitoblar ro\'yxatiga</div></div>';
     html+=inFolder.map(function(t){
-      var cnt=qsCountByTopic[t]||0,meta=metaByTopic[t],ask=meta?meta.questionsToAsk:cnt;
+      var cnt=qsCountByTopic[t]||0,meta=metaByTopic[t],ask=(meta&&+meta.questionsToAsk>0)?+meta.questionsToAsk:cnt;
       var tEsc=t.replace(/'/g,"\\'");
       return '<div class="tbtn" onclick="selectTopicByName(\''+tEsc+'\',this)"><div style="font-weight:700">'+t+(meta&&meta.level?'<span class="lv-badge">'+meta.level+'</span>':'')+'</div><div style="font-size:11px;color:var(--mut);margin-top:3px">'+Math.min(ask,cnt)+' ta savol</div>'+_myTopicBadge(t)+'</div>';
     }).join('');
-    grid.innerHTML=html||'<p class="ts tm">Bu papkada mavzular yoq</p>';
+    grid.innerHTML=html||'<p class="ts tm">Bu papkada mavzular yo\'q</p>';
     return;
   }
 
@@ -3830,10 +3830,10 @@ function renderTopics(){
   var html='';
   html+=folderNames.map(function(fn){
     var cnt=topics.filter(function(t){return folderOf[t]===fn;}).length;
-    return '<div class="tbtn" style="background:#f5f3ff" onclick="_curFolder=\''+fn.replace(/'/g,"\\'")+'\';renderTopics()"><div style="font-weight:700">&#x1F4D8; '+fn+'</div><div style="font-size:11px;color:var(--mut);margin-top:3px">'+cnt+' ta mavzu</div></div>';
+    return '<div class="tbtn pro-folder" onclick="_curFolder=\''+fn.replace(/'/g,"\\'")+'\';renderTopics()"><div style="font-weight:700">'+fn+'</div><div style="font-size:11px;color:var(--mut);margin-top:3px">'+cnt+' ta mavzu</div></div>';
   }).join('');
   html+=unfoldered.map(function(t){
-    var cnt=qsCountByTopic[t]||0,meta=metaByTopic[t],ask=meta?meta.questionsToAsk:cnt;
+    var cnt=qsCountByTopic[t]||0,meta=metaByTopic[t],ask=(meta&&+meta.questionsToAsk>0)?+meta.questionsToAsk:cnt;
     var tEsc=t.replace(/'/g,"\\'");
     return '<div class="tbtn" onclick="selectTopicByName(\''+tEsc+'\',this)"><div style="font-weight:700">'+t+(meta&&meta.level?'<span class="lv-badge">'+meta.level+'</span>':'')+'</div><div style="font-size:11px;color:var(--mut);margin-top:3px">'+Math.min(ask,cnt)+' ta savol</div>'+_myTopicBadge(t)+'</div>';
   }).join('');
@@ -7791,7 +7791,7 @@ function renderAdminOverview(){
     '<div class="sc"><div class="sn">'+exam.length+'</div><div class="sl">Imtihonlar</div></div>'+
     '<div class="sc"><div class="sn">'+avg+'%</div><div class="sl">O\'rtacha ball</div></div>'+
     '<div class="sc"><div class="sn">'+myClassList().length+'</div><div class="sl">Sinflar</div></div>'+
-    '<div class="sc" style="border:2px solid var(--accent)"><div class="sn" style="color:var(--purd)">'+proCount+'</div><div class="sl">Pro obunachi (ustoz)</div></div>'+
+    '<div class="sc"><div class="sn">'+proCount+'</div><div class="sl">Pro obunachi (ustoz)</div></div>'+
     '<div class="sc"><div class="sn">'+freeCount+'</div><div class="sl">Bepul rejadagi ustoz</div></div>';
   // Xotira holatini har safar "Umumiy" bo'limi ochilganda avtomatik
   loadStorageStats();
@@ -7801,7 +7801,7 @@ function renderAdminOverview(){
   var topics=getTopics();
   document.getElementById('admin-topics-tbody').innerHTML=topics.map(function(t){
     return '<tr><td class="ts">'+t+'</td><td>'+getQsByTopic(t).length+'</td></tr>';
-  }).join('')||'<tr><td colspan="2" style="text-align:center;padding:14px;color:var(--mut)">Mavzular yoq</td></tr>';
+  }).join('')||'<tr><td colspan="2" style="text-align:center;padding:14px;color:var(--mut)">Mavzular yo\'q</td></tr>';
 }
 // 2026-12-19: admin natijalari bosqichma-bosqich — Maktab → Sinf → O'quvchi → natijalar (faqat o'quvchilar)
 var _arSel={school:null,cls:null,stu:null};
@@ -13364,7 +13364,8 @@ input:focus,select:focus,textarea:focus,.mathedit:focus{border-color:var(--pri)!
 .opt.sel{border-color:var(--pri)!important;background:#eff6ff!important;box-shadow:inset 0 0 0 1px var(--pri)!important}
 .opt.et-pop,#t-qbody.et-qin-n,#t-qbody.et-qin-p,.qb.et-ans-pop{animation:none!important}
 .qb{border:1px solid #cbd5e1;border-radius:6px;font-family:'Inter',system-ui,sans-serif}
-.qb.cur{transform:none!important;border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.qb.cur{transform:none!important;border-color:var(--pri);color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.qb.ans.cur{color:#fff!important;background:#1e40af!important;border-color:#1e40af!important;box-shadow:0 0 0 2px #fff,0 0 0 4px #1e40af!important}
 .tmr{background:#eff6ff;color:var(--pri);border-radius:8px;font-family:'Inter',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .pf,#t-prog{background:var(--pri)!important}
 #r-ring.et-glow,#r-title.et-title,#pg-res.pg-enter .card:first-child{animation:none!important}
@@ -13411,8 +13412,24 @@ th{background:#f8fafc;font-size:12px;letter-spacing:.02em}
 .pro-opt-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
 .pro-opt-tx b{font-size:14.5px;font-weight:650}
 .pro-opt-tx small{font-size:12.5px;color:var(--mut);line-height:1.4}
-.btn.bpu{background:#229ED9!important;color:#fff!important;box-shadow:none!important}
-.btn.bpu:hover{filter:brightness(1.06)}
+.btn.bpu,.btn.bw,.btn.bo{background:#fff!important;color:var(--pri)!important;border:1px solid #c7d4f2!important;box-shadow:none!important}
+.btn.bpu:hover,.btn.bw:hover,.btn.bo:hover{background:#f1f5fe!important}
+.btn.bs{background:var(--pri)!important;color:#fff!important;border-color:var(--pri)!important;box-shadow:none!important}
+.btn.bs:hover{filter:brightness(1.08)}
+.btn.bd{background:#fff!important;color:#b91c1c!important;border:1px solid #f3c4c4!important;box-shadow:none!important}
+.btn.bd:hover{background:#fef2f2!important}
+.btn.bs.pro-ghost{background:#fff!important;color:var(--pri)!important;border:1px solid #c7d4f2!important}
+.aqt-ic[data-pro]{display:inline-flex!important;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:#eef3fe;color:var(--pri);font-size:0!important}
+.aqt-ic[data-pro] svg{width:22px;height:22px}
+.aqt-ic[data-pro] .pro-ic{display:inline-flex}
+.pro-icb{display:inline-flex!important;align-items:center;justify-content:center;gap:0}
+.pro-icb svg{flex-shrink:0}
+.pro-spin{display:inline-block;width:.9em;height:.9em;min-width:18px;min-height:18px;border:2.5px solid #c7d4f2;border-top-color:var(--pri);border-radius:50%;animation:proSpin .8s linear infinite;vertical-align:middle}
+@keyframes proSpin{to{transform:rotate(360deg)}}
+.tbtn.pro-folder{background:#f8fafc}
+.tbtn.on{background:#eef3fe!important;color:var(--txt)!important;border-color:var(--pri)!important;box-shadow:inset 0 0 0 1px var(--pri)!important}
+.tbtn.on>div:first-child{color:var(--pri)}
+.tbtn.pro-folder>div:first-child::before{content:'';display:inline-block;width:16px;height:16px;margin-right:7px;vertical-align:-3px;background:currentColor;opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E") center/contain no-repeat}
 .tour-modal div[style*="justify-content:flex-end"]{flex-wrap:wrap}
 @media(max-width:560px){.tour-modal div[style*="justify-content:flex-end"]{flex-direction:column-reverse;align-items:stretch}.tour-modal div[style*="justify-content:flex-end"] .btn{width:100%;justify-content:center}}
 @media (min-width:1024px) and (hover:hover){.pro-auth-logo{display:none}}
@@ -13438,7 +13455,7 @@ html{scroll-behavior:auto}
 /* ═══ TELEFON: barmoq bilan — pastda tugmalar, katta tegish maydonlari ═══ */
 @media (max-width:760px){
   .main{padding:16px 12px}
-  .tabs{position:sticky;top:53px;z-index:40;background:#f5f7fa!important;margin-left:-12px;margin-right:-12px;padding:0 8px}
+  .tabs{position:sticky;top:53px;z-index:40;background:#f5f7fa!important;margin-left:0;margin-right:0;padding:0 8px;max-width:100%}
   .opt{min-height:56px;font-size:16px;padding:14px}
   .btn{min-height:44px}
   .btn.bsm{min-height:38px}
@@ -13470,7 +13487,11 @@ html{scroll-behavior:auto}
     globe:svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
     pen:svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
     upload:svg('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>'),
-    dot:svg('<circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/>')
+    dot:svg('<circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'),
+    book:svg('<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>'),
+    radio:svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>'),
+    link:svg('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'),
+    list:svg('<path d="M10 6h11M10 12h11M10 18h11"/><path d="M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>')
   };
   var RC={"o'quvchi":'student','öquvchi':'student','ustoz':'teacher','sinov':'practice','imtihon':'exam','sinf jangi':'users','duel':'duel','bot':'bot','online':'globe'};
   function rcIcons(root){
@@ -13480,6 +13501,11 @@ html{scroll-behavior:auto}
     try{ (root.querySelectorAll?root:document).querySelectorAll('.ux-new button > b:not([data-pro])').forEach(function(el){
       var t=String(el.parentNode.textContent).toLowerCase();
       el.innerHTML=t.indexOf('fayl')>=0?I.upload:I.pen; el.setAttribute('data-pro','1'); }); }catch(e){}
+    try{ (root.querySelectorAll?root:document).querySelectorAll('.aqt-ic:not([data-pro])').forEach(function(el){
+      if(/[A-Za-z\u0400-\u04FF0-9]/.test(el.textContent)||el.querySelector('svg,img')) { el.setAttribute('data-pro','1'); return; }
+      var b=el.parentNode.querySelector('b'), k=b?String(b.textContent).toLowerCase():'';
+      var ic=/reading|o'qish/.test(k)?I.book:/variant/.test(k)?I.radio:/bo.sh joy|fill/.test(k)?I.pen:/yozma|writing/.test(k)?I.pen:/moslash/.test(k)?I.link:/tartib/.test(k)?I.list:/cefr|multilevel|daraja/.test(k)?I.stats:/ielts|listening/.test(k)?I.globe:/milliy|sertifikat/.test(k)?I.cert:I.test;
+      el.innerHTML=ic; el.setAttribute('data-pro','1'); }); }catch(e){}
     // fan/ustoz tanlash kartalari: emoji o'rniga bosh harflar
     try{ (root.querySelectorAll?root:document).querySelectorAll('.sg-card > span:first-child:not([data-pro])').forEach(function(el){
       var tx=String(el.textContent||''); if(/[A-Za-z\u0400-\u04FF0-9]/.test(tx)) return;
@@ -13505,7 +13531,10 @@ html{scroll-behavior:auto}
   try{ window.sfx=function(){}; }catch(e){}
   // interfeys yozuvlari boshidagi emoji olib tashlanadi (savollar, javoblar, formulalar va o'yinlarga tegilmaydi)
   var RE=null; try{ RE=new RegExp('^(\\s*)(?:[\\u2190-\\u21FF\\u2300-\\u23FF\\u2460-\\u27BF\\u2900-\\u2BFF\\u3030\\u303D\\u3297\\u3299]|\\p{Extended_Pictographic}|\\p{Regional_Indicator})[\\u200D\\uFE0F\\u20E3\\p{Extended_Pictographic}\\p{Emoji_Modifier}]*\\s+(?=\\S)','u'); }catch(e){}
-  var STRIP='.btn,.tab,.tbtn,.ux-new button,h1,h2,h3,h4,label,.alt,#rep-fab,.hub-card b,.ch b,.sl,.tour-modal h3,.sg-cur,.sg-card b,th,.pd b,.card>b,.card>p>b,.ts>b';
+  var STRIP='.btn,.tab,.tbtn,.ux-new button,h1,h2,h3,h4,label,.alt,#rep-fab,.hub-card b,.ch b,.sl,.tour-modal h3,.sg-cur,.sg-card b,th,.pd b,.card>b,.card>p>b,.ts>b,.ts,small,#r-flag-note,.tbtn,#r-advice,.alt,summary,.au-sch b,#storage-overview-body,#storage-stats-body,.sc';
+  function _ib(p){ return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'; }
+  var ICB={'\u270F':_ib('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),'\uD83D\uDDD1':_ib('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>'),'\uD83D\uDCCB':_ib('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>'),'\uD83D\uDC41':_ib('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),'\uD83D\uDD04':_ib('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>'),'\uD83D\uDCE5':_ib('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>')};
+  var RE0=null; try{ RE0=new RegExp('^\\s*(?:\\p{Extended_Pictographic}|[\\u2190-\\u21FF\\u2300-\\u23FF\\u2460-\\u27BF\\u2900-\\u2BFF])[\\u200D\\uFE0F\\u20E3\\p{Extended_Pictographic}\\p{Emoji_Modifier}]*\\s*$','u'); }catch(e){}
   var SKIP='#t-qbody,.opt,.katex,math-field,input,textarea,select,#r-det-body,.gm-card,.gm-opt,.fc-box,.fc-back,.fc-deck,#rd-modal-body,.mathedit,[contenteditable]';
   function clean(root){
     if(!RE||!root) return;
@@ -13516,8 +13545,18 @@ html{scroll-behavior:auto}
     for(var i=0;i<list.length;i++) fix(list[i]);
   }
   function fix(t){
-    var v=t.nodeValue; if(!v||v.length<3) return;
-    var p=t.parentElement; if(!p||!p.closest||!p.closest(STRIP)||p.closest(SKIP)) return;
+    var v=t.nodeValue; if(!v) return;
+    var p=t.parentElement; if(!p||!p.closest) return;
+    if(v.trim()==='\u23F3'&&!p.closest(SKIP)){ var sp=document.createElement('span'); sp.className='pro-spin'; t.parentNode.replaceChild(sp,t); return; }
+    if(p.closest(SKIP)) return;
+    var vt=v.trim();
+    if(p.tagName==='BUTTON'&&p.childNodes.length===1&&ICB[vt.replace(/\uFE0F/g,'')]){ p.innerHTML=ICB[vt.replace(/\uFE0F/g,'')]; p.classList.add('pro-icb'); return; }
+    if(!p.closest(STRIP)) return;
+    if(RE0&&RE0.test(v)){
+      if(t.nextSibling&&/[A-Za-z\u0400-\u04FF0-9]/.test(t.nextSibling.textContent||'')){ t.nodeValue=''; return; }
+      if(p.childNodes.length===1&&p.tagName==='SPAN'&&p.parentNode&&/[A-Za-z\u0400-\u04FF0-9]/.test(p.parentNode.textContent||'')){ p.style.display='none'; return; }
+    }
+    if(v.length<3) return;
     var m=v.match(RE); if(!m) return;
     var rest=v.slice(m[0].length); if(!/[A-Za-z\u0400-\u04FF0-9]/.test(rest)) return;
     t.nodeValue=m[1]+rest;
@@ -13530,7 +13569,7 @@ html{scroll-behavior:auto}
     clean(document.body);
     if(window.MutationObserver) new MutationObserver(function(ms){
       for(var i=0;i<ms.length;i++) for(var j=0;j<ms[i].addedNodes.length;j++) q.push(ms[i].addedNodes[j]);
-      if(!pend){ pend=true; (window.requestAnimationFrame||setTimeout)(flush); }
+      flush();
     }).observe(document.body,{childList:true,subtree:true});
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
@@ -13575,6 +13614,11 @@ html{scroll-behavior:auto}
   },{passive:true});
   function devInit(){ tabIcons(); testBar(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',devInit); else devInit();
+  // panel ochilganda birorta bo'lim tanlanmagan bo'lsa — birinchisini ochamiz (bo'sh sahifa chiqmasin)
+  try{ var _spPro=window.showPg; if(typeof _spPro==='function') window.showPg=showPg=function(id){ var r=_spPro.apply(this,arguments);
+    try{ if(id==='pg-admin'||id==='pg-teacher'){ var pg=document.getElementById(id), tb=pg&&pg.querySelector('.tabs');
+      if(tb&&!tb.querySelector('.tab.on')){ var f=[].slice.call(tb.querySelectorAll('.tab')).filter(function(t){ return getComputedStyle(t).display!=='none'; })[0]; if(f) f.click(); } } }catch(e){}
+    return r; }; }catch(e){}
   function proReady(){ requestAnimationFrame(function(){ document.documentElement.classList.add('pro-ready'); }); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',proReady); else proReady();
 })();
