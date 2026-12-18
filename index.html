@@ -1462,7 +1462,7 @@ var INIT_META = [{"topic": "Guruhlash qonuni", "questionsToAsk": 20}, {"topic": 
 
 var SK = 'edutest_v3';
 // APP_VER sw.js dagi CACHE bilan bir xil bo'lishi SHART (sw versiyasini oshirganda buni ham oshiring)
-var APP_VER = 'bilimtest-v188';
+var APP_VER = 'bilimtest-v189';
 (function(){
   try{
     if('serviceWorker' in navigator && navigator.serviceWorker.controller) return; // SW bor - o'zining yangilanish banneri ishlaydi
@@ -3591,10 +3591,10 @@ var SHEETS_CODE=['var C={pri:"#1d4ed8",ink:"#0f172a",mut:"#64748b",line:"#e2e8f0
 ' var u=ss.getSheetByName("Umumiy"); if(u&&u.getIndex()!==1){ ss.setActiveSheet(u); ss.moveActiveSheet(1); }',
 '}',
 'function fmtAll(ss){ ss.getSheets().forEach(function(sh){ if(!SKIPS[sh.getName()]&&sh.getLastColumn()>=2) styleSheet(sh); }); orderTabs(ss); }',
-'function card(sh,r,c,label,val){',
-' sh.getRange(r,c,1,2).merge().setValue(label).setFontSize(9).setFontColor(C.mut).setFontWeight("bold").setBackground("#f1f5f9").setHorizontalAlignment("left").setVerticalAlignment("bottom");',
-' sh.getRange(r+1,c,1,2).merge().setValue(val).setFontSize(20).setFontWeight("bold").setFontColor(C.pri).setBackground("#f1f5f9").setHorizontalAlignment("left").setVerticalAlignment("middle");',
-' sh.getRange(r,c,2,2).setBorder(true,true,true,true,null,null,C.line,SpreadsheetApp.BorderStyle.SOLID);',
+'function card(sh,r,c,label,val,w){ w=w||2;',
+' (w>1?sh.getRange(r,c,1,w).merge():sh.getRange(r,c)).setValue(label).setFontSize(9).setFontColor(C.mut).setFontWeight("bold").setBackground("#f1f5f9").setHorizontalAlignment("left").setVerticalAlignment("bottom");',
+' (w>1?sh.getRange(r+1,c,1,w).merge():sh.getRange(r+1,c)).setValue(val).setFontSize(20).setFontWeight("bold").setFontColor(C.pri).setBackground("#f1f5f9").setHorizontalAlignment("left").setVerticalAlignment("middle");',
+' sh.getRange(r,c,2,w).setBorder(true,true,true,true,null,null,C.line,SpreadsheetApp.BorderStyle.SOLID);',
 '}',
 'function table(sh,r,c,head,rows,pctCol){',
 ' var h=sh.getRange(r,c,1,head.length); h.setValues([head]).setFontWeight("bold").setFontColor("#ffffff").setBackground(C.head).setHorizontalAlignment("center").setVerticalAlignment("middle");',
@@ -3630,7 +3630,7 @@ var SHEETS_CODE=['var C={pri:"#1d4ed8",ink:"#0f172a",mut:"#64748b",line:"#e2e8f0
 ' if(!cls.length){ sh.getRange(5,2).setValue("Hali natija yo\'q").setFontColor(C.mut); return; }',
 ' cls.sort(function(a,b){ return natKey(a[0])<natKey(b[0])?-1:1; });',
 ' sh.setRowHeights(5,2,26);',
-' card(sh,5,2,"SINFLAR",cls.length); card(sh,5,4,"O\'QUVCHILAR",totN); card(sh,5,6,"O\'RTACHA NATIJA",Math.round(tot/totN)+"%");',
+' card(sh,5,2,"SINFLAR",cls.length,1); card(sh,5,3,"O\'QUVCHILAR",totN,2); card(sh,5,5,"O\'RTACHA NATIJA",Math.round(tot/totN)+"%",2);',
 ' sh.setColumnWidth(6,110);',
 ' sh.getRange(9,2).setValue("Sinflar bo\'yicha").setFontSize(12).setFontWeight("bold");',
 ' table(sh,10,2,["Sinf","O\'rtacha","O\'quvchilar","Mavzular"],cls,1);',
@@ -3642,7 +3642,7 @@ var SHEETS_CODE=['var C={pri:"#1d4ed8",ink:"#0f172a",mut:"#64748b",line:"#e2e8f0
 ' var cd=cls.map(function(x){ return [x[0],parseInt(x[1],10)]; });',
 ' var hid=sh.getRange(1,14,cd.length+1,2); hid.setValues([["Sinf","O\'rtacha %"]].concat(cd)); sh.hideColumns(14,2);',
 ' sh.insertChart(sh.newChart().setChartType(Charts.ChartType.COLUMN).addRange(hid).setNumHeaders(1)',
-'  .setPosition(9,9,0,0).setHiddenDimensionStrategy(Charts.ChartHiddenDimensionStrategy.SHOW_BOTH).setOption("title","O\'rtacha natija, %").setOption("titleTextStyle",{color:C.ink,fontSize:13,bold:true})',
+'  .setPosition(9,7,8,0).setHiddenDimensionStrategy(Charts.ChartHiddenDimensionStrategy.SHOW_BOTH).setOption("title","O\'rtacha natija, %").setOption("titleTextStyle",{color:C.ink,fontSize:13,bold:true})',
 '  .setOption("legend",{position:"none"}).setOption("vAxis",{minValue:0,maxValue:100,gridlines:{color:C.line},textStyle:{color:C.mut}})',
 '  .setOption("hAxis",{textStyle:{color:C.mut}}).setOption("colors",[C.pri]).setOption("bar",{groupWidth:"62%"})',
 '  .setOption("backgroundColor","#ffffff").setOption("width",620).setOption("height",340).build());',
@@ -3669,7 +3669,9 @@ var SHEETS_CODE=['var C={pri:"#1d4ed8",ink:"#0f172a",mut:"#64748b",line:"#e2e8f0
 '  buildSummary(ss); orderTabs(ss);',
 ' } finally { lock.releaseLock(); }',
 ' return ContentService.createTextOutput("ok");',
-'}'].join(String.fromCharCode(10));
+'}',
+'',
+'function formatNow(){ var ss=SpreadsheetApp.getActiveSpreadsheet(); fmtAll(ss); buildSummary(ss); orderTabs(ss); }'].join(String.fromCharCode(10));
 function sheetsUI(on){ var ok=!!ME.sheetsUrl&&!on, a=document.getElementById('sheets-ok'), b=document.getElementById('sheets-setup'); if(a) a.style.display=ok?'':'none'; if(b) b.style.display=ok?'none':''; }
 function sheetsReconf(){ sheetsUI(true); }
 function copySheetsCode(){ var t=document.getElementById('sheets-code'); t.select(); try{ document.execCommand('copy'); }catch(e){} var m=document.getElementById('sheets-msg'); if(m) m.innerHTML='<div class="alt as mt8">Nusxalandi.</div>'; }
