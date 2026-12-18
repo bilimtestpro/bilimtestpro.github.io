@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <!-- tun/kunduz rejimi sahifa chizilishidan OLDIN (yangilanganda oq lahza bo'lmasin) -->
 <script>function _cEsc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }</script>
-<script>try{var _pm=localStorage.getItem("et_px_mode");document.documentElement.setAttribute("data-px",_pm==="day"?"day":"night");}catch(e){document.documentElement.setAttribute("data-px","night");}</script>
+<script>document.documentElement.setAttribute("data-px","pro");</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>BilimTest</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#6C3EF4">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="BilimTest">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
@@ -485,7 +485,7 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
 </svg>
 </div>
 <nav class="nav">
-  <div class="logo"><img src="icon-192.png" alt="" style="height:30px;width:30px;border-radius:8px;vertical-align:middle;margin-right:8px;background:#fff">BilimTest</div>
+  <div class="logo"><img src="icon-192.png" alt="" style="height:30px;width:30px;border-radius:8px;vertical-align:middle;margin-right:8px;background:#fff">Bilim<span class="pro-wm">Test</span></div>
   <div class="nav-r">
     <span id="nav-user" style="font-weight:600;opacity:.9"></span>
     <div style="position:relative;display:none" id="notif-bell-wrap">
@@ -503,30 +503,50 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
 
 <!-- HOME -->
 <div class="pg on" id="pg-home">
-  <div class="card" style="text-align:center;padding:36px 20px;position:relative;overflow:hidden;background-image:repeating-linear-gradient(0deg,rgba(37,49,109,.035) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,rgba(37,49,109,.035) 0 1px,transparent 1px 24px)">
-    <div style="position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--pri),var(--purd),var(--accent))"></div>
-    <img src="icon-192.png" alt="BilimTest" style="width:110px;height:110px;border-radius:24px;margin-bottom:10px">
-    <h1 style="margin-bottom:8px">BilimTest</h1>
-    <p class="tm" style="margin-bottom:24px">Maktab o'quvchilari uchun test platformasi</p>
-    <div class="rc">
-      <div class="rcard" onclick="goAuth('student')">
-        <div class="ic">&#x1F393;</div>
-        <h3>O'quvchi</h3><p class="ts tm">Kirish / Ro'yxatdan o'tish</p>
-      </div>
-      <div class="rcard" onclick="goAuth('teacher')">
-        <div class="ic">&#x1F468;&#x200D;&#x1F3EB;</div>
-        <h3>Ustoz</h3><p class="ts tm">Kirish / Ro'yxatdan o'tish</p>
-      </div>
+  <div class="pro-hero">
+    <div class="pro-hero-l">
+      <span class="pro-eyebrow">Maktablar va o'quv markazlari uchun</span>
+      <h1>Bilimni tekshirish — oson va ishonchli</h1>
+      <p class="pro-lead">Ustoz testni bir necha daqiqada tuzadi, o'quvchi telefon yoki kompyuterdan topshiradi, natija darhol hisoblanadi.</p>
+      <ul class="pro-feat">
+        <li>Word, Excel va PDF fayllardan testlarni avtomatik yuklash</li>
+        <li>Javoblar serverda tekshiriladi, natijalar saqlanadi</li>
+        <li>Sinf va mavzu bo'yicha batafsil hisobotlar</li>
+      </ul>
     </div>
-    <div style="margin-top:26px;text-align:center">
-      <span style="font-size:10px;color:#cbd5e1;user-select:none">BilimTest &#183; v2.0</span>
+    <div class="card pro-hero-r">
+      <div class="pro-m-brand"><img src="icon-192.png" alt=""><b>Bilim<span class="pro-wm">Test</span></b><span>Maktab o'quvchilari uchun test platformasi</span></div>
+      <h2 class="pro-d-only">Tizimga kirish</h2>
+      <p class="ts tm pro-d-only" style="margin:4px 0 16px">Davom etish uchun rolingizni tanlang</p>
+      <p class="pro-m-only pro-m-ask">Kim sifatida kirasiz?</p>
+      <div class="rc">
+        <div class="rcard" onclick="goAuth('student')">
+          <div class="ic">&#x1F393;</div>
+          <h3>O'quvchi</h3><p class="ts tm">Kirish yoki ro'yxatdan o'tish</p>
+        </div>
+        <div class="rcard" onclick="goAuth('teacher')">
+          <div class="ic">&#x1F468;&#x200D;&#x1F3EB;</div>
+          <h3>Ustoz</h3><p class="ts tm">Kirish yoki ro'yxatdan o'tish</p>
+        </div>
+      </div>
     </div>
   </div>
+  <p class="pro-foot">BilimTest &#183; v2.0</p>
 </div>
 
 <!-- AUTH -->
 <div class="pg" id="pg-auth">
-  <div style="max-width:400px;margin:0 auto">
+  <div class="pro-auth-side">
+    <img src="icon-192.png" alt="">
+    <h2>BilimTest'ga xush kelibsiz</h2>
+    <p>Hisobingizga kiring yoki bir daqiqada ro'yxatdan o'ting.</p>
+    <ul class="pro-feat">
+      <li>Testlar telefon va kompyuterda bir xil ishlaydi</li>
+      <li>Natijalar xavfsiz saqlanadi va ustozga darhol yetadi</li>
+      <li>Parolni unutsangiz — Telegram yoki email orqali tiklanadi</li>
+    </ul>
+  </div>
+  <div class="pro-auth-form" style="max-width:400px;margin:0 auto">
     <div class="card">
       <h2 id="auth-title" style="text-align:center;margin-bottom:4px"></h2>
       <p class="tm ts" id="auth-sub" style="text-align:center;margin-bottom:18px"></p>
@@ -1440,7 +1460,7 @@ var INIT_META = [{"topic": "Guruhlash qonuni", "questionsToAsk": 20}, {"topic": 
 
 var SK = 'edutest_v3';
 // APP_VER sw.js dagi CACHE bilan bir xil bo'lishi SHART (sw versiyasini oshirganda buni ham oshiring)
-var APP_VER = 'bilimtest-v182';
+var APP_VER = 'bilimtest-v183';
 (function(){
   try{
     if('serviceWorker' in navigator && navigator.serviceWorker.controller) return; // SW bor - o'zining yangilanish banneri ishlaydi
@@ -12727,7 +12747,7 @@ function sendReport(){
 <script>
 // HARAKAT QATLAMI
 (function(){
-  var reduce=false; // foydalanuvchi qarori: bezak animatsiyalari doim ishlaydi
+  var reduce=true; // 2026-12-18: professional ko'rinish — to'lqin (ripple) o'chirilgan
   // 1) sahifa ochilganda kartalar ketma-ket chiqadi (faqat ochilish paytida)
   if(typeof showPg==='function'){
     var _sp=showPg;
@@ -12774,7 +12794,8 @@ function sendReport(){
 <script>
 // ═══ HARAKAT QATLAMI 2 (2026-10-16): javob uchqunlari, har 5 ta javobda rag'bat, natija bayrami ═══
 (function(){
-  var reduce=false; // foydalanuvchi qarori: bezak animatsiyalari doim ishlaydi
+  return; // 2026-12-18: professional ko'rinish — uchqun, rag'bat va emoji yomg'iri o'chirilgan
+  var reduce=false;
   var CHEER=["Zo'r! Davom eting 🔥","Ajoyib ketyapsiz 💪","Barakalla! ⭐","Shu tezlikda davom! 🚀","Juda yaxshi! 🌟"];
   function isAns(i){ try{ return typeof _isAns==='function'?_isAns(i):!!(S.answers[i]&&S.answers[i].length); }catch(e){ return false; } }
   function countAns(){ var n=0; for(var i=0;i<S.test.length;i++) if(isAns(i)) n++; return n; }
@@ -12831,8 +12852,9 @@ function sendReport(){
 })();
 </script>
 <script>
-// 2D PIKSEL FON v2
+// 2D PIKSEL FON v2 — 2026-12-18: professional ko'rinishda o'chirilgan
 (function(){
+  return;
   var cv=document.createElement('canvas'); cv.id='pxBg'; cv.setAttribute('aria-hidden','true');
   var ctx=cv.getContext&&cv.getContext('2d'); if(!ctx) return;
   var H=200, W=100, st=null, last=0, T0=Date.now(), raf=0, scrollUntil=0, mode='night';
@@ -13166,5 +13188,301 @@ html[data-px=day] #sfxBtn{background:rgba(255,255,255,.88);border-color:#fff}
 body:has(#pg-test.on) #sfxBtn{bottom:14px;right:10px;width:34px;height:34px;font-size:14px;opacity:.8}
 </style>
 
+<!-- ═══ PROFESSIONAL KO'RINISH (2026-12-18): yorug', toza, bir rangli; bezak va emoji olib tashlangan ═══ -->
+<style id="pro-ui">
+:root{--bg:#f5f7fa;--card:#fff;--pri:#1d4ed8;--purd:#1e293b;--accent:#1d4ed8;--ok:#15803d;--err:#b91c1c;--warn:#b45309;--txt:#0f172a;--mut:#64748b;--bdr:#e2e8f0;--r:12px;--color-card:#fff;--color-border:#e2e8f0}
+html,html[data-px]{background:#f5f7fa!important;scroll-behavior:auto}
+body{background:#f5f7fa!important;animation:none!important;color:var(--txt)}
+#mathBg,#heroArt,#touchGlow,#pxBg,#pxModeBtn,#sfxBtn,.et-emoji,.et-spark,.et-ripple{display:none!important}
+h1,h2,.logo{font-family:'Inter',system-ui,sans-serif!important;letter-spacing:-.015em}
+h1{font-size:24px;font-weight:700;color:var(--txt)}h2{font-size:18px;font-weight:650;color:var(--txt)}h3{font-weight:600}
+/* yuqori panel */
+.nav{background:#fff!important;color:var(--txt)!important;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--bdr)!important;box-shadow:none!important;padding:10px 20px}
+.logo{font-size:17px;font-weight:700;color:var(--txt)}
+.logo img{animation:none!important;background:transparent!important;height:30px!important;width:30px!important;border-radius:0!important}
+.logo{font-weight:800;letter-spacing:-.02em;color:#0f172a}
+.pro-wm{color:var(--pri)}
+.pro-m-brand img,.pro-auth-side img{border-radius:0!important;box-shadow:none!important}
+.nav .btn,.nav .btn.bwh{background:#fff!important;color:var(--txt)!important;border:1px solid var(--bdr)!important;box-shadow:none!important;font-weight:600}
+.nav .btn:hover{background:#f8fafc!important}
+#nav-user{color:var(--mut);font-weight:500!important}
+/* kartalar */
+.card{background:#fff!important;backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--bdr)!important;border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.05)!important}
+.card::before{display:none!important}
+.card:hover{box-shadow:0 1px 2px rgba(16,24,40,.05)!important}
+.main{padding-top:24px}
+/* tugmalar */
+.btn{border-radius:8px;font-weight:600;box-shadow:none!important;transition:background .15s,border-color .15s,filter .15s!important}
+.btn:hover,.btn:active{transform:none!important;box-shadow:none!important;filter:brightness(.94)}
+.btn.bp::after,.btn.bpu::after{display:none!important}
+.bp{background:var(--pri)}.bpu{background:#1e293b}
+.bg,.btn.bg{background:#fff;border:1px solid var(--bdr);color:var(--txt)}
+.bwh{background:#fff;color:var(--txt);border:1px solid var(--bdr)}
+.blg{border-radius:10px}
+#btn-sub.et-ready{animation:none!important}
+/* yorliqlar */
+.tabs{background:transparent!important;border-bottom:1px solid var(--bdr);border-radius:0;padding:0;gap:2px}
+.tab{border-radius:0;padding:10px 14px;color:var(--mut);font-weight:600}
+.tab:hover{color:var(--txt)}
+.tab.on{background:transparent!important;color:var(--pri)!important;box-shadow:inset 0 -2px 0 var(--pri)!important}
+.tab:active{transform:none}
+/* kiritish maydonlari */
+label{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:#334155}
+input[type=text],input[type=password],input[type=number],input[type=tel],input[type=email],input[type=search],input[type=url],select,textarea,.mathedit{border:1px solid #cbd5e1;border-radius:8px}
+input:focus,select:focus,textarea:focus,.mathedit:focus{border-color:var(--pri)!important;box-shadow:0 0 0 3px rgba(29,78,216,.15)!important}
+/* bosh sahifa */
+.pro-hero{display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center;padding:40px 0 24px}
+.pro-eyebrow{display:inline-block;font-size:13px;font-weight:600;color:var(--pri);background:#eff6ff;border:1px solid #dbeafe;border-radius:999px;padding:4px 12px;margin-bottom:16px}
+.pro-hero-l h1{font-size:38px;line-height:1.15;font-weight:750;letter-spacing:-.025em;margin-bottom:14px}
+.pro-lead{font-size:16px;line-height:1.6;color:#475569;margin-bottom:20px;max-width:46ch}
+.pro-feat{list-style:none;display:flex;flex-direction:column;gap:10px}
+.pro-feat li{position:relative;padding-left:28px;font-size:14.5px;color:#334155;line-height:1.5}
+.pro-feat li::before{content:'';position:absolute;left:0;top:2px;width:18px;height:18px;border-radius:50%;background:#dcfce7 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315803d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='m5 12 5 5 9-10'/></svg>") center/12px no-repeat}
+.pro-hero-r{padding:28px!important;margin:0}
+.pro-hero-r .rc{grid-template-columns:1fr;gap:10px;max-width:none}
+.pro-hero-r .rcard{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:14px;align-items:center;text-align:left;padding:14px 16px}
+.pro-hero-r .rcard .ic{grid-row:1/3;margin:0}
+.pro-hero-r .rcard h3{font-size:15px;margin:0;align-self:end}
+.pro-hero-r .rcard p{margin:0;align-self:start}
+.pro-hero-r .rcard::after{content:'';grid-column:3;grid-row:1/3;width:18px;height:18px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m9 6 6 6-6 6'/></svg>") center/18px no-repeat}
+.pro-foot{text-align:center;font-size:12px;color:#94a3b8;margin-top:28px}
+.pro-m-brand,.pro-m-only{display:none}
+/* kirish sahifasi — kompyuter: chapda ma'lumot, o'ngda forma */
+.pro-auth-side{display:none}
+@media(min-width:900px){
+  .main:has(#pg-auth.on){max-width:960px}
+  #pg-auth.on{display:grid;grid-template-columns:1fr 420px;gap:48px;align-items:center;min-height:calc(100vh - 140px)}
+  #pg-auth .pro-auth-form{max-width:none!important;margin:0!important;width:100%}
+  .pro-auth-side{display:block}
+  .pro-auth-side img{width:48px;height:48px;border-radius:12px;margin-bottom:18px}
+  .pro-auth-side h2{font-size:30px;line-height:1.2;font-weight:750;letter-spacing:-.02em;margin-bottom:10px}
+  .pro-auth-side p{font-size:15.5px;color:#475569;line-height:1.6;margin-bottom:20px;max-width:40ch}
+  .main:has(#pg-home.on){max-width:1080px}
+}
+/* telefon: ilovaga o'xshash, bir qo'l bilan qulay */
+@media(max-width:760px){
+  .pro-d-only,.pro-hero-l{display:none!important}
+  .pro-m-only{display:block}
+  #pg-home.on{min-height:calc(100vh - 110px);display:flex;flex-direction:column;justify-content:center}
+  .pro-hero{padding:0}
+  .pro-hero-r{border:none!important;box-shadow:none!important;background:transparent!important;padding:8px 4px!important}
+  .pro-m-brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin:8px 0 36px}
+  .pro-m-brand img{width:76px;height:76px;border-radius:18px;margin-bottom:8px;box-shadow:0 6px 20px rgba(29,78,216,.15)}
+  .pro-m-brand b{font-size:26px;font-weight:750;letter-spacing:-.02em}
+  .pro-m-brand span{font-size:14px;color:var(--mut)}
+  .pro-m-ask{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 10px 2px;text-transform:none}
+  .pro-hero-r .rcard{min-height:72px;padding:16px!important;background:#fff;border-radius:14px}
+  .pro-hero-r .rcard h3{font-size:16.5px}
+  .pro-foot{margin-top:24px}
+  /* kirish formasi telefonda: katta maydonlar (iPhone kattalashtirmasin — 16px) */
+  #pg-auth .card{border:none!important;box-shadow:none!important;padding:20px 6px!important;background:transparent!important}
+  #pg-auth input[type=text],#pg-auth input[type=password],#pg-auth input[type=tel],#pg-auth input[type=email],#pg-auth select{min-height:48px;font-size:16px}
+  #pg-auth .btn{min-height:48px;justify-content:center}
+}
+@media(max-width:760px){.pro-hero{grid-template-columns:1fr;gap:20px;padding:8px 0}.pro-hero-r{order:-1}.pro-hero-l h1{font-size:24px}.pro-lead{font-size:15px}}
+.rcard{border:1px solid var(--bdr);border-radius:12px;padding:22px 18px;background:#fff;transition:border-color .15s,background .15s!important}
+.rcard:hover{border-color:var(--pri);background:#f8fbff;transform:none!important;box-shadow:none!important}
+.rcard:active{transform:none!important}
+.rcard .ic,.hub-ic{animation:none!important}
+.pro-ic{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;background:#eff6ff;color:var(--pri)}
+.pro-ic svg{width:22px;height:22px}
+.rcard .ic{font-size:0;margin-bottom:10px}
+/* o'quvchi bo'limlari */
+.hub-card{border:1px solid var(--bdr)!important;border-radius:12px;background:#fff!important;box-shadow:none!important;padding:16px 10px}
+.hub-card:hover{border-color:var(--pri)!important;transform:none!important;box-shadow:none!important}
+.hub-card:active{transform:none!important}
+.hub-card.on{border-color:var(--pri)!important;background:#f8fbff!important;box-shadow:inset 0 0 0 1px var(--pri)!important}
+.hub-ic{font-size:0;line-height:0;margin-bottom:6px}
+.tbtn{border:1px solid var(--bdr);border-radius:10px;transition:border-color .15s,background .15s!important}
+.tbtn:hover,.tbtn:active{transform:none!important;box-shadow:none!important;border-color:var(--pri)}
+/* test */
+.opt{border:1px solid #cbd5e1;border-radius:10px;transition:border-color .12s,background .12s!important}
+.opt:hover{transform:none!important;border-color:var(--pri);background:#f8fbff}
+.opt:active{transform:none!important}
+.opt.sel{border-color:var(--pri)!important;background:#eff6ff!important;box-shadow:inset 0 0 0 1px var(--pri)!important}
+.opt.et-pop,#t-qbody.et-qin-n,#t-qbody.et-qin-p,.qb.et-ans-pop{animation:none!important}
+.qb{border:1px solid #cbd5e1;border-radius:6px;font-family:'Inter',system-ui,sans-serif}
+.qb.cur{transform:none!important;border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.tmr{background:#eff6ff;color:var(--pri);border-radius:8px;font-family:'Inter',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.pf,#t-prog{background:var(--pri)!important}
+#r-ring.et-glow,#r-title.et-title,#pg-res.pg-enter .card:first-child{animation:none!important}
+/* boshqa */
+.bdg{font-family:'Inter',system-ui,sans-serif;font-weight:600;border-radius:6px}
+.sn{font-family:'Inter',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--txt)}
+.sc{border-radius:12px}
+th{background:#f8fafc;font-size:12px;letter-spacing:.02em}
+.modal{border-radius:14px;box-shadow:0 20px 50px rgba(15,23,42,.18)}
+.mbg{background:rgba(15,23,42,.45)}
+.mbg>.modal,.mbg>div>.modal{animation:proFade .15s ease!important}
+.pg{animation:proFade .15s ease!important}
+.pg-enter .card,.pg-enter .tbtn,.pg-enter .hub-card,.pg-enter .rcard{animation:none!important}
+@keyframes proFade{from{opacity:0}to{opacity:1}}
+.tg-logo{animation:none!important;box-shadow:none!important}
+#rep-fab{box-shadow:0 1px 3px rgba(15,23,42,.12);border:1px solid var(--bdr);color:var(--txt)}
+.sg-card{border:1px solid var(--bdr)!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important;transition:border-color .15s,background .15s!important}
+.sg-card:hover{border-color:var(--pri)!important;background:#f8fbff!important;transform:none!important}
+.pro-av{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;background:#eff6ff;color:var(--pri);font-weight:700;font-size:15px;letter-spacing:.02em}
+#notif-bell-btn{color:var(--txt)!important}
+.ux-new button{border:1px solid var(--bdr)!important;border-radius:12px!important;background:#fff!important;font-weight:650!important;transition:border-color .15s,background .15s}
+.ux-new button:hover{border-color:var(--pri)!important;background:#f8fbff!important}
+.ux-new button b{font-size:0!important;line-height:0;margin-bottom:6px}
+.alt{border-radius:8px}
+.pro-tic{display:inline-flex;width:16px;height:16px;margin-right:7px;vertical-align:-3px;flex-shrink:0}
+.pro-tic svg{width:16px;height:16px}
+.pro-kbd{display:none}
+/* ═══ KOMPYUTER: sichqoncha bilan ishlash — yon menyu, keng ekran, klaviatura ═══ */
+@media (min-width:1024px) and (hover:hover){
+  .main:has(#pg-teacher.on),.main:has(#pg-admin.on){max-width:1240px}
+  #pg-teacher.on,#pg-admin.on{display:grid;grid-template-columns:232px minmax(0,1fr);column-gap:28px;align-items:start}
+  #pg-teacher.on>*,#pg-admin.on>*{grid-column:2;min-width:0}
+  #pg-teacher.on>.tabs,#pg-admin.on>.tabs{grid-column:1;grid-row:1/span 60;position:sticky;top:76px;display:flex;flex-direction:column;align-items:stretch;gap:2px;border:1px solid var(--bdr)!important;border-radius:12px;background:#fff!important;padding:8px;overflow:visible;margin:0}
+  #pg-teacher.on>.tabs .tab,#pg-admin.on>.tabs .tab{text-align:left;border-radius:8px;padding:10px 12px;display:flex;align-items:center;white-space:normal}
+  #pg-teacher.on>.tabs .tab:hover,#pg-admin.on>.tabs .tab:hover{background:#f8fafc}
+  #pg-teacher.on>.tabs .tab.on,#pg-admin.on>.tabs .tab.on{background:#eff6ff!important;box-shadow:none!important}
+  .main:has(#pg-test.on){max-width:920px}
+  .pro-kbd{display:block;text-align:center;font-size:12px;color:#94a3b8;margin-top:10px}
+  .pro-kbd kbd{font-family:inherit;font-size:11px;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff;color:#475569}
+}
+/* ═══ TELEFON: barmoq bilan — pastda tugmalar, katta tegish maydonlari ═══ */
+@media (max-width:760px){
+  .main{padding:16px 12px}
+  .tabs{position:sticky;top:53px;z-index:40;background:#f5f7fa!important;margin-left:-12px;margin-right:-12px;padding:0 8px}
+  .opt{min-height:56px;font-size:16px;padding:14px}
+  .btn{min-height:44px}
+  .btn.bsm{min-height:38px}
+  .qnav{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+  .qnav::-webkit-scrollbar{display:none}
+  .qb{flex:0 0 auto;width:38px;height:38px}
+  #pg-test .pro-tbar{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0!important;gap:10px;background:#fff;border-top:1px solid var(--bdr);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(15,23,42,.06)}
+  #pg-test .pro-tbar .btn{flex:1;justify-content:center;min-height:50px;font-size:15px}
+  .main:has(#pg-test.on){padding-bottom:96px}
+}
+</style>
+<script id="pro-ui-js">
+(function(){
+  function svg(p){ return '<span class="pro-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg></span>'; }
+  var I={
+    student:svg('<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'),
+    teacher:svg('<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/><path d="m7 12 3-3 2 2 4-4"/>'),
+    test:svg('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>'),
+    cert:svg('<circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/>'),
+    cards:svg('<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>'),
+    games:svg('<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>'),
+    stats:svg('<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>'),
+    results:svg('<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-8"/>'),
+    practice:svg('<path d="M9 3h6M10 3v6l-5.5 9.5A1.5 1.5 0 0 0 5.8 21h12.4a1.5 1.5 0 0 0 1.3-2.5L14 9V3"/><path d="M7.5 15h9"/>'),
+    exam:svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'),
+    users:svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>'),
+    duel:svg('<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4M7 17l-3 3M3 19l2 2"/>'),
+    bot:svg('<rect x="4" y="7" width="16" height="12" rx="2"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/>'),
+    globe:svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
+    pen:svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+    upload:svg('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>'),
+    dot:svg('<circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/>')
+  };
+  var RC={"o'quvchi":'student','öquvchi':'student','ustoz':'teacher','sinov':'practice','imtihon':'exam','sinf jangi':'users','duel':'duel','bot':'bot','online':'globe'};
+  function rcIcons(root){
+    try{ (root.querySelectorAll?root:document).querySelectorAll('.rcard .ic:not([data-pro])').forEach(function(el){
+      var h=el.parentNode.querySelector('h3'), k=h?String(h.textContent).trim().toLowerCase().replace(/[\u2018\u2019\u02bb\u02bc`]/g,"'"):'';
+      el.innerHTML=I[RC[k]]||I.dot; el.setAttribute('data-pro','1'); }); }catch(e){}
+    try{ (root.querySelectorAll?root:document).querySelectorAll('.ux-new button > b:not([data-pro])').forEach(function(el){
+      var t=String(el.parentNode.textContent).toLowerCase();
+      el.innerHTML=t.indexOf('fayl')>=0?I.upload:I.pen; el.setAttribute('data-pro','1'); }); }catch(e){}
+    // fan/ustoz tanlash kartalari: emoji o'rniga bosh harflar
+    try{ (root.querySelectorAll?root:document).querySelectorAll('.sg-card > span:first-child:not([data-pro])').forEach(function(el){
+      var tx=String(el.textContent||''); if(/[A-Za-z\u0400-\u04FF0-9]/.test(tx)) return;
+      var b=el.parentNode.querySelector('b'), w=b?String(b.textContent).trim().split(/\s+/):[];
+      var ini=w.length>1?(w[0].charAt(0)+w[1].charAt(0)):(w[0]||'?').slice(0,2);
+      el.className='pro-av'; el.removeAttribute('style'); el.textContent=ini.toUpperCase(); el.setAttribute('data-pro','1'); }); }catch(e){}
+  }
+  var BELL='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+  var MSG='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  function chrome(){
+    try{ var b=document.getElementById('notif-bell-btn'); if(b&&!b.getAttribute('data-pro')){ for(var i=0;i<b.childNodes.length;i++){ var n=b.childNodes[i]; if(n.nodeType===3&&n.nodeValue.trim()){ var s=document.createElement('span'); s.innerHTML=BELL; s.style.display='inline-flex'; b.replaceChild(s,n); break; } } b.setAttribute('data-pro','1'); } }catch(e){}
+    try{ var f=document.getElementById('rep-fab'); if(f&&!f.getAttribute('data-pro')){ var s0=f.querySelector('span'); if(s0&&!/[A-Za-z]/.test(s0.textContent)) s0.innerHTML=MSG; f.setAttribute('data-pro','1'); } }catch(e){}
+  }
+  // o'quvchi bo'limlari: emoji o'rniga chiziqli ikonka
+  try{
+    var map={'st-test':'test','st-cert':'cert','st-cards':'cards','st-battle':'games','st-stats':'stats','st-results':'results'};
+    if(typeof ST_SECTIONS!=='undefined') ST_SECTIONS.forEach(function(s){ if(map[s.tc]) s.ic=I[map[s.tc]]; });
+  }catch(e){}
+  // bezaklar: konfetti, suzuvchi belgilar, ovozlar o'chiriladi
+  try{ fireConfetti=function(){}; }catch(e){}
+  try{ var _rfb=renderFloatingBg; renderFloatingBg=function(){ var m=document.getElementById('mathBg'); if(m) m.innerHTML=''; }; }catch(e){}
+  try{ window.sfx=function(){}; }catch(e){}
+  // interfeys yozuvlari boshidagi emoji olib tashlanadi (savollar, javoblar, formulalar va o'yinlarga tegilmaydi)
+  var RE=null; try{ RE=new RegExp('^(\\s*)(?:[\\u2190-\\u21FF\\u2300-\\u23FF\\u2460-\\u27BF\\u2900-\\u2BFF\\u3030\\u303D\\u3297\\u3299]|\\p{Extended_Pictographic}|\\p{Regional_Indicator})[\\u200D\\uFE0F\\u20E3\\p{Extended_Pictographic}\\p{Emoji_Modifier}]*\\s+(?=\\S)','u'); }catch(e){}
+  var STRIP='.btn,.tab,.tbtn,.ux-new button,h1,h2,h3,h4,label,.alt,#rep-fab,.hub-card b,.ch b,.sl,.tour-modal h3,.sg-cur,.sg-card b,th,.pd b,.card>b,.card>p>b,.ts>b';
+  var SKIP='#t-qbody,.opt,.katex,math-field,input,textarea,select,#r-det-body,.gm-card,.gm-opt,.fc-box,.fc-back,.fc-deck,#rd-modal-body,.mathedit,[contenteditable]';
+  function clean(root){
+    if(!RE||!root) return;
+    if(root.nodeType===3){ fix(root); return; }
+    if(root.nodeType!==1||!root.querySelectorAll) return;
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false), n, list=[];
+    while((n=w.nextNode())) list.push(n);
+    for(var i=0;i<list.length;i++) fix(list[i]);
+  }
+  function fix(t){
+    var v=t.nodeValue; if(!v||v.length<3) return;
+    var p=t.parentElement; if(!p||!p.closest||!p.closest(STRIP)||p.closest(SKIP)) return;
+    var m=v.match(RE); if(!m) return;
+    var rest=v.slice(m[0].length); if(!/[A-Za-z\u0400-\u04FF0-9]/.test(rest)) return;
+    t.nodeValue=m[1]+rest;
+  }
+  var q=[], pend=false;
+  function flush(){ pend=false; var a=q; q=[]; for(var i=0;i<a.length;i++){ clean(a[i]); if(a[i].nodeType===1) rcIcons(a[i].parentNode||a[i]); } }
+  function init(){
+    rcIcons(document); chrome(); setTimeout(chrome,1500);
+    try{ if(typeof renderStHub==='function') renderStHub(); }catch(e){}
+    clean(document.body);
+    if(window.MutationObserver) new MutationObserver(function(ms){
+      for(var i=0;i<ms.length;i++) for(var j=0;j<ms[i].addedNodes.length;j++) q.push(ms[i].addedNodes[j]);
+      if(!pend){ pend=true; (window.requestAnimationFrame||setTimeout)(flush); }
+    }).observe(document.body,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+
+  // ── qurilmaga mos boshqaruv ──
+  function tsvg(p){ return '<span class="pro-tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg></span>'; }
+  var TI=[
+    [/savol/i,'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>'],
+    [/kartoch/i,'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>'],
+    [/natija/i,'<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-8"/>'],
+    [/sinf/i,'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>'],
+    [/tekshir/i,'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>'],
+    [/hamkor/i,'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>'],
+    [/import/i,'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'],
+    [/sozlama/i,'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'],
+    [/umumiy/i,'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'],
+    [/xato/i,'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>']
+  ];
+  function tabIcons(){
+    try{ document.querySelectorAll('#pg-teacher>.tabs .tab:not([data-pti]),#pg-admin>.tabs .tab:not([data-pti])').forEach(function(t){
+      var tx=String(t.textContent||''); for(var i=0;i<TI.length;i++) if(TI[i][0].test(tx)){ t.insertAdjacentHTML('afterbegin',tsvg(TI[i][1])); break; }
+      t.setAttribute('data-pti','1'); }); }catch(e){}
+  }
+  function testBar(){
+    try{ var n=document.getElementById('btn-next'); if(n&&n.parentNode&&!n.parentNode.classList.contains('pro-tbar')){ n.parentNode.classList.add('pro-tbar');
+      var h=document.createElement('div'); h.className='pro-kbd'; h.innerHTML='Klaviatura: <kbd>1</kbd>–<kbd>4</kbd> yoki <kbd>A</kbd>–<kbd>D</kbd> javob tanlash · <kbd>←</kbd> <kbd>→</kbd> savollar · <kbd>Enter</kbd> keyingi';
+      n.parentNode.parentNode.appendChild(h); } }catch(e){}
+  }
+  function testOn(){ var p=document.getElementById('pg-test'); return !!(p&&p.classList.contains('on')); }
+  // kompyuter: klaviatura boshqaruvi saytda avvaldan bor (1–9, A–D, ← →, Enter) — faqat eslatma ko'rsatiladi
+  // telefon: savol ustida chapga/o'ngga surish
+  var sx=0, sy=0, st=0;
+  document.addEventListener('touchstart',function(e){ var t=e.touches[0]; sx=t.clientX; sy=t.clientY; st=Date.now(); },{passive:true});
+  document.addEventListener('touchend',function(e){
+    try{
+      if(!testOn()) return; var tg=e.target; if(!tg.closest||!tg.closest('#t-qbody')||tg.closest('math-field,input,textarea,.katex-display,.mathedit,img')) return;
+      var t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+      if(Date.now()-st>600||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6) return;
+      if(dx<0){ var nb=document.getElementById('btn-next'); if(nb&&nb.offsetParent) nb.click(); }
+      else { var pb=document.getElementById('btn-prev'); if(pb&&pb.offsetParent&&!pb.disabled) pb.click(); }
+    }catch(err){}
+  },{passive:true});
+  function devInit(){ tabIcons(); testBar(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',devInit); else devInit();
+})();
+</script>
 </body>
       </html>
