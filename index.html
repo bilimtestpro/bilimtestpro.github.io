@@ -1560,7 +1560,7 @@ function _sessionExpired(){
   }
 }
 var _AUTH_HOSTS=/^https:\/\/[^\/]*\.(?:nip\.io|duckdns\.org)(?::\d+)?(?=\/)/;
-var _AUTH_PATHS=/^\/(?:db_get|db_save|result_add|ai_check|parse|parse_batch|parse_batch_start|parse_batch_status\/[^\/?#]+|extract_batch_start|convert_emfs|compose_parts|parse_document|parse_image|eng_generate|practice_generate|mock_set|mock_practice|mock_grade_writing|generate_test_start|generate_test_status\/[^\/?#]+|upload_image|notify_teacher|notify_teacher_status|parent_link_create|report_issue|r2_stats|send_email_smtp|ms_draft_gen|ms_drafts|ms_bank_save|vocab_image|auth\/contact|grade_submit|q_check|qs_full)(?:[?#]|$)/;
+var _AUTH_PATHS=/^\/(?:db_get|db_save|result_add|ai_check|parse|parse_batch|parse_batch_start|parse_batch_status\/[^\/?#]+|extract_batch_start|convert_emfs|compose_parts|parse_document|parse_image|eng_generate|practice_generate|mock_set|mock_practice|mock_grade_writing|generate_test_start|generate_test_status\/[^\/?#]+|upload_image|notify_teacher|notify_teacher_status|parent_link_create|report_issue|r2_stats|send_email_smtp|ms_draft_gen|ms_drafts|ms_bank_save|vocab_image|auth\/contact|grade_submit|q_check|qs_full|am_chat|stt)(?:[?#]|$)/;
 (function(){
   var origFetch=window.fetch.bind(window);
   window.fetch=function(input,init){
@@ -11561,6 +11561,7 @@ function _openModal(){
   return ms.length?ms[ms.length-1]:null;
 }
 function appBack(){
+  if(typeof amBack==='function'&&amBack()) return true;
   var m=_openModal();
   if(m){ var b=[].filter.call(m.querySelectorAll('button'),function(x){ return /close|✕|×/i.test((x.getAttribute('onclick')||'')+x.textContent); })[0];
     if(b) b.click(); else m.style.display='none'; return true; }
@@ -12286,8 +12287,8 @@ function renderSubjGames(){
   else if(sj==='rus'){ cards=[[_pg('Ruscha so\\\'zlar','pairRounds(RUS_W,\'Tarjimasini toping\',\'Ruschasini toping\',true,true,\'ru-RU\')'),'🇷🇺','So\'z tarjimasi','Ruscha ↔ o\'zbekcha, ovozi bilan']]; }
   else if(sj==='lang'){ cards=[[_pg('So\\\'z turkumi','pairRounds(LANG_W,\'Qaysi so\\\'z turkumi?\')'),'✍️','So\'z turkumini top','Ot, sifat, son, fe\'l, olmosh, ravish']]; }
   else if(sj==='chem'){ cards=[['gameStart(\'Element belgisi\',chemRounds());GAME.again=function(){gameStart(\'Element belgisi\',chemRounds());}','⚗️','Element belgisi','Belgi ↔ nomi']]; }
-  else if(sj==='eng'){ var n=fcDecks().filter(function(d){return d.subject==='eng'&&fcDeckVisible(d,true);}).length;
-    if(n) cards=[['openStSection(\'st-cards\')','🔤','So\'z o\'yinlari','Yodlash bo\'limidagi to\'plamlar: eshitib top, to\'g\'rimi?, tarjima']]; }
+  else if(sj==='eng'){ cards=[['openAmerican()','🇺🇸','American English','Amerikaliklardek gapiring: wanna, gonna, lemme + AI do\'st']]; var n=fcDecks().filter(function(d){return d.subject==='eng'&&fcDeckVisible(d,true);}).length;
+    if(n) cards.push(['openStSection(\'st-cards\')','🔤','So\'z o\'yinlari','Yodlash bo\'limidagi to\'plamlar: eshitib top, to\'g\'rimi?, tarjima']); }
   if(!cards.length){ el.innerHTML=''; return; }
   el.innerHTML='<h3 style="margin:0 0 10px">'+_qEsc(subjName(sj))+' o\'yinlari</h3>'+
     (sj==='geo'?'<div class="fx" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">'+[['','Hammasi']].concat(Object.keys(GEO_CONT).map(function(k){return [k,GEO_CONT[k]];})).map(function(c){ return '<button type="button" class="btn bsm'+(GEO_GAME.cont===c[0]?' bpu':' bg')+'" onclick="GEO_GAME.cont=\''+c[0]+'\';renderSubjGames()">'+c[1]+'</button>'; }).join('')+'</div>':'')+
@@ -13604,6 +13605,446 @@ html{scroll-behavior:auto}
   .main:has(#pg-test.on){padding-bottom:96px}
 }
 </style>
+<!-- AMERICAN O'YIN -->
+<style>
+#am-ov{position:fixed;inset:0;z-index:10000;background:#f5f7fa;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#am-ov.on{display:block}
+#am-ov .am-in{max-width:720px;margin:0 auto;padding:14px 14px 90px}
+#am-ov .am-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#am-ov .am-top h2{margin:0;font-size:20px;flex:1}
+#am-ov .am-x{border:none;background:#e5e9f0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer}
+#am-ov .am-stat{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+#am-ov .am-stat div{flex:1;min-width:90px;background:#fff;border:1px solid #e3e8ef;border-radius:12px;padding:10px;text-align:center}
+#am-ov .am-stat b{display:block;font-size:22px;color:#1d4ed8}
+#am-ov .am-stat small{color:#64748b;font-size:12px}
+#am-ov .am-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#am-ov .am-tile{background:#fff;border:1px solid #e3e8ef;border-radius:14px;padding:14px;text-align:left;font:inherit;cursor:pointer;color:#0f172a}
+#am-ov .am-tile:hover{border-color:#1d4ed8}
+#am-ov .am-tile b{display:block;font-size:16px;margin-bottom:4px}
+#am-ov .am-tile small{color:#64748b;font-size:13px}
+#am-ov .am-tile .am-bar{height:6px;background:#e5e9f0;border-radius:99px;margin-top:8px;overflow:hidden}
+#am-ov .am-tile .am-bar i{display:block;height:100%;background:#1d4ed8}
+#am-ov .am-big{width:100%;padding:16px;border-radius:14px;border:none;background:#1d4ed8;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer;margin-top:10px}
+#am-ov .am-big.sec{background:#fff;color:#1d4ed8;border:2px solid #1d4ed8}
+#am-ov .am-card{background:#fff;border:1px solid #e3e8ef;border-radius:16px;padding:18px;margin-bottom:12px}
+#am-ov .am-full{color:#64748b;font-size:16px;text-decoration:line-through;text-decoration-color:#ef4444}
+#am-ov .am-am{font-size:30px;font-weight:800;color:#1d4ed8;margin:4px 0 6px;line-height:1.2}
+#am-ov .am-uz{font-size:16px;color:#0f172a}
+#am-ov .am-ex{margin-top:10px;padding:10px 12px;background:#eff4ff;border-radius:10px;font-size:16px}
+#am-ov .am-say{margin-top:10px;font-size:15px;color:#334155;line-height:1.5}
+#am-ov .am-row{display:flex;gap:10px;flex-wrap:wrap}
+#am-ov .am-row button{flex:1;min-width:140px}
+#am-ov .am-mic{background:#dc2626}
+#am-ov .am-mic.rec{animation:amPulse 1s infinite}
+@keyframes amPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}50%{box-shadow:0 0 0 10px rgba(220,38,38,0)}}
+#am-ov .am-heard{margin-top:10px;font-size:15px;min-height:22px}
+#am-ov .am-ok{color:#15803d;font-weight:700}
+#am-ov .am-bad{color:#b91c1c;font-weight:700}
+#am-ov .am-prog{height:8px;background:#e5e9f0;border-radius:99px;overflow:hidden;margin-bottom:12px}
+#am-ov .am-prog i{display:block;height:100%;background:#1d4ed8;transition:width .3s}
+#am-ov .am-chat{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+#am-ov .am-msg{max-width:85%;padding:10px 14px;border-radius:16px;font-size:16px;line-height:1.4}
+#am-ov .am-msg.me{align-self:flex-end;background:#1d4ed8;color:#fff;border-bottom-right-radius:4px}
+#am-ov .am-msg.ai{align-self:flex-start;background:#fff;border:1px solid #e3e8ef;border-bottom-left-radius:4px}
+#am-ov .am-msg .am-replay{border:none;background:none;color:#1d4ed8;font:inherit;font-size:13px;cursor:pointer;padding:4px 0 0}
+#am-ov .am-inp{display:flex;gap:8px;position:sticky;bottom:0;background:#f5f7fa;padding:8px 0}
+#am-ov .am-inp input{flex:1;min-width:0;padding:14px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;font-size:16px}
+#am-ov .am-inp button{padding:0 16px;border:none;border-radius:12px;background:#1d4ed8;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#am-ov .am-inp button.am-mic{background:#dc2626}
+#am-ov .am-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#am-ov .am-chips button{border:1px solid #cbd5e1;background:#fff;border-radius:99px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
+#am-ov .am-chips button.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+#am-ov .am-note{font-size:13px;color:#64748b;margin-top:8px}
+#am-ov .am-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#15803d;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:10002;max-width:90%;text-align:center}
+@media(max-width:420px){#am-ov .am-grid{grid-template-columns:1fr}#am-ov .am-am{font-size:26px}}
+</style>
+<div id="am-ov" class="am-wrap"><div class="am-in" id="am-body"></div></div>
+<script>
+// ─── AMERICAN ENGLISH O'YINI ───
+// Baza: "asl shakl|amerikacha|o'zbekcha|misol|mavzu|daraja". Mavzular: red (qisqartma), snd (talaffuz), home, street, shop, school, friends, feel.
+var AM_RAW=[
+"want to|wanna|...ni xohlamoq|I wanna go home.|red|1",
+"going to|gonna|...moqchi (kelajak)|I'm gonna call you later.|red|1",
+"got to|gotta|...shim kerak|I gotta go now.|red|1",
+"let me|lemme|menga ruxsat ber, qani men|Lemme see that.|red|1",
+"give me|gimme|menga ber|Gimme a second.|red|1",
+"kind of|kinda|biroz, sal|I'm kinda tired.|red|1",
+"sort of|sorta|qandaydir, biroz|It's sorta funny.|red|2",
+"I don't know|dunno|bilmayman|I dunno, man.|red|1",
+"don't know|dunno|bilmayman|They dunno the answer.|red|2",
+"have to|hafta|...ishim kerak, majburman|I hafta finish my homework.|red|2",
+"has to|hasta|...ishi kerak|She hasta work today.|red|3",
+"out of|outta|...dan tashqariga|Get outta here!|red|2",
+"a lot of|a lotta|juda ko'p|We have a lotta work.|red|2",
+"lot of|lotta|juda ko'p|That's a lotta money.|red|2",
+"what are you|whatcha|sen nima...|Whatcha doing?|red|2",
+"what are you doing|whatcha doing|nima qilyapsan?|Hey, whatcha doing tonight?|red|2",
+"what do you|whaddaya|sen nima...|Whaddaya think?|red|2",
+"what do you want|whaddaya want|nima xohlaysan?|Whaddaya want for dinner?|red|2",
+"did you|didja|...dingmi?|Didja see that?|red|2",
+"do you want to|d'ya wanna|...ni xohlaysanmi?|D'ya wanna come with us?|red|2",
+"don't you|doncha|...maysanmi?|Doncha like it?|red|3",
+"got you|gotcha|tushundim; ushlab oldim|Gotcha! See you at six.|red|1",
+"bet you|betcha|garov o'ynayman, aniq|I betcha he's late again.|red|2",
+"get you|getcha|senga olib beraman|Can I getcha some water?|red|2",
+"would you|wouldja|...masmiding?|Wouldja help me?|red|3",
+"could you|couldja|...olasanmi?|Couldja pass the salt?|red|2",
+"should have|shoulda|...ishim kerak edi|I shoulda studied more.|red|2",
+"would have|woulda|...gan bo'lardim|I woulda called you.|red|3",
+"could have|coulda|...sam bo'lardi|We coulda won that game.|red|3",
+"must have|musta|...gan bo'lsa kerak|He musta forgotten.|red|3",
+"how is it going|how's it goin'|ishlar qalay?|Hey! How's it goin'?|red|1",
+"going|goin'|ketyapman, borayapman|Where you goin'?|red|1",
+"nothing|nothin'|hech narsa|Nothin' much, just chillin'.|red|1",
+"something|somethin'|nimadir|I wanna eat somethin'.|red|1",
+"because|'cause|chunki|I'm happy 'cause it's Friday.|red|1",
+"them|'em|ularni|Tell 'em I'm coming.|red|2",
+"you all|y'all|hammangiz, sizlar|Are y'all ready?|red|2",
+"you|ya|sen, siz|See ya tomorrow!|red|1",
+"yes|yeah|ha|Yeah, sure.|red|1",
+"yes|yep|ha (qisqa)|Yep, that's right.|red|1",
+"no|nope|yo'q (qisqa)|Nope, not today.|red|1",
+"isn't it|innit|shunday emasmi?|It's cold, innit?|red|3",
+"I am going to|I'mma|men ...moqchiman|I'mma grab some food.|red|3",
+"tell him|tell 'im|unga ayt|Just tell 'im the truth.|red|3",
+"probably|prolly|ehtimol|I'll prolly be late.|red|2",
+"come on|c'mon|qani, yur; qo'ysangchi|C'mon, let's go!|red|1",
+"all right|alright|mayli, yaxshi|Alright, see you later.|red|1",
+"talk to you later|talk to ya later|keyin gaplashamiz|Gotta go, talk to ya later!|red|1",
+"see you|see ya|ko'rishguncha|See ya on Monday.|red|1",
+"you know|ya know|bilasanmi, xullas|It was, ya know, kinda weird.|red|1",
+"what is up|what's up|nima gaplar? qalaysan?|Hey, what's up?|red|1",
+"what's up|sup|nima gap? (juda qisqa)|Sup, bro?|red|2",
+"how are you doing|how ya doin'|qalaysan?|Hey man, how ya doin'?|red|1",
+"water|wader|suv (t \"d\" ga o'xshab aytiladi)|Can I get some water?|snd|1",
+"better|bedder|yaxshiroq|This one is better.|snd|1",
+"little|liddle|kichkina, ozgina|Just a little bit.|snd|1",
+"city|ciddy|shahar|I love this city.|snd|1",
+"butter|budder|sariyog'|Pass the butter, please.|snd|2",
+"party|pardy|bazm, ziyofat|Are you coming to the party?|snd|1",
+"pretty|priddy|ancha, juda; chiroyli|That's pretty cool.|snd|1",
+"getting|geddin'|bo'lyapti, olyapti|It's getting late.|snd|2",
+"later|lader|keyinroq|Talk to you later.|snd|1",
+"letter|ledder|xat|I got a letter today.|snd|2",
+"computer|compuder|kompyuter|My computer is slow.|snd|2",
+"get it|ged it|tushundingmi; ol uni|Do you get it?|snd|2",
+"a lot|a lod|juda ko'p|Thanks a lot!|snd|1",
+"what about|whadabout|...chi? ...haqida nima deysan?|Whadabout tomorrow?|snd|2",
+"twenty|twenny|yigirma|It costs twenty bucks.|snd|2",
+"internet|innernet|internet|The internet is down.|snd|2",
+"interview|innerview|suhbat (ishga)|I have an interview today.|snd|3",
+"center|cenner|markaz|Meet me at the shopping center.|snd|3",
+"winter|winner|qish|It's freezing this winter.|snd|3",
+"bottle|boddle|shisha|A bottle of water, please.|snd|2",
+"meeting|meedin'|uchrashuv, yig'ilish|I have a meeting at ten.|snd|2",
+"Saturday|Sadurday|shanba|What are you doing on Saturday?|snd|2",
+"forty|fordy|qirq|I waited forty minutes.|snd|2",
+"beautiful|beaudiful|go'zal|What a beautiful day!|snd|2",
+"not at all|nada-all|aslo, hechqisi yo'q|Not at all, happy to help.|snd|3",
+"put it on|puddit on|kiyib ol, qo'y|Put it on the table.|snd|3",
+"I'm home|I'm home|men uydaman (keldim)|Mom, I'm home!|home|1",
+"what's for dinner|what's for dinner|kechki ovqatga nima bor?|Mom, what's for dinner?|home|1",
+"I'm starving|I'm starving|qornim juda och|I'm starving, let's eat!|home|1",
+"I'm full|I'm full|to'ydim|No more, thanks. I'm full.|home|1",
+"clean up your room|clean up your room|xonangni yig'ishtir|Clean up your room, please!|home|1",
+"turn off the lights|turn off the lights|chiroqni o'chir|Can you turn off the lights?|home|1",
+"I'm beat|I'm beat|juda charchadim|I'm beat, I'm going to bed.|home|2",
+"hit the sack|hit the sack|uxlashga yotmoq|It's late. Let's hit the sack.|home|2",
+"sleep in|sleep in|kechroq turmoq (uxlab qolmoq)|I'm gonna sleep in on Sunday.|home|2",
+"grab a bite|grab a bite|tezda biror narsa yeb olmoq|Let's grab a bite before class.|home|2",
+"do the dishes|do the dishes|idish yuvmoq|It's your turn to do the dishes.|home|1",
+"take out the trash|take out the trash|axlatni chiqarmoq|Can you take out the trash?|home|1",
+"couch potato|couch potato|kun bo'yi divanda yotadigan dangasa|Don't be a couch potato!|home|2",
+"chill out|chill out|tinchlan, dam ol|Just chill out, it's okay.|home|1",
+"chilling|chillin'|dam olyapman, bekorman|Nothin' much, just chillin'.|home|1",
+"I'm gonna crash|I'm gonna crash|hozir uxlab qolaman|I'm so tired, I'm gonna crash.|home|3",
+"make yourself at home|make yourself at home|o'zingizni uyingizdagidek his qiling|Come in, make yourself at home.|home|2",
+"I'm on it|I'm on it|hozir qilaman|Dishes? I'm on it!|home|2",
+"heads up|heads up|ogohlantirib qo'yay|Heads up, dinner's at seven.|home|2",
+"no worries|no worries|hechqisi yo'q|No worries, I got it.|street|1",
+"no way|no way|bo'lishi mumkin emas! aslo!|No way! That's amazing!|street|1",
+"for real|for real|rostdanmi? jiddiy|For real? You won?|street|1",
+"my bad|my bad|aybim, kechirasan|Oops, my bad!|street|1",
+"I'm down|I'm down|men roziman, qatnashaman|Pizza tonight? I'm down.|street|1",
+"hang out|hang out|birga vaqt o'tkazmoq|Wanna hang out after school?|street|1",
+"what's going on|what's goin' on|nima bo'lyapti?|Hey, what's goin' on here?|street|1",
+"take it easy|take it easy|xotirjam bo'l; xayr|See ya, take it easy!|street|1",
+"catch you later|catch ya later|keyin ko'rishamiz|Gotta run. Catch ya later!|street|1",
+"I gotta run|I gotta run|shoshyapman, ketishim kerak|Sorry, I gotta run.|street|2",
+"hit me up|hit me up|menga yoz/qo'ng'iroq qil|Hit me up when you're free.|street|2",
+"give me a ring|gimme a ring|menga qo'ng'iroq qil|Gimme a ring tomorrow.|street|2",
+"long time no see|long time no see|ko'rishmaganimizga ancha bo'ldi|Hey! Long time no see!|street|1",
+"what's new|what's new|nima yangiliklar?|So, what's new with you?|street|1",
+"same here|same here|menda ham shunday|I'm tired. — Same here.|street|1",
+"you bet|you bet|albatta|Can you help? — You bet!|street|2",
+"sounds good|sounds good|yaxshi fikr, kelishdik|Meet at five? Sounds good.|street|1",
+"I'm in|I'm in|men ham qatnashaman|Movie tonight? I'm in!|street|1",
+"count me in|count me in|meni ham qo'shing|Soccer on Sunday? Count me in.|street|2",
+"count me out|count me out|men qatnashmayman|Running at 6 a.m.? Count me out.|street|2",
+"it's on me|it's on me|men to'layman|Don't worry, it's on me.|shop|2",
+"how much is this|how much is this|bu qancha turadi?|Excuse me, how much is this?|shop|1",
+"for here or to go|for here or to go|shu yerda yeysizmi yoki olib ketasizmi?|For here or to go?|shop|1",
+"to go, please|to go, please|olib ketaman, iltimos|A coffee to go, please.|shop|1",
+"can I get|can I get|menga ... bera olasizmi?|Can I get a burger, please?|shop|1",
+"I'll have|I'll have|men ... olaman|I'll have the chicken, please.|shop|1",
+"I'm just looking|I'm just looking|shunchaki ko'ryapman|No thanks, I'm just looking.|shop|1",
+"it's a rip-off|it's a rip-off|bu juda qimmat, aldov|Fifty bucks? It's a rip-off!|shop|2",
+"bucks|bucks|dollar|It's only ten bucks.|shop|1",
+"a steal|a steal|juda arzon, ajoyib narx|Five dollars? That's a steal!|shop|2",
+"check, please|check, please|hisobni keltiring|Excuse me, check, please.|shop|1",
+"keep the change|keep the change|qaytimi o'zingizga|Here you go, keep the change.|shop|2",
+"is this on sale|is this on sale|bu chegirmadami?|Is this on sale?|shop|2",
+"can I try it on|can I try it on|kiyib ko'rsam bo'ladimi?|Nice jacket. Can I try it on?|shop|1",
+"out of stock|out of stock|tugagan, sotuvda yo'q|Sorry, it's out of stock.|shop|2",
+"what's the damage|what's the damage|hisob qancha bo'ldi? (hazil)|Okay, what's the damage?|shop|3",
+"I'm broke|I'm broke|pulim yo'q|I can't go, I'm broke.|shop|2",
+"pop quiz|pop quiz|kutilmagan kichik test|We had a pop quiz today.|school|2",
+"cram|cram|imtihon oldidan shoshib o'qimoq|I gotta cram for the test.|school|2",
+"ace the test|ace the test|testdan a'lo olmoq|I aced the test!|school|2",
+"flunk|flunk|imtihondan yiqilmoq|I don't wanna flunk math.|school|3",
+"skip class|skip class|darsga bormaslik|Don't skip class!|school|2",
+"homework|homework|uy vazifasi|I've got so much homework.|school|1",
+"I don't get it|I don't get it|tushunmadim|Sorry, I don't get it.|school|1",
+"can you say that again|can you say that again|yana bir marta ayta olasizmi?|Sorry, can you say that again?|school|1",
+"what does it mean|what does it mean|bu nima degani?|What does 'chill' mean?|school|1",
+"piece of cake|piece of cake|juda oson|The test was a piece of cake.|school|1",
+"no clue|no clue|hech tasavvurim yo'q|Where's Tom? — No clue.|school|2",
+"hands down|hands down|shubhasiz|She's the best student, hands down.|school|3",
+"teacher's pet|teacher's pet|ustozning erkatoyi|Don't be a teacher's pet.|school|3",
+"what's the deal|what's the deal|gap nimada?|What's the deal with this homework?|school|3",
+"buddy|buddy|do'stim|Hey buddy, how's it going?|friends|1",
+"dude|dude|og'ayni (yigitlar orasida)|Dude, that was awesome!|friends|1",
+"bro|bro|aka, do'st|Thanks, bro!|friends|1",
+"best friend|bestie|eng yaqin dugona/do'st|She's my bestie.|friends|2",
+"awesome|awesome|zo'r, ajoyib|That's awesome!|friends|1",
+"cool|cool|zo'r, yaxshi|Cool, see you there.|friends|1",
+"that sucks|that sucks|bu yomon-ku|You lost your phone? That sucks.|friends|2",
+"I got your back|I got your back|men sening yoningdaman|Don't worry, I got your back.|friends|2",
+"what a bummer|what a bummer|qanday afsus|The game's canceled? What a bummer.|friends|3",
+"just kidding|just kidding|hazillashdim|Just kidding, I love it!|friends|1",
+"are you kidding me|are you kidding me|hazillashyapsanmi?!|Are you kidding me? That's crazy!|friends|1",
+"no big deal|no big deal|katta gap emas|Sorry I'm late. — No big deal.|friends|1",
+"I'm so in|I'm so in|men albatta qatnashaman|Road trip? I'm so in!|friends|2",
+"let's roll|let's roll|qani ketdik|Everyone ready? Let's roll!|friends|2",
+"it's up to you|it's up to you|o'zing hal qil|Pizza or burgers? It's up to you.|friends|1",
+"whatever|whatever|farqi yo'q|Whatever, I don't care.|friends|1",
+"my treat|my treat|men mehmon qilaman|Lunch is my treat today.|friends|2",
+"spill the tea|spill the tea|yangilikni aytib ber|Okay, spill the tea!|friends|3",
+"I'm stoked|I'm stoked|juda xursandman|I'm stoked about the concert!|feel|2",
+"I'm pumped|I'm pumped|g'ayratim jo'sh urib turibdi|I'm pumped for the game!|feel|2",
+"I'm freaking out|I'm freaking out|juda hayajondaman, qo'rqib ketyapman|I'm freaking out about the exam.|feel|2",
+"I'm bored|I'm bored|zerikdim|I'm so bored right now.|feel|1",
+"I'm over it|I'm over it|endi menga farqi yo'q, o'tib ketdi|That was last week. I'm over it.|feel|3",
+"I'm totally lost|I'm totally lost|umuman tushunmayapman|Wait, I'm totally lost.|feel|2",
+"that's so weird|that's so weird|bu juda g'alati|That's so weird!|feel|1",
+"I can't wait|I can't wait|sabrsizlik bilan kutyapman|I can't wait for summer!|feel|1",
+"I'm good|I'm good|yaxshiman; kerak emas, rahmat|More tea? — I'm good, thanks.|feel|1",
+"not bad|not bad|yomon emas|How was it? — Not bad.|feel|1",
+"I'm so done|I'm so done|bo'ldi, charchadim|This homework... I'm so done.|feel|3",
+"it's driving me crazy|it's driving me crazy|bu meni jinni qilyapti|This noise is driving me crazy.|feel|2",
+"I feel you|I feel you|seni tushunaman|Mondays are hard. — I feel you.|feel|2",
+"you made my day|you made my day|kayfiyatimni ko'tarding|Thanks for the gift, you made my day!|feel|2",
+"keep it up|keep it up|shunday davom et|Great job, keep it up!|feel|1",
+"never mind|never mind|qo'ysang-chi, muhim emas|Never mind, it's not important.|feel|1"
+];
+var AM_TOPICS=[['red','Qisqartmalar','wanna, gonna, lemme...'],['snd','Amerikacha talaffuz','water — "wader"'],['home','Uyda','Uydagi gaplar'],['street','Ko\'chada','Salomlashish, xayrlashish'],
+  ['shop','Do\'kon va kafe','Xarid, buyurtma'],['school','Maktabda','Dars va imtihon'],['friends','Do\'stlar bilan','Do\'stona so\'zlar'],['feel','His-tuyg\'ular','Kayfiyatni aytish']];
+var AM_CHAT_TOPICS=[['free','Erkin'],['home','Uyda'],['street','Ko\'chada'],['shop','Do\'konda'],['school','Maktabda'],['friends','Do\'stlar bilan']];
+var AM=(function(){ return AM_RAW.map(function(s,i){ var p=s.split('|'); return {id:'a'+i,full:p[0],am:p[1],uz:p[2],ex:p[3],t:p[4],l:+p[5]||1}; }); })();
+var AMS={scr:'menu',topic:'',lesson:null,chat:null,rec:null};
+
+function _amKey(){ return 'am_prog_'+((typeof ME!=='undefined'&&ME&&ME.id)||'guest'); }
+function _amProg(){ try{ var p=JSON.parse(localStorage.getItem(_amKey())||'{}'); p.ok=p.ok||{}; p.learned=p.learned||{}; p.pts=p.pts||0; return p; }catch(e){ return {ok:{},learned:{},pts:0}; } }
+function _amSave(p){ try{ localStorage.setItem(_amKey(),JSON.stringify(p)); }catch(e){} }
+function _amE(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function _amNorm(s){ return ' '+String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/'/g,'').replace(/\s+/g,' ').trim()+' '; }
+// tanuvchi qisqartmani to'liq yozishi mumkin (wanna → want to) — ikkalasi ham qabul
+function _amForms(it){ var f=[it.am,it.full]; if(it.t==='snd') f=[it.full]; return f.map(_amNorm).filter(function(x){return x.trim();}); }
+function _amHas(text,it){ var n=_amNorm(text); return _amForms(it).some(function(f){ return n.indexOf(f)>=0; }); }
+
+// ovoz: eng sifatli amerikacha ovoz
+function _amVoice(){ try{ var vs=speechSynthesis.getVoices().filter(function(v){return /^en[-_]US/i.test(v.lang);}); if(!vs.length) return null;
+  vs.sort(function(a,b){ function sc(v){ var n=v.name||'',s=0; if(/natural|neural/i.test(n)) s+=60; if(/google/i.test(n)) s+=45; if(/premium|enhanced|siri/i.test(n)) s+=40; if(/online/i.test(n)) s+=20; if(/female|aria|jenny|samantha|zira|ava|google us english$/i.test(n)) s+=3; return s; } return sc(b)-sc(a); }); return vs[0]; }catch(e){ return null; } }
+function amSpeak(t,rate,done){ try{ speechSynthesis.cancel(); var v=_amVoice(); var parts=(typeof _ttsChunks==="function")?_ttsChunks(t):[t];
+  parts.forEach(function(c,i){ var u=new SpeechSynthesisUtterance(c); u.lang='en-US'; if(v) u.voice=v; u.rate=rate||1; if(done&&i===parts.length-1) u.onend=done; speechSynthesis.speak(u); }); }catch(e){ if(done) done(); } }
+
+function _amToast(t){ var d=document.createElement('div'); d.className='am-toast'; d.textContent=t; document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }
+
+// ─── mikrofon: brauzer tanuvchisi, bo'lmasa server (/stt) ───
+function _amSR(){ return window.SpeechRecognition||window.webkitSpeechRecognition||null; }
+function amListen(btn,cb){
+  if(AMS.rec){ try{ AMS.rec.stop(); }catch(e){} return; }
+  try{ speechSynthesis.cancel(); }catch(e){}
+  var SR=_amSR();
+  if(SR){
+    var r=new SR(); AMS.rec=r; r.lang='en-US'; r.interimResults=false; r.maxAlternatives=3;
+    var got=false; if(btn) btn.classList.add('rec');
+    r.onresult=function(e){ got=true; var alts=[]; var res=e.results[0]; for(var i=0;i<res.length;i++) alts.push(res[i].transcript); cb(alts); };
+    r.onerror=function(e){ if(e.error==='not-allowed'||e.error==='service-not-allowed'){ got=true; cb(null,'Mikrofonga ruxsat berilmadi. Brauzer sozlamalarida ruxsat bering.'); } };
+    r.onend=function(){ AMS.rec=null; if(btn) btn.classList.remove('rec'); if(!got) cb([],''); };
+    try{ r.start(); }catch(e){ AMS.rec=null; if(btn) btn.classList.remove('rec'); cb(null,'Mikrofon ishga tushmadi.'); }
+    return;
+  }
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){ cb(null,'Bu brauzerda mikrofon ishlamaydi. Saytni Chrome\'da oching yoki yozib yuboring.'); return; }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+    var mt=['audio/webm','audio/mp4','audio/ogg'].filter(function(m){ return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m); })[0]||'';
+    var mr=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st), chunks=[];
+    AMS.rec={stop:function(){ try{ mr.stop(); }catch(e){} }}; if(btn) btn.classList.add('rec');
+    var tm=setTimeout(function(){ try{ mr.stop(); }catch(e){} },7000);
+    mr.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
+    mr.onstop=function(){ clearTimeout(tm); AMS.rec=null; if(btn) btn.classList.remove('rec'); st.getTracks().forEach(function(t){t.stop();});
+      var blob=new Blob(chunks,{type:(mr.mimeType||mt||'audio/webm')}); if(blob.size>1024*1024){ cb(null,'Juda uzun. Qisqaroq gapiring.'); return; }
+      var fr=new FileReader(); fr.onload=function(){
+        fetch(DB_SERVER+'/stt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({audio:fr.result,mime:blob.type})})
+          .then(function(r){ return r.json().then(function(j){ return [r.status,j]; }); })
+          .then(function(a){ if(a[0]!==200||a[1].error) cb(null,a[1].error||'Ovozni tanib bo\'lmadi.'); else cb([a[1].text||'']); })
+          .catch(function(){ cb(null,'Internet bilan muammo.'); }); };
+      fr.readAsDataURL(blob); };
+    mr.start();
+  }).catch(function(){ cb(null,'Mikrofonga ruxsat berilmadi.'); });
+}
+
+// ─── menyu ───
+function openAmerican(){ AMS.scr='menu'; document.getElementById('am-ov').classList.add('on'); try{ document.body.style.overflow='hidden'; }catch(e){} amRender(); }
+function closeAmerican(){ try{ speechSynthesis.cancel(); }catch(e){} if(AMS.rec){ try{ AMS.rec.stop(); }catch(e){} } document.getElementById('am-ov').classList.remove('on'); try{ document.body.style.overflow=''; }catch(e){} }
+function amRender(){
+  var b=document.getElementById('am-body'); if(!b) return; var p=_amProg();
+  if(AMS.scr==='menu'){
+    var okN=Object.keys(p.ok).length, lrN=Object.keys(p.learned).length;
+    b.innerHTML='<div class="am-top"><h2>American English</h2><button class="am-x" onclick="closeAmerican()">Yopish</button></div>'+
+      '<div class="am-card" style="padding:14px"><b>Amerikaliklardek gapirishni o\'rganing!</b><div class="am-note" style="font-size:14px">Ibora eshitasiz, aytib ko\'rasiz, keyin AI do\'st bilan gaplashasiz. Suhbatda o\'zingiz ishlatgan ibora "o\'rganildi" bo\'ladi.</div></div>'+
+      '<div class="am-stat"><div><b>'+okN+'</b><small>mashq qilingan</small></div><div><b>'+lrN+'</b><small>o\'rganilgan</small></div><div><b>'+(p.pts||0)+'</b><small>ball</small></div></div>'+
+      '<button class="am-big" onclick="amChatOpen()">AI do\'st bilan suhbat</button>'+
+      '<h3 style="margin:18px 0 10px">Darslar</h3><div class="am-grid">'+AM_TOPICS.map(function(t){
+        var all=AM.filter(function(x){return x.t===t[0];}), done=all.filter(function(x){return p.ok[x.id];}).length;
+        return '<button class="am-tile" onclick="amLesson(\''+t[0]+'\')"><b>'+_amE(t[1])+'</b><small lang="en">'+_amE(t[2])+'</small><small style="display:block;margin-top:4px">'+done+' / '+all.length+'</small><div class="am-bar"><i style="width:'+Math.round(done*100/Math.max(1,all.length))+'%"></i></div></button>';
+      }).join('')+'</div>';
+    return;
+  }
+  if(AMS.scr==='lesson') return _amLessonRender();
+  if(AMS.scr==='chat') return _amChatRender();
+}
+
+// ─── dars ───
+var AM_JOKES=[
+  function(it){ return "Amerikaliklar \""+it.full+"\" deb uzoq gapirib o'tirmaydi — \""+it.am+"\" deydi! Qani, aytib ko'r-chi!"; },
+  function(it){ return "Buni bilsangiz, amerikalik do'stingiz hayron qoladi: \""+it.full+"\" emas, \""+it.am+"\"! Endi siz ayting."; },
+  function(it){ return "Kitobda \""+it.full+"\" deb yoziladi, lekin ko'chada hamma \""+it.am+"\" deydi. Qani, bir urinib ko'ring!"; },
+  function(it){ return "Sir ochaman: amerikaliklar \""+it.full+"\" ni \""+it.am+"\" qilib qisqartiradi. Endi navbat sizga!"; }
+];
+var AM_SND=[
+  function(it){ return "Amerikacha talaffuzda \""+it.full+"\" so'zidagi t harfi yumshab, \"d\" ga o'xshab qoladi: \""+it.am+"\". Qani, siz ham ayting!"; },
+  function(it){ return "Britaniyaliklar \""+it.full+"\" ni aniq \"t\" bilan aytadi, amerikaliklar esa \""+it.am+"\" deydi. Bir urinib ko'ring!"; }
+];
+var AM_PHRASE=[
+  function(it){ return "Mana bu iborani amerikaliklar har kuni ishlatadi: \""+it.am+"\" — "+it.uz+". Aytib ko'ring!"; },
+  function(it){ return "Yangi ibora: \""+it.am+"\". Ma'nosi — "+it.uz+". Qani, ovoz chiqarib ayting!"; }
+];
+function _amIntro(it){ var arr=it.t==='snd'?AM_SND:(it.am.toLowerCase()!==it.full.toLowerCase()?AM_JOKES:AM_PHRASE); return arr[Math.floor(Math.random()*arr.length)](it); }
+function _amSpeakIntro(it){
+  if(it.t==='snd') return "In American English, we say "+it.am.replace(/"/g,'')+"... "+it.full+". "+it.ex;
+  if(it.am.toLowerCase()!==it.full.toLowerCase()) return "Americans don't really say "+it.full+". They say "+it.am+"! "+it.ex;
+  return it.am+". "+it.ex;
+}
+function amLesson(t){
+  var p=_amProg(), all=AM.filter(function(x){return x.t===t;});
+  var fresh=all.filter(function(x){return !p.ok[x.id];}).sort(function(a,b){return a.l-b.l;});
+  var pick=fresh.slice(0,5); if(pick.length<5){ var rest=all.filter(function(x){return pick.indexOf(x)<0;}).sort(function(){return Math.random()-.5;}); pick=pick.concat(rest.slice(0,5-pick.length)); }
+  var steps=pick.map(function(it){ return {k:'one',it:it}; });
+  // qo'shib aytish: yangi ibora + avval o'rganilgan ibora bitta gapda
+  var known=AM.filter(function(x){ return (p.ok[x.id]||p.learned[x.id])&&pick.indexOf(x)<0; });
+  pick.slice(0,3).forEach(function(it){ var pool=known.length?known:pick.filter(function(x){return x!==it;}); if(!pool.length) return; var o=pool[Math.floor(Math.random()*pool.length)]; steps.push({k:'combo',it:it,it2:o}); });
+  AMS.topic=t; AMS.lesson={steps:steps,i:0,tries:0,heard:'',state:'',got:0}; AMS.scr='lesson'; amRender(); setTimeout(amPlayStep,250);
+}
+function _amCur(){ var L=AMS.lesson; return L&&L.steps[L.i]; }
+function _amComboText(s){ return s.it.ex.replace(/[.!?]+$/,'')+', and '+s.it2.ex.charAt(0).toLowerCase()+s.it2.ex.slice(1); }
+function amPlayStep(){ var s=_amCur(); if(!s) return; if(s.k==='one') amSpeak(_amSpeakIntro(s.it),0.95); else amSpeak(_amComboText(s),0.95); }
+function amPlaySlow(){ var s=_amCur(); if(!s) return; amSpeak(s.k==='one'?s.it.am.replace(/"/g,'')+'. '+s.it.ex:_amComboText(s),0.75); }
+function _amLessonRender(){
+  var b=document.getElementById('am-body'), L=AMS.lesson, s=_amCur();
+  var tname=(AM_TOPICS.filter(function(x){return x[0]===AMS.topic;})[0]||['',''])[1];
+  if(!s){
+    b.innerHTML='<div class="am-top"><h2>'+_amE(tname)+'</h2><button class="am-x" onclick="AMS.scr=\'menu\';amRender()">Orqaga</button></div>'+
+      '<div class="am-card" style="text-align:center"><div class="am-am">Zo\'r!</div><div class="am-uz">'+L.got+' / '+L.steps.length+' ta topshiriq to\'g\'ri aytildi.</div>'+
+      '<div class="am-note" style="font-size:14px">Endi AI do\'st bilan gaplashing va shu iboralarni o\'zingiz ishlating — shunda ular "o\'rganildi" bo\'ladi.</div></div>'+
+      '<button class="am-big" onclick="amChatOpen(\''+(AMS.topic==='red'||AMS.topic==='snd'||AMS.topic==='feel'?'free':AMS.topic)+'\')">AI do\'st bilan suhbat</button>'+
+      '<button class="am-big sec" onclick="amLesson(\''+AMS.topic+'\')">Yana dars</button>';
+    return;
+  }
+  var head='<div class="am-top"><h2>'+_amE(tname)+'</h2><button class="am-x" onclick="try{speechSynthesis.cancel()}catch(e){};AMS.scr=\'menu\';amRender()">Orqaga</button></div>'+
+    '<div class="am-prog"><i style="width:'+Math.round(L.i*100/L.steps.length)+'%"></i></div>';
+  var card;
+  if(s.k==='one'){
+    var it=s.it, diff=it.am.toLowerCase()!==it.full.toLowerCase();
+    card='<div class="am-card">'+(diff&&it.t!=='snd'?'<div class="am-full" lang="en">'+_amE(it.full)+'</div>':'')+'<div class="am-am" lang="en">'+_amE(it.am)+'</div><div class="am-uz">'+_amE(it.uz)+'</div>'+
+      '<div class="am-ex" lang="en">'+_amE(it.ex)+'</div><div class="am-say">'+_amE(_amIntro(it))+'</div></div>';
+  } else {
+    card='<div class="am-card"><div class="am-note" style="margin:0 0 6px;font-size:14px">Endi ikkalasini qo\'shib ayting:</div><div class="am-am" lang="en" style="font-size:22px">'+_amE(_amComboText(s))+'</div>'+
+      '<div class="am-uz"><span lang="en">'+_amE(s.it.am)+'</span> + <span lang="en">'+_amE(s.it2.am)+'</span></div></div>';
+  }
+  var st=L.state==='ok'?'<span class="am-ok">To\'g\'ri! +10 ball</span>':(L.state==='bad'?'<span class="am-bad">Yana bir bor urinib ko\'ring.</span>':(L.state==='err'?'<span class="am-bad">'+_amE(L.heard)+'</span>':''));
+  var heard=(L.state==='ok'||L.state==='bad')&&L.heard?'<div class="am-note">Eshitildi: <span lang="en">"'+_amE(L.heard)+'"</span></div>':'';
+  var btns=L.state==='ok'?'<button class="am-big" onclick="amNext()">Keyingisi</button>':
+    '<div class="am-row"><button class="am-big sec" onclick="amPlayStep()">Eshitish</button><button class="am-big sec" onclick="amPlaySlow()">Sekin</button></div>'+
+    '<button class="am-big am-mic" id="am-mic-btn" onclick="amTry(this)">Aytib ko\'rish (mikrofon)</button>'+
+    (L.tries>=2?'<button class="am-big sec" onclick="amNext()">O\'tkazib yuborish</button>':'');
+  b.innerHTML=head+card+'<div class="am-heard">'+st+heard+'</div>'+btns;
+}
+function amTry(btn){
+  var L=AMS.lesson, s=_amCur(); if(!s||L.state==='ok') return;
+  amListen(btn,function(alts,err){
+    if(alts===null){ L.state='err'; L.heard=err||'Xato'; _amLessonRender(); return; }
+    if(!alts.length){ L.state='bad'; L.heard=''; L.tries++; _amLessonRender(); return; }
+    var ok=alts.some(function(a){ return s.k==='one'?_amHas(a,s.it):(_amHas(a,s.it)&&_amHas(a,s.it2)); });
+    L.heard=alts[0]; L.tries++;
+    if(ok){ L.state='ok'; L.got++; var p=_amProg(); p.ok[s.it.id]=(p.ok[s.it.id]||0)+1; if(s.it2) p.ok[s.it2.id]=(p.ok[s.it2.id]||0)+1; p.pts=(p.pts||0)+10; _amSave(p);
+      amSpeak(['Nice!','Awesome!','You got it!','Sounds great!','Nailed it!'][Math.floor(Math.random()*5)]); }
+    else { L.state='bad'; setTimeout(amPlayStep,300); }
+    _amLessonRender();
+  });
+}
+function amNext(){ var L=AMS.lesson; L.i++; L.tries=0; L.state=''; L.heard=''; _amLessonRender(); if(_amCur()) setTimeout(amPlayStep,250); }
+
+// ─── AI do'st bilan suhbat ───
+var AM_OPEN={free:"Hey! What's up? Whatcha doing today?",home:"Hey! I'm home and I'm starving. What's for dinner at your place?",street:"Yo, long time no see! How's it goin'?",
+  shop:"Hi there! Welcome in. Can I getcha anything?",school:"Ugh, we've got a pop quiz tomorrow. You ready?",friends:"Dude! Wanna hang out this weekend?"};
+function _amPracticing(){ var p=_amProg(); return AM.filter(function(x){ return p.ok[x.id]&&!p.learned[x.id]; }); }
+function amChatOpen(topic){ topic=topic||'free'; AMS.chat={topic:topic,msgs:[{role:'assistant',content:AM_OPEN[topic]||AM_OPEN.free}],busy:false,err:''}; AMS.scr='chat'; amRender(); amSpeak(AMS.chat.msgs[0].content); }
+function _amChatRender(){
+  var b=document.getElementById('am-body'), C=AMS.chat, pr=_amPracticing();
+  b.innerHTML='<div class="am-top"><h2>AI do\'st — Mia</h2><button class="am-x" onclick="try{speechSynthesis.cancel()}catch(e){};AMS.scr=\'menu\';amRender()">Orqaga</button></div>'+
+    '<div class="am-chips">'+AM_CHAT_TOPICS.map(function(t){ return '<button class="'+(t[0]===C.topic?'on':'')+'" onclick="amChatOpen(\''+t[0]+'\')">'+_amE(t[1])+'</button>'; }).join('')+'</div>'+
+    (pr.length?'<div class="am-note" style="margin:0 0 10px;font-size:14px">Ishlatib ko\'ring: '+pr.slice(0,6).map(function(x){return '<b lang="en">'+_amE(x.am)+'</b>';}).join(', ')+'</div>':'')+
+    '<div class="am-chat" id="am-chat">'+C.msgs.map(function(m,i){ return '<div class="am-msg '+(m.role==='user'?'me':'ai')+'" lang="en">'+_amE(m.content)+
+      (m.role==='assistant'?'<div><button class="am-replay" onclick="amSpeak(AMS.chat.msgs['+i+'].content)">Yana eshitish</button></div>':'')+'</div>'; }).join('')+
+      (C.busy?'<div class="am-msg ai">...</div>':'')+'</div>'+
+    (C.err?'<div class="am-bad" style="margin-bottom:8px">'+_amE(C.err)+'</div>':'')+
+    '<div class="am-inp"><button class="am-mic" id="am-cmic" onclick="amChatMic(this)" title="Mikrofon">Gapirish</button><input id="am-cin" lang="en" placeholder="Inglizcha yozing..." onkeydown="if(event.key===\'Enter\'){event.preventDefault();event.stopPropagation();amChatSend();}"><button onclick="amChatSend()">Yuborish</button></div>';
+  var ch=document.getElementById('am-ov'); setTimeout(function(){ ch.scrollTop=ch.scrollHeight; },30);
+}
+function amChatMic(btn){ amListen(btn,function(alts,err){ if(alts===null){ AMS.chat.err=err; _amChatRender(); return; } if(!alts.length) return; amChatSend(alts[0]); }); }
+function amChatSend(text){
+  var C=AMS.chat; if(!C||C.busy) return; var inp=document.getElementById('am-cin');
+  text=String(text!=null?text:(inp?inp.value:'')).trim().slice(0,400); if(!text) return;
+  C.msgs.push({role:'user',content:text}); C.err=''; C.busy=true;
+  // o'zlashtirish: suhbatda o'zi ishlatgan ibora → "o'rganildi"
+  var p=_amProg(), newL=[];
+  AM.forEach(function(x){ if(p.learned[x.id]) return; if(x.t==='snd') return; var n=_amNorm(text); if(n.indexOf(_amNorm(x.am))>=0 && (p.ok[x.id]||x.am.toLowerCase()!==x.full.toLowerCase()||x.am.split(' ').length>1)){ p.learned[x.id]=Date.now(); newL.push(x.am); } });
+  if(newL.length){ p.pts=(p.pts||0)+20*newL.length; _amSave(p); _amToast('Zo\'r! "'+newL.slice(0,3).join('", "')+'" ni o\'zingiz ishlatdingiz — o\'rganildi!'); }
+  _amChatRender();
+  var phrases=_amPracticing().slice(0,12).map(function(x){return x.am;});
+  fetch(DB_SERVER+'/am_chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:C.topic,msgs:C.msgs.slice(-10),phrases:phrases})})
+    .then(function(r){ return r.json().then(function(j){ return [r.status,j]; }); })
+    .then(function(a){ C.busy=false; if(a[0]!==200||a[1].error||!a[1].reply){ C.err=(a[1]&&a[1].error)||'AI javob bermadi.'; } else { C.msgs.push({role:'assistant',content:a[1].reply}); amSpeak(a[1].reply); } if(AMS.chat===C) _amChatRender(); })
+    .catch(function(){ C.busy=false; C.err='Internet bilan muammo.'; if(AMS.chat===C) _amChatRender(); });
+}
+// ─── AMERICAN ENGLISH O'YINI OXIRI ───
+</script>
+<!-- /AMERICAN O'YIN -->
+<script>
+// American o'yini: "Orqaga" tugmasi
+function amBack(){ var o=document.getElementById('am-ov'); if(!o||!o.classList.contains('on')) return false; if(AMS.scr!=='menu'){ try{speechSynthesis.cancel();}catch(e){} AMS.scr='menu'; amRender(); } else closeAmerican(); return true; }
+</script>
 <script id="pro-ui-js">
 (function(){
   function svg(p){ return '<span class="pro-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg></span>'; }
@@ -13672,7 +14113,7 @@ html{scroll-behavior:auto}
   function _ib(p){ return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'; }
   var ICB={'\u270F':_ib('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),'\uD83D\uDDD1':_ib('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>'),'\uD83D\uDCCB':_ib('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>'),'\uD83D\uDC41':_ib('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),'\uD83D\uDD04':_ib('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>'),'\uD83D\uDCE5':_ib('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>')};
   var RE0=null; try{ RE0=new RegExp('^\\s*(?:\\p{Extended_Pictographic}|[\\u2190-\\u21FF\\u2300-\\u23FF\\u2460-\\u27BF\\u2900-\\u2BFF])[\\u200D\\uFE0F\\u20E3\\p{Extended_Pictographic}\\p{Emoji_Modifier}]*\\s*$','u'); }catch(e){}
-  var SKIP='#t-qbody,.opt,.katex,math-field,input,textarea,select,#r-det-body,.gm-card,.gm-opt,.fc-box,.fc-back,.fc-deck,#rd-modal-body,.mathedit,[contenteditable]';
+  var SKIP='#t-qbody,.opt,.katex,math-field,input,textarea,select,#r-det-body,.gm-card,.gm-opt,.am-wrap,.fc-box,.fc-back,.fc-deck,#rd-modal-body,.mathedit,[contenteditable]';
   function clean(root){
     if(!RE||!root) return;
     if(root.nodeType===3){ fix(root); return; }
