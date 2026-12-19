@@ -1462,7 +1462,7 @@ var INIT_META = [{"topic": "Guruhlash qonuni", "questionsToAsk": 20}, {"topic": 
 
 var SK = 'edutest_v3';
 // APP_VER sw.js dagi CACHE bilan bir xil bo'lishi SHART (sw versiyasini oshirganda buni ham oshiring)
-var APP_VER = 'bilimtest-v193';
+var APP_VER = 'bilimtest-v194';
 (function(){
   try{
     if('serviceWorker' in navigator && navigator.serviceWorker.controller) return; // SW bor - o'zining yangilanish banneri ishlaydi
@@ -4905,32 +4905,75 @@ function listenHtml(q){
   return '<div class="en-pass" style="padding:12px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+
     '<button class="btn bpu" '+(left>0?'':'disabled')+' onclick="mockPlay(\''+k+'\')">&#x1F3A7; '+(left>0?'Tinglash':'Eshitildi')+'</button>'+
     '<span class="ts tm">'+(left>0?'Yana '+left+' marta eshitish mumkin':'Qayta eshitib bo\'lmaydi — haqiqiy imtihondagidek')+'</span>'+
-    '<button class="btn bg bsm" onclick="try{speechSynthesis.cancel()}catch(e){}">&#x23F9;</button></div>';
+    '<button class="btn bg bsm" onclick="try{speechSynthesis.cancel()}catch(e){}">&#x23F9;</button>'+
+    (_vBestScore()<40?'<div class="ts tm" style="flex-basis:100%">Ovoz sifati past bo\'lsa, saytni Chrome yoki Edge brauzerida oching — ularda tabiiy inglizcha ovozlar bor.</div>':'')+'</div>';
 }
 // tugma bosilishi bilan darhol eshitilsin
-var _enVoices=[];
+var _enVoices=[], _enF=[], _enM=[];
+var _V_JUNK=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|princess|deranged|hysterical|pipe organ/i;
+var _V_FEM=/female|zira|hazel|susan|libby|sonia|maisie|aria|jenny|emma|ava|michelle|ana\b|natasha|clara|samantha|karen|moira|tessa|serena|kate|martha|fiona|victoria|allison|susan|catherine|nicky|joanna|amy|salli|kendra|kimberly|olivia|emily|sara|heera|neerja|molly|libby|bella|google us english$/i;
+var _V_MALE=/\bmale|david|george|mark|ryan|guy|christopher|eric|daniel|arthur|oliver|thomas|alex\b|fred|rishi|aaron|gordon|james|william|brian|matthew|joey|justin|russell|liam|andrew|brandon|steffan|roger|prabhat|ravi|tom\b|noah|elliot|alfie/i;
+function _vScore(v){
+  var n=v.name||'', s=0;
+  if(_V_JUNK.test(n)) return -1000;
+  if(/natural|neural/i.test(n)) s+=60;
+  if(/online/i.test(n)) s+=20;
+  if(/google/i.test(n)) s+=45;
+  if(/premium|enhanced|siri/i.test(n)) s+=40;
+  if(/^en[-_]GB/i.test(v.lang)) s+=15; else if(/^en[-_](US|AU|IE|NZ|CA)/i.test(v.lang)) s+=8; else s+=2;
+  return s;
+}
+function _vGender(v){ var n=v.name||''; if(/female/i.test(n)) return 'f'; if(/\bmale\b/i.test(n)) return 'm'; if(_V_FEM.test(n)) return 'f'; if(_V_MALE.test(n)) return 'm'; return ''; }
 function _loadEnVoices(){
   try{
-    var all=speechSynthesis.getVoices().filter(function(v){return /^en(-|_)/i.test(v.lang);});
-    _enVoices=all.filter(function(v){return v.localService;}).concat(all.filter(function(v){return !v.localService;}));
-    var loc=all.filter(function(v){return v.localService;}); if(loc.length) _enVoices=loc;
+    var all=speechSynthesis.getVoices().filter(function(v){return /^en(-|_)/i.test(v.lang) && _vScore(v)>-1000;});
+    all.sort(function(a,b){return _vScore(b)-_vScore(a);});
+    _enVoices=all;
+    _enF=all.filter(function(v){return _vGender(v)==='f';});
+    _enM=all.filter(function(v){return _vGender(v)==='m';});
   }catch(e){}
 }
-try{ _loadEnVoices(); speechSynthesis.onvoiceschanged=_loadEnVoices; }catch(e){}
+try{ _loadEnVoices(); if(speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged',_loadEnVoices); else speechSynthesis.onvoiceschanged=_loadEnVoices; }catch(e){}
+function _vBestScore(){ return _enVoices.length?_vScore(_enVoices[0]):0; }
+// gapiruvchi nomidan jinsi (ayol/erkak)
+var _SP_FEM=/woman|lady|girl|mrs|ms\b|miss|female|mother|mum|sister|anna|sarah|emma|kate|maria|mary|lucy|jane|emily|sophie|olivia|laura|julia|helen|alice|amy|rachel|linda|susan|claire|lisa|jessica|hannah|grace|chloe|nina|zara|aisha|layla|madina|dilnoza|nigora|malika|kamola/i;
+var _SP_MALE=/\bman\b|\bmr\b|sir|\bboy|male|father|dad|brother|john|james|tom|david|mark|peter|paul|mike|michael|daniel|robert|adam|ben|sam\b|jack|alex|chris|steve|richard|george|oliver|harry|ali\b|aziz|bekzod|sardor|jasur|timur|rustam/i;
+function _spGender(sp){ if(_SP_FEM.test(sp)) return 'f'; if(_SP_MALE.test(sp)) return 'm'; return ''; }
+// uzun gapni bo'laklarga (ba'zi brauzerlar uzun gapni yarmida to'xtatadi)
+function _ttsChunks(t){
+  var parts=String(t).match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g)||[t], out=[], cur='';
+  parts.forEach(function(p){ p=p.trim(); if(!p) return; if((cur+' '+p).length>180 && cur){ out.push(cur); cur=p; } else cur=cur?cur+' '+p:p; });
+  if(cur) out.push(cur); return out;
+}
 function mockPlay(k){
   var left=MOCK_EXAMS[_mockRun.exam].plays-(_mockPlays[k]||0); if(left<=0) return;
   _mockPlays[k]=(_mockPlays[k]||0)+1;
   try{
     if(speechSynthesis.speaking||speechSynthesis.pending) speechSynthesis.cancel();
     if(!_enVoices.length) _loadEnVoices();
-    var vs=_enVoices, who={}, n=0;
+    var who={}, cnt={f:0,m:0}, order=0, lines=[];
     String(_mockScripts[k]||'').split(/\n+/).forEach(function(line){
-      var m=line.match(/^\s*([A-Z][\w .'-]{0,24}):\s*(.+)$/), sp=m?m[1]:'_', tx=m?m[2]:line;
-      if(!tx.trim()) return;
-      if(!(sp in who)) who[sp]=n++;
-      var u=new SpeechSynthesisUtterance(tx); u.lang='en-GB'; u.rate=0.95;
-      if(vs.length){ u.voice=vs[who[sp]%vs.length]; u.lang=u.voice.lang; }
-      speechSynthesis.speak(u);
+      var m=line.match(/^\s*([A-Z][\w .'-]{0,24}):\s*(.+)$/), sp=m?m[1].trim():'_', tx=m?m[2]:line;
+      if(tx.trim()) lines.push([sp,tx]);
+    });
+    var multi={}; lines.forEach(function(l){ multi[l[0]]=1; }); var nSp=Object.keys(multi).length;
+    lines.forEach(function(l){
+      var sp=l[0];
+      if(!(sp in who)){
+        var g=_spGender(sp); if(!g) g=(nSp>1 && order%2===1)?'m':'f';
+        if(nSp===1) g=(_enF.length && _vScore(_enF[0])>=_vBestScore())?'f':(_enM.length&&_vScore(_enM[0])>=_vBestScore()?'m':'');
+        var pool=g==='f'?_enF:(g==='m'?_enM:[]), v=null, pitch=1;
+        if(pool.length) v=pool[cnt[g]++ % pool.length];
+        else if(_enVoices.length){ v=_enVoices[order % _enVoices.length]; pitch=g==='m'?0.85:(g==='f'?1.12:1); }
+        who[sp]={v:v,pitch:pitch}; order++;
+      }
+      var w=who[sp], natural=w.v && _vScore(w.v)>=40;
+      _ttsChunks(l[1]).forEach(function(c){
+        var u=new SpeechSynthesisUtterance(c); u.lang='en-GB';
+        if(w.v){ u.voice=w.v; u.lang=w.v.lang; }
+        u.rate=natural?1:0.95; u.pitch=w.pitch;
+        speechSynthesis.speak(u);
+      });
     });
     if(speechSynthesis.paused) speechSynthesis.resume();
   }catch(e){ alert('Brauzeringiz ovozli o\'qishni qo\'llab-quvvatlamaydi.'); }
