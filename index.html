@@ -4715,7 +4715,7 @@ function groupByPassage(qs){
   return [].concat.apply([],order.map(function(k){return g[k];}));
 }
 function passageHtml(q){
-  if(q.listen) return listenHtml(q);
+  if(q.listen) return listenHtml(q)+(q.map?mockMapSvg(q.map):'');
   if(!q.passage) return '';
   return '<details class="en-pass" open><summary>&#x1F4D6; Matnni o\'qing</summary><div class="en-pass-t">'+_qEsc(q.passage).replace(/\n/g,'<br>')+'</div></details>';
 }
@@ -4816,7 +4816,68 @@ function renderCertEstimate(r){
 var MOCK={exam:null};
 var MOCK_EXAMS={ielts:{name:'IELTS Academic',ic:'&#x1F393;',plays:1}, ml:{name:'Multilevel (CEFR)',ic:'&#x1F1FA;&#x1F1FF;',plays:2}};
 var CERT_CARDS={ielts:'Listening, Reading, Writing — band 1–9', ml:'CEFR darajasi — A2 dan C1 gacha', ms:'Matematika, fizika, kimyo... — 45 savol, A+ dan C gacha'};
-var MOCK_QT={tfng:"True / False / Not Given",gap:"Bo'sh joyni to'ldirish",mcq:"Variantli savol",heading:"Sarlavha tanlash (headings)",match:"Moslashtirish (matching)"};
+var MOCK_QT={tfng:"True / False / Not Given",gap:"Bo'sh joyni to'ldirish",mcq:"Variantli savol",heading:"Sarlavha tanlash (headings)",match:"Moslashtirish (matching)",
+  form:"Forma to'ldirish",note:"Eslatma (notes) to'ldirish",table:"Jadval to'ldirish",sentence:"Gapni to'ldirish",summary:"Xulosa (summary) to'ldirish",flow:"Flow-chart to'ldirish",map:"Xarita / reja (map)"};
+// ─── Listening mashqi: Part, savol turi, daraja ───
+var LP_TYPES={ielts:{1:['form','note','table','mcq'],2:['map','mcq','match','note'],3:['mcq','match','flow','sentence'],4:['note','sentence','summary','flow']},
+  ml:{1:['mcq'],2:['gap'],3:['match'],4:['mcq'],5:['mcq'],6:['gap']}};
+function _lpTypes(exam,part){
+  var t=LP_TYPES[exam]||{}; if(part) return t[part]||[];
+  var u=[]; Object.keys(t).forEach(function(k){ t[k].forEach(function(x){ if(u.indexOf(x)<0) u.push(x); }); }); return u;
+}
+function lpSet(k,v){ MOCK[k]=v; if(k==='lp'&&_lpTypes(MOCK.exam,v).indexOf(MOCK.lt)<0) MOCK.lt='mix'; renderCert(); }
+function _lpHtml(){
+  var ex=MOCK.exam, parts=Object.keys(LP_TYPES[ex]||{}), lp=+MOCK.lp||0, lt=MOCK.lt||'mix', ll=+MOCK.ll||0;
+  var chip=function(k,v,t,on){ return '<button type="button" class="btn bsm '+(on?'bpu':'bg')+'" style="margin:0 6px 6px 0;min-height:40px" onclick="lpSet(\''+k+'\','+(typeof v==='number'?v:'\''+v+'\'')+')">'+t+'</button>'; };
+  var h='<div class="card" style="margin-top:14px;padding:14px"><div style="font-weight:800;margin-bottom:4px">&#x1F3A7; Listening mashqi</div>'+
+    '<div class="ts tm" style="margin-bottom:10px">Part, savol turi va darajani tanlang — har safar boshqa matn va aksent tushadi.</div>';
+  h+='<div class="ts" style="font-weight:700;margin:4px 0">Part</div><div>'+chip('lp',0,'Aralash',!lp)+parts.map(function(p){ return chip('lp',+p,'Part '+p,lp===+p); }).join('')+'</div>';
+  h+='<div class="ts" style="font-weight:700;margin:4px 0">Savol turi</div><div>'+chip('lt','mix','Aralash',lt==='mix')+_lpTypes(ex,lp).map(function(t){ return chip('lt',t,MOCK_QT[t]||t,lt===t); }).join('')+'</div>';
+  if(ex==='ielts') h+='<div class="ts" style="font-weight:700;margin:4px 0">Daraja</div><div>'+[[0,'Aralash'],[1,'Oson'],[2,'O\'rta'],[3,'Qiyin']].map(function(x){ return chip('ll',x[0],x[1],ll===x[0]); }).join('')+'</div>';
+  h+='<button type="button" class="btn bpu" style="width:100%;margin-top:6px;min-height:48px" onclick="startListenPractice()">Mashqni boshlash</button></div>';
+  return h;
+}
+async function startListenPractice(){
+  var msg=document.getElementById('mock-msg'); if(msg) msg.innerHTML='<div class="alt ai">&#x23F3; Mashq tayyorlanmoqda...</div>';
+  var seen=[]; try{ seen=JSON.parse(localStorage.getItem('bt_lp_seen')||'[]'); }catch(e){}
+  var lp=+MOCK.lp||0, lt=MOCK.lt||'mix', ll=+MOCK.ll||0;
+  try{
+    var j=await _mockFetch('/mock_practice',{exam:MOCK.exam,sec:'listening',part:lp,qtype:lt,lvl:ll,n:(lt==='mix'?1:2),seen:seen.slice(-200)});
+    if(!(j.parts||[]).length){ msg.innerHTML='<div class="alt aw">Bu tanlov bo\'yicha hozircha savol yo\'q — boshqa turni yoki "Aralash"ni tanlang. Baza har kecha to\'ldirilmoqda.</div>'; return; }
+    j.parts.forEach(function(p){ seen.push(p.id); }); try{ localStorage.setItem('bt_lp_seen',JSON.stringify(seen.slice(-400))); }catch(e){}
+    var qs=_mockQs(j.parts,'listening'); msg.innerHTML=''; _mockPlays={};
+    var nm='Listening mashqi'+(lp?' · Part '+lp:'')+(lt!=='mix'?' · '+(MOCK_QT[lt]||lt):'')+(ll?' · '+['','Oson','O\'rta','Qiyin'][ll]:'');
+    _mockRun={exam:MOCK.exam,name:nm,qs:qs,writing:[],res:{},practice:true};
+    _mockStartObj(qs,Math.max(5,Math.round(qs.length*1.5)));
+  }catch(e){ if(msg) msg.innerHTML='<div class="alt ar">&#x274C; '+_qEsc(e.message)+'</div>'; }
+}
+// ─── Xarita (map/plan labelling) — server bergan katak koordinatalaridan SVG ───
+function mockMapSvg(m){
+  try{
+    var C=40, W=m.w*C, H=m.h*C, s='', esc=_qEsc;
+    s+='<rect x="0" y="0" width="'+W+'" height="'+H+'" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>';
+    (m.streets||[]).forEach(function(st){
+      var x=st.x1*C, y=st.y1*C, w=(st.x2-st.x1+1)*C, h=(st.y2-st.y1+1)*C, cx=x+w/2, cy=y+h/2, vert=h>w;
+      s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#e2e8f0"/>';
+      if(st.name) s+='<text x="'+cx+'" y="'+cy+'" font-size="11" font-style="italic" fill="#475569" text-anchor="middle" dominant-baseline="middle"'+(vert?' transform="rotate(-90 '+cx+' '+cy+')"':'')+'>'+esc(st.name)+'</text>';
+    });
+    (m.landmarks||[]).forEach(function(l){
+      var x=l.x*C+2, y=l.y*C+2, lines=[], cur='';
+      String(l.name).split(/\s+/).forEach(function(wd){ if((cur+' '+wd).trim().length>9&&cur){ lines.push(cur); cur=wd; } else cur=(cur+' '+wd).trim(); });
+      if(cur) lines.push(cur); lines=lines.slice(0,3);
+      s+='<rect x="'+x+'" y="'+y+'" width="'+(C-4)+'" height="'+(C-4)+'" rx="4" fill="#dbeafe" stroke="#93c5fd"/>';
+      lines.forEach(function(t,i){ s+='<text x="'+(x+(C-4)/2)+'" y="'+(y+(C-4)/2+(i-(lines.length-1)/2)*9)+'" font-size="8" fill="#1e3a8a" text-anchor="middle" dominant-baseline="middle">'+esc(t)+'</text>'; });
+    });
+    (m.spots||[]).forEach(function(p){
+      var x=p.x*C+5, y=p.y*C+5;
+      s+='<rect x="'+x+'" y="'+y+'" width="'+(C-10)+'" height="'+(C-10)+'" rx="4" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>'+
+        '<text x="'+(x+(C-10)/2)+'" y="'+(y+(C-10)/2+1)+'" font-size="15" font-weight="700" fill="#1d4ed8" text-anchor="middle" dominant-baseline="middle">'+esc(p.label)+'</text>';
+    });
+    s+='<g transform="translate('+(W+16)+',8)"><path d="M0 22 L6 4 L12 22 L6 17 Z" fill="#334155"/><text x="6" y="34" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">N</text></g>';
+    return '<div class="en-pass" style="padding:10px 12px"><div style="font-weight:700;margin-bottom:6px">'+esc(m.title||'Map')+'</div>'+
+      '<svg viewBox="-4 -4 '+(W+40)+' '+(H+8)+'" style="width:100%;max-width:560px;height:auto;display:block;margin:0 auto" role="img" aria-label="Map">'+s+'</svg></div>';
+  }catch(e){ return ''; }
+}
 var _mockRun=null, _mockScripts={}, _mockPlays={};
 function _mockHist(){ try{ return JSON.parse(localStorage.getItem('bt_mock_hist')||'[]'); }catch(e){ return []; } }
 function _mockSaveHist(h){ try{ localStorage.setItem('bt_mock_hist',JSON.stringify(h.slice(-30))); }catch(e){} }
@@ -4833,6 +4894,7 @@ function renderCert(){
     h+='<div style="font-weight:800;margin:16px 0 8px">Nimani ishlaymiz?</div>'+
       '<button type="button" class="ms-act" style="width:100%;margin-bottom:8px;background:linear-gradient(135deg,#0f766e,#2563eb)" onclick="startMock(\'listening,reading,writing\')"><span style="font-size:30px">&#x1F3C6;</span><b>To\'liq mock imtihon</b><small>Listening ('+mins.l+' daq) → Reading ('+mins.r+' daq) → Writing ('+mins.w+' daq)</small></button>'+
       '<div class="ms-acts" style="grid-template-columns:repeat(3,1fr)">'+b('listening','&#x1F3A7;','Listening',mins.l+' daqiqa')+b('reading','&#x1F4D6;','Reading',mins.r+' daqiqa')+b('writing','&#x270D;&#xFE0F;','Writing','AI baholaydi')+'</div>';
+    h+=_lpHtml();
     var weak=_mockWeak(MOCK.exam);
     if(weak.length) h+='<div style="font-weight:800;margin:16px 0 6px">&#x1F4AA; Xatolar ustida ishlash</div><div class="ts tm" style="margin-bottom:8px">Oxirgi mocklaringizda eng ko\'p xato qilgan savol turlari:</div>'+
       weak.map(function(w){ return '<div class="ms-row"><div class="ms-tn">'+_qEsc(MOCK_QT[w.t]||w.t)+'</div><div class="ms-bar"><div style="width:'+Math.max(4,w.p)+'%;background:'+_pctColor(w.p)+'"></div></div><button class="btn bpu bsm" onclick="startMockPractice(\''+w.t+'\')">Mashq</button></div>'; }).join('');
@@ -4849,11 +4911,11 @@ function _mockWeak(exam){
 function _mockQs(parts,sec){
   var out=[];
   parts.forEach(function(p,pi){
-    _mockScripts[p.id]=p.text;
+    _mockScripts[p.id]=p.text; if(p.accent) _mockAccents[p.id]=p.accent;
     p.questions.forEach(function(q,i){
       var o={id:'mk_'+p.id+'_'+i,subject:'eng',topic:'',mockSec:sec,qtype:q.qtype,pid:p.id,partNo:pi+1};
       if(sec==='reading') o.passage=(p.title?p.title+'\n\n':'')+p.text;
-      else { o.listen=q.script?(p.id+'_'+i):p.id; if(q.script) _mockScripts[p.id+'_'+i]=q.script; }
+      else { o.listen=q.script?(p.id+'_'+i):p.id; if(q.script){ _mockScripts[p.id+'_'+i]=q.script; if(p.accent) _mockAccents[p.id+'_'+i]=p.accent; } if(q.qtype==='map'&&p.map) o.map=p.map; }
       if(q.type==='fill'){ o.type='fill'; o.text=/_{3,}/.test(q.text)?q.text:q.text+' ___'; o.data={answers:[q.answers]}; }
       else { o.text=q.text; o.options=q.qtype==='mcq'?q.options.map(function(x){return String(x).replace(/^\(?[A-Ja-j][\).:]\s+/,'');}):q.options; o.correct=q.correct; o.isMulti=false; if(q.keep) o.keep=true; }
       out.push(o);
@@ -4945,12 +5007,26 @@ function _ttsChunks(t){
   parts.forEach(function(p){ p=p.trim(); if(!p) return; if((cur+' '+p).length>180 && cur){ out.push(cur); cur=p; } else cur=cur?cur+' '+p:p; });
   if(cur) out.push(cur); return out;
 }
+// Aksent bo'yicha ovoz: avval shu mamlakat ovozi, bo'lmasa eng yaqini, bo'lmasa eng sifatlisi
+var ACC_LANG={British:['en-GB'],American:['en-US','en-CA'],Australian:['en-AU','en-NZ','en-GB'],Canadian:['en-CA','en-US'],'New Zealand':['en-NZ','en-AU','en-GB'],Indian:['en-IN','en-GB']};
+var _mockAccents={};
+function _accScore(v,langs){
+  var l=String(v.lang||'').replace('_','-').toLowerCase(), b=0;
+  for(var i=0;i<langs.length;i++) if(l.indexOf(langs[i].toLowerCase())===0){ b=[50,30,15][i]||10; break; }
+  return _vScore(v)+b;
+}
+function _accPools(acc){
+  var langs=ACC_LANG[acc]; if(!langs) return {all:_enVoices,f:_enF,m:_enM,lang:'en-GB'};
+  var srt=function(a){ return a.slice().sort(function(x,y){ return _accScore(y,langs)-_accScore(x,langs); }); };
+  return {all:srt(_enVoices),f:srt(_enF),m:srt(_enM),lang:langs[0]};
+}
 function mockPlay(k){
   var left=MOCK_EXAMS[_mockRun.exam].plays-(_mockPlays[k]||0); if(left<=0) return;
   _mockPlays[k]=(_mockPlays[k]||0)+1;
   try{
     if(speechSynthesis.speaking||speechSynthesis.pending) speechSynthesis.cancel();
     if(!_enVoices.length) _loadEnVoices();
+    var P=_accPools(_mockAccents[k]), _enF0=P.f, _enM0=P.m, _all0=P.all;
     var who={}, cnt={f:0,m:0}, order=0, lines=[];
     String(_mockScripts[k]||'').split(/\n+/).forEach(function(line){
       var m=line.match(/^\s*([A-Z][\w .'-]{0,24}):\s*(.+)$/), sp=m?m[1].trim():'_', tx=m?m[2]:line;
@@ -4961,15 +5037,16 @@ function mockPlay(k){
       var sp=l[0];
       if(!(sp in who)){
         var g=_spGender(sp); if(!g) g=(nSp>1 && order%2===1)?'m':'f';
-        if(nSp===1) g=(_enF.length && _vScore(_enF[0])>=_vBestScore())?'f':(_enM.length&&_vScore(_enM[0])>=_vBestScore()?'m':'');
-        var pool=g==='f'?_enF:(g==='m'?_enM:[]), v=null, pitch=1;
-        if(pool.length) v=pool[cnt[g]++ % pool.length];
-        else if(_enVoices.length){ v=_enVoices[order % _enVoices.length]; pitch=g==='m'?0.85:(g==='f'?1.12:1); }
+        if(nSp===1){ var bs=_all0.length?_all0[0]:null; g=bs?(_vGender(bs)||'f'):''; }
+        var pool=g==='f'?_enF0:(g==='m'?_enM0:[]), v=null, pitch=1;
+        if(nSp===1 && _all0.length && !_vGender(_all0[0])) v=_all0[0];
+        else if(pool.length) v=pool[cnt[g]++ % pool.length];
+        else if(_all0.length){ v=_all0[order % _all0.length]; pitch=g==='m'?0.85:(g==='f'?1.12:1); }
         who[sp]={v:v,pitch:pitch}; order++;
       }
       var w=who[sp], natural=w.v && _vScore(w.v)>=40;
       _ttsChunks(l[1]).forEach(function(c){
-        var u=new SpeechSynthesisUtterance(c); u.lang='en-GB';
+        var u=new SpeechSynthesisUtterance(c); u.lang=P.lang;
         if(w.v){ u.voice=w.v; u.lang=w.v.lang; }
         u.rate=natural?1:0.95; u.pitch=w.pitch;
         speechSynthesis.speak(u);
