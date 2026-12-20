@@ -639,6 +639,7 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
     <button class="tab" id="st-tab-battle" onclick="switchTab('st-battle',this)">&#x1F3AE; O'yinlar</button>
     <button class="tab" id="st-cards-tab" style="display:none" onclick="switchTab('st-cards',this);renderStudentDecks()">&#x1F0CF; Yodlash</button>
     <button class="tab" id="st-stats-tab" style="display:none" onclick="switchTab('st-stats',this);renderMyStats()">&#x1F4C8; Statistikam</button>
+    <button class="tab" id="st-rank-tab" onclick="switchTab('st-rank',this);renderRank()">&#x1F3C6; Reyting</button>
     <button class="tab" id="st-tab-results" onclick="switchTab('st-results',this);loadMyHist()">&#x1F4CA; Natijalarim</button>
   </div>
 
@@ -740,6 +741,27 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
   <div class="tc" id="st-stats">
     <div class="card"><div class="ch"><div><h2>&#x1F4C8; Mening statistikam</h2><p class="ts tm" style="margin:4px 0 0">Qaysi mavzuni yaxshi bilasiz, qaysini takrorlash kerak — shu yerda.</p></div></div>
       <div id="st-stats-body"></div></div>
+  </div>
+  <div class="tc" id="st-rank">
+    <div class="card"><div class="ch"><div><h2>Reyting va statistika</h2><p class="ts tm" style="margin:4px 0 0">Imtihon natijalaringiz bo'yicha darajangiz va sinfdagi o'rningiz.</p></div></div>
+      <div id="st-rank-body"></div></div>
+    <style>
+    .rk-level{display:flex;align-items:center;gap:16px;border:2px solid #1d4ed8;border-radius:16px;padding:14px 16px;background:#fff}
+    .rk-lv-num{font-size:40px;font-weight:800;line-height:1}
+    .rk-lv-name{font-size:20px;font-weight:800}
+    .rk-motiv{margin:12px 0;padding:12px 14px;background:#f8fafc;border-radius:12px;font-size:15px;line-height:1.5;color:#111827}
+    .rk-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:12px 0}
+    .rk-tile{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;text-align:center}
+    .rk-tn{font-size:28px;font-weight:800;color:#1d4ed8}.rk-tn small{font-size:15px;color:#6b7280;font-weight:600}
+    .rk-sec{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px 14px;margin-top:12px}
+    .rk-bar-row{display:grid;grid-template-columns:minmax(70px,30%) 1fr auto;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+    .rk-bar-row.me .rk-bl{font-weight:800;color:#1d4ed8}
+    .rk-bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .rk-bt{height:12px;background:#f1f5f9;border-radius:999px;overflow:hidden}.rk-bt>div{height:100%;border-radius:999px}
+    .rk-bv{font-weight:700;min-width:48px;text-align:right}.rk-bv small{font-weight:500;color:#6b7280}
+    .rk-empty{text-align:center;padding:24px 12px}
+    @media (max-width:420px){.rk-lv-num{font-size:34px}.rk-tn{font-size:24px}}
+    </style>
   </div>
   <div class="tc" id="st-results">
     <div class="card" id="my-hist">
@@ -1560,7 +1582,7 @@ function _sessionExpired(){
   }
 }
 var _AUTH_HOSTS=/^https:\/\/[^\/]*\.(?:nip\.io|duckdns\.org)(?::\d+)?(?=\/)/;
-var _AUTH_PATHS=/^\/(?:db_get|db_save|result_add|ai_check|parse|parse_batch|parse_batch_start|parse_batch_status\/[^\/?#]+|extract_batch_start|convert_emfs|compose_parts|parse_document|parse_image|eng_generate|practice_generate|mock_set|mock_practice|mock_grade_writing|generate_test_start|generate_test_status\/[^\/?#]+|upload_image|notify_teacher|notify_teacher_status|parent_link_create|report_issue|r2_stats|send_email_smtp|ms_draft_gen|ms_drafts|ms_bank_save|vocab_image|auth\/contact|grade_submit|q_check|qs_full|am_chat|stt)(?:[?#]|$)/;
+var _AUTH_PATHS=/^\/(?:db_get|db_save|result_add|ai_check|parse|parse_batch|parse_batch_start|parse_batch_status\/[^\/?#]+|extract_batch_start|convert_emfs|compose_parts|parse_document|parse_image|eng_generate|practice_generate|mock_set|mock_practice|mock_grade_writing|generate_test_start|generate_test_status\/[^\/?#]+|upload_image|notify_teacher|notify_teacher_status|parent_link_create|report_issue|r2_stats|send_email_smtp|ms_draft_gen|ms_drafts|ms_bank_save|vocab_image|auth\/contact|grade_submit|q_check|qs_full|am_chat|stt|my_stats)(?:[?#]|$)/;
 (function(){
   var origFetch=window.fetch.bind(window);
   window.fetch=function(input,init){
@@ -3994,7 +4016,7 @@ function setStudentSubject(s){
   try{ updateCardsTab(); updateStatsTab(); }catch(e){}
   var g1=document.getElementById('games-hub'), g2=document.getElementById('games-sinfjangi'); if(g1) g1.style.display='none'; if(g2) g2.style.display='none';
   var on=document.querySelector('#pg-topic .tc.on');
-  if(on&&on.id==='st-cards') renderStudentDecks(); if(on&&on.id==='st-stats') renderMyStats();
+  if(on&&on.id==='st-cards') renderStudentDecks(); if(on&&on.id==='st-stats') renderMyStats(); if(on&&on.id==='st-rank') renderRank();
 }
 function filterBySubj(s){ setStudentSubject(s); }
 
@@ -4615,6 +4637,92 @@ function renderMyStats(){
   }
   el.innerHTML=h;
 }
+// ─── O'QUVCHI REYTINGI VA STATISTIKA (2026-12-20) ───
+var _rankData=null, _rankAt=0;
+var RK_LEVELS=[[90,'Chempion','#7c3aed'],[80,'A\'lo','#16a34a'],[65,'Yaxshi','#2563eb'],[50,'O\'rta','#d97706'],[0,'Boshlovchi','#dc2626']];
+function _rkLevel(p){ for(var i=0;i<RK_LEVELS.length;i++){ if(p>=RK_LEVELS[i][0]) return {name:RK_LEVELS[i][1],color:RK_LEVELS[i][2],next:i>0?RK_LEVELS[i-1]:null}; } return {name:'Boshlovchi',color:'#dc2626',next:null}; }
+function _rkTs(r){ var m=/^res(\d{12,14})/.exec(String(r.id||'')); if(m) return +m[1]/1000; var d=/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/.exec(String(r.date||'')); if(d) return new Date(+d[3],+d[2]-1,+d[1]).getTime()/1000; return 0; }
+function _rankLocal(){
+  // server /my_stats bo'lmasa: qurilmadagi natijalardan (faqat o'z sinfi)
+  var db=getDBro(), res=(db.results||[]).filter(function(r){ return r&&r.mode==='exam'&&r.cls===ME.cls; });
+  var per={};
+  res.forEach(function(r){ var k=r.sid||r.student; (per[k]=per[k]||{name:r.student,l:[]}).l.push(r); });
+  var rows=Object.keys(per).map(function(k){ var l=per[k].l; return {k:k,name:per[k].name,avg:l.reduce(function(a,r){return a+(+r.pct||0);},0)/l.length,n:l.length}; })
+    .sort(function(a,b){ return b.avg-a.avg||b.n-a.n; });
+  var myk=ME.id, i=rows.findIndex(function(r){ return r.k===myk||(!per[myk]&&r.name===ME.name); });
+  if(i<0) return {ok:true,has:false};
+  var mine=(per[rows[i].k]||{l:[]}).l.slice().sort(function(a,b){return _rkTs(a)-_rkTs(b);});
+  var out={ok:true,has:true,local:true,avg:Math.round(rows[i].avg*10)/10,n:rows[i].n,grow:0,subjects:{},cls:ME.cls,
+    trend:mine.slice(-20).map(function(r){ return {t:_rkTs(r),pct:Math.round(+r.pct||0),topic:r.topic||''}; }),
+    'class':{rank:i+1,total:rows.length,avg:Math.round(rows.reduce(function(a,r){return a+r.avg;},0)/rows.length*10)/10}};
+  if(i>0) out['class'].ahead={name:rows[i-1].name,gap:Math.round((rows[i-1].avg-rows[i].avg)*10)/10};
+  if(i+1<rows.length) out['class'].behind={name:rows[i+1].name,gap:Math.round((rows[i].avg-rows[i+1].avg)*10)/10,grow:0,active:false};
+  return out;
+}
+function _rkMotiv(d){
+  var c=d['class']||{}, p=d.parallel, s=d.school, nm=function(x){ return '<b>'+_cEsc(x)+'</b>'; }, t='', tone='#1d4ed8';
+  if(c.rank===1){
+    if(p&&p.rank===1){ t='Zo\'r natija! Sinfda ham, '+p.grade+'-sinflar orasida ham birinchisan. Mag\'rurlanib ketma — shu yo\'lda davom et.'; tone='#16a34a'; }
+    else if(p){ t='Sinfda birinchisan! Lekin '+p.grade+'-sinflar orasida '+p.rank+'-o\'rindasan — boshqa sinflarda sendan kuchliroqlar bor. Mag\'rurlanma, harakatni to\'xtatma.'; tone='#16a34a'; }
+    else { t='Sinfda birinchisan! Mag\'rurlanib ketma — shu yo\'lda davom et.'; tone='#16a34a'; }
+    if(c.behind&&c.behind.gap<=3&&(c.behind.grow>0||c.behind.active)){ t+=' Diqqat: '+nm(c.behind.name)+' senga yetib kelyapti (farq atigi '+c.behind.gap+'%).'; tone='#d97706'; }
+  } else if(c.total&&c.rank>Math.max(3,Math.ceil(c.total*0.7))){
+    t='Hozir sinfda '+c.rank+'-o\'rindasan. Bu oxiri emas — har bir yaxshi test o\'rningni ko\'taradi.';
+    if(c.ahead) t+=' Keyingi o\'ringa '+c.ahead.gap+'% qoldi, '+nm(c.ahead.name)+'ga yetib olishing mumkin. Harakat qil!';
+    tone='#dc2626';
+  } else {
+    t='Sinfda '+c.rank+'-o\'rindasan.';
+    if(c.ahead){ var k=Math.max(1,Math.ceil(c.ahead.gap/8)); t+=' Oldingi o\'ringa '+c.ahead.gap+'% qoldi — yana '+k+' ta testni yaxshi ishlasang, '+nm(c.ahead.name)+'ga yetasan.'; }
+    if(c.behind&&c.behind.gap<=3&&(c.behind.grow>0||c.behind.active)) t+=' Ehtiyot bo\'l: '+nm(c.behind.name)+' orqangdan yetib kelyapti (farq '+c.behind.gap+'%).';
+  }
+  if(d.grow>=5) t+=' So\'nggi ikki haftada natijang '+Math.round(d.grow)+'% ga oshdi — barakalla!';
+  else if(d.grow<=-5) t+=' So\'nggi ikki haftada natijang biroz pasaydi — xatolaringni takrorlab ol.';
+  return '<div class="rk-motiv" style="border-left:4px solid '+tone+'">'+t+'</div>';
+}
+function _rkTrendSvg(tr){
+  if(!tr||tr.length<2) return '<div class="ts tm">Grafik uchun kamida 2 ta imtihon kerak.</div>';
+  var W=320,H=140,P=24, n=tr.length, x=function(i){ return P+i*(W-2*P)/(n-1); }, y=function(v){ return H-P-(v/100)*(H-2*P); };
+  var pts=tr.map(function(r,i){ return x(i).toFixed(1)+','+y(r.pct).toFixed(1); }).join(' ');
+  var grid=[0,50,100].map(function(v){ return '<line x1="'+P+'" x2="'+(W-P)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e5e7eb"/><text x="2" y="'+(y(v)+4)+'" font-size="10" fill="#6b7280">'+v+'</text>'; }).join('');
+  var dots=tr.map(function(r,i){ return '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(r.pct).toFixed(1)+'" r="3.5" fill="'+_pctColor(r.pct)+'"><title>'+_cEsc(r.topic||'')+': '+r.pct+'%</title></circle>'; }).join('');
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:560px;height:auto;display:block;margin:6px auto 0" role="img" aria-label="Natijalar trendi">'+grid+
+    '<polyline points="'+pts+'" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>'+dots+'</svg>';
+}
+function _rkBars(rows,hl){
+  // rows: [{label, val(0..100), sub}]
+  return rows.map(function(r){ var v=Math.max(0,Math.min(100,r.val));
+    return '<div class="rk-bar-row'+(r.label===hl?' me':'')+'"><div class="rk-bl">'+_cEsc(r.label)+'</div><div class="rk-bt"><div style="width:'+Math.max(3,v)+'%;background:'+(r.label===hl?'#1d4ed8':'#93c5fd')+'"></div></div><div class="rk-bv">'+Math.round(v)+'%'+(r.sub?'<small> '+_cEsc(r.sub)+'</small>':'')+'</div></div>'; }).join('');
+}
+function _rkRender(d){
+  var el=document.getElementById('st-rank-body'); if(!el) return;
+  if(!d||!d.has){ el.innerHTML='<div class="rk-empty"><b>Hali reyting yo\'q</b><div class="ts tm" style="margin-top:6px">Ustoz testlarini <b>Imtihon</b> rejimida topshirsangiz, darajangiz va sinfdagi o\'rningiz shu yerda chiqadi.</div></div>'; return; }
+  var lv=_rkLevel(d.avg), c=d['class']||{}, h='';
+  h+='<div class="rk-level" style="border-color:'+lv.color+'"><div class="rk-lv-num" style="color:'+lv.color+'">'+Math.round(d.avg)+'%</div><div><div class="rk-lv-name" style="color:'+lv.color+'">'+lv.name+'</div><div class="ts tm">'+d.n+' ta imtihon bo\'yicha o\'rtacha'+(lv.next?' · "'+lv.next[1]+'" darajasigacha '+Math.max(0,Math.ceil(lv.next[0]-d.avg))+'%':'')+'</div></div></div>';
+  h+=_rkMotiv(d);
+  h+='<div class="rk-tiles"><div class="rk-tile"><div class="rk-tn">'+c.rank+'<small>/'+c.total+'</small></div><div class="ts tm">Sinfda ('+_cEsc(d.cls||'')+')</div></div>';
+  if(d.parallel) h+='<div class="rk-tile"><div class="rk-tn">'+d.parallel.rank+'<small>/'+d.parallel.total+'</small></div><div class="ts tm">'+d.parallel.grade+'-sinflar orasida</div></div>';
+  if(d.school) h+='<div class="rk-tile"><div class="rk-tn">'+d.school.rank+'<small>/'+d.school.total+'</small></div><div class="ts tm">Maktabda</div></div>';
+  h+='</div>';
+  h+='<div class="rk-sec"><b>Natijalar trendi</b><div class="ts tm">So\'nggi '+(d.trend||[]).length+' ta imtihon</div>'+_rkTrendSvg(d.trend)+'</div>';
+  var sk=Object.keys(d.subjects||{});
+  if(sk.length) h+='<div class="rk-sec"><b>Fanlar bo\'yicha</b>'+_rkBars(sk.map(function(k){ return {label:(k==='other'?'Boshqa':subjName(k)),val:d.subjects[k][0],sub:d.subjects[k][1]+' ta'}; }).sort(function(a,b){return b.val-a.val;}),'')+'</div>';
+  if(d.parallel&&d.parallel.classes&&d.parallel.classes.length>1) h+='<div class="rk-sec"><b>'+d.parallel.grade+'-sinflar o\'rtachasi</b><div class="ts tm">Sizning sinfingiz ko\'k rangda</div>'+_rkBars(d.parallel.classes.map(function(x){ return {label:x.cls,val:x.avg,sub:x.n+' o\'q.'}; }),d.cls)+'</div>';
+  h+='<div class="rk-sec"><b>Sinf o\'rtachasi bilan</b>'+_rkBars([{label:'Siz',val:d.avg},{label:'Sinf o\'rtachasi',val:c.avg}],'Siz')+'</div>';
+  if(d.local) h+='<div class="ts tm" style="margin-top:8px">Qurilmadagi ma\'lumot asosida (parallel va maktab reytingi server yangilangach chiqadi).</div>';
+  el.innerHTML=h;
+}
+function renderRank(force){
+  var el=document.getElementById('st-rank-body'); if(!el||!ME||ME.role!=='student') return;
+  if(_rankData&&_rankData._u!==ME.id) _rankData=null;
+  if(_rankData&&!force&&Date.now()-_rankAt<60000){ _rkRender(_rankData); return; }
+  if(!_rankData) el.innerHTML='<div class="ts tm">Yuklanmoqda...</div>';
+  fetch(DB_SERVER+'/my_stats',{cache:'no-store'}).then(function(r){
+    if(r.status===404||r.status===405) return _rankLocal();
+    if(!r.ok) throw new Error('http '+r.status);
+    return r.json();
+  }).then(function(d){ if(!d||d.error) d=_rankLocal(); d._u=ME.id; _rankData=d; _rankAt=Date.now(); _rkRender(d); })
+    .catch(function(){ var d=_rankLocal(); _rkRender(d); });
+}
 function startReviewTest(kind){
   var byId=_myQsById(); if(_curSubjFilter) Object.keys(byId).forEach(function(k){ if(byId[k].subject&&byId[k].subject!==_curSubjFilter) delete byId[k]; });
   var ids=kind==='due'?myDueQuestionIds():myMistakeIds();
@@ -4727,6 +4835,7 @@ var ST_SECTIONS=[
   {tc:'st-cards',  tab:'st-cards-tab',  ic:'&#x1F0CF;', t:'Yodlash', d:'Kartochkalar bilan takrorlash', subj:true},
   {tc:'st-battle', tab:'st-tab-battle', ic:'&#x1F3AE;', t:'O\'yinlar', d:'Duel va sinf jangi', subj:true},
   {tc:'st-stats',  tab:'st-stats-tab',  ic:'&#x1F4C8;', t:'Statistikam', d:'Qaysi mavzuni bilasiz', subj:true},
+  {tc:'st-rank',   tab:'st-rank-tab',   ic:'&#x1F3C6;', t:'Reyting', d:'Darajangiz va sinfdagi o\'rningiz', subj:false},
   {tc:'st-results',tab:'st-tab-results',ic:'&#x1F4CA;', t:'Natijalarim', d:'Imtihon natijalari', subj:false}
 ];
 function _curStSection(){ var on=document.querySelector('#pg-topic .tc.on'); return on?on.id:'st-test'; }
@@ -14323,7 +14432,7 @@ function amBack(){ var o=document.getElementById('am-ov'); if(!o||!o.classList.c
   }
   // o'quvchi bo'limlari: emoji o'rniga chiziqli ikonka
   try{
-    var map={'st-test':'test','st-cert':'cert','st-cards':'cards','st-battle':'games','st-stats':'stats','st-results':'results'};
+    var map={'st-test':'test','st-cert':'cert','st-cards':'cards','st-battle':'games','st-stats':'stats','st-rank':'stats','st-results':'results'};
     if(typeof ST_SECTIONS!=='undefined') ST_SECTIONS.forEach(function(s){ if(map[s.tc]) s.ic=I[map[s.tc]]; });
   }catch(e){}
   // bezaklar: konfetti, suzuvchi belgilar, ovozlar o'chiriladi
