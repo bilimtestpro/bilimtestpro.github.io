@@ -754,6 +754,7 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
     .rk-tile{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;text-align:center}
     .rk-tn{font-size:28px;font-weight:800;color:#1d4ed8}.rk-tn small{font-size:15px;color:#6b7280;font-weight:600}
     .rk-sec{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px 14px;margin-top:12px}
+    .rk-chip{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
     .rk-bar-row{display:grid;grid-template-columns:minmax(70px,30%) 1fr auto;gap:8px;align-items:center;margin-top:8px;font-size:14px}
     .rk-bar-row.me .rk-bl{font-weight:800;color:#1d4ed8}
     .rk-bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -4696,14 +4697,39 @@ function _rkMotiv(d){
   else if(d.grow<=-5) t+=' So\'nggi ikki haftada natijang biroz pasaydi — xatolaringni takrorlab ol.';
   return '<div class="rk-motiv" style="border-left:4px solid '+tone+'">'+t+'</div>';
 }
-function _rkTrendSvg(tr){
-  if(!tr||tr.length<2) return '<div class="ts tm">Grafik uchun kamida 2 ta imtihon kerak.</div>';
-  var W=320,H=140,P=24, n=tr.length, x=function(i){ return P+i*(W-2*P)/(n-1); }, y=function(v){ return H-P-(v/100)*(H-2*P); };
-  var pts=tr.map(function(r,i){ return x(i).toFixed(1)+','+y(r.pct).toFixed(1); }).join(' ');
-  var grid=[0,50,100].map(function(v){ return '<line x1="'+P+'" x2="'+(W-P)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e5e7eb"/><text x="2" y="'+(y(v)+4)+'" font-size="10" fill="#6b7280">'+v+'</text>'; }).join('');
-  var dots=tr.map(function(r,i){ return '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(r.pct).toFixed(1)+'" r="3.5" fill="'+_pctColor(r.pct)+'"><title>'+_cEsc(r.topic||'')+': '+r.pct+'%</title></circle>'; }).join('');
-  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:560px;height:auto;display:block;margin:6px auto 0" role="img" aria-label="Natijalar trendi">'+grid+
-    '<polyline points="'+pts+'" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>'+dots+'</svg>';
+function _rkTrendSvg(tr,clsAvg){
+  if(!tr||!tr.length) return '<div class="ts tm">Grafik uchun imtihon natijasi kerak.</div>';
+  var W=360,H=210,L=34,R=14,T=26,B=34, n=tr.length, iw=W-L-R, ih=H-T-B;
+  var x=function(i){ return n===1?L+iw/2:L+i*iw/(n-1); }, y=function(v){ return T+ih-(Math.max(0,Math.min(100,v))/100)*ih; };
+  var P=tr.map(function(r,i){ return [x(i),y(r.pct),r]; });
+  // silliq egri chiziq (Catmull-Rom -> Bezier)
+  var path='M'+P[0][0].toFixed(1)+','+P[0][1].toFixed(1);
+  for(var i=0;i<n-1;i++){ var p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(n-1,i+2)];
+    var c1x=p1[0]+(p2[0]-p0[0])/6, c1y=p1[1]+(p2[1]-p0[1])/6, c2x=p2[0]-(p3[0]-p1[0])/6, c2y=p2[1]-(p3[1]-p1[1])/6;
+    c1y=Math.max(T,Math.min(T+ih,c1y)); c2y=Math.max(T,Math.min(T+ih,c2y));
+    path+=' C'+c1x.toFixed(1)+','+c1y.toFixed(1)+' '+c2x.toFixed(1)+','+c2y.toFixed(1)+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1); }
+  var area=path+' L'+P[n-1][0].toFixed(1)+','+(T+ih)+' L'+P[0][0].toFixed(1)+','+(T+ih)+' Z';
+  var s='<defs><linearGradient id="rkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4ed8" stop-opacity=".28"/><stop offset="1" stop-color="#1d4ed8" stop-opacity="0"/></linearGradient></defs>';
+  // daraja zonalari va to'r
+  [[86,100,'#dcfce7'],[71,86,'#eff6ff'],[0,51,'#fef2f2']].forEach(function(z){ s+='<rect x="'+L+'" y="'+y(z[1])+'" width="'+iw+'" height="'+(y(z[0])-y(z[1]))+'" fill="'+z[2]+'" opacity=".55"/>'; });
+  [0,20,40,60,80,100].forEach(function(v){ s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e5e7eb" stroke-width="1"/><text x="'+(L-6)+'" y="'+(y(v)+3.5)+'" font-size="10" fill="#6b7280" text-anchor="end">'+v+'%</text>'; });
+  if(clsAvg!=null&&!isNaN(clsAvg)){ s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(clsAvg)+'" y2="'+y(clsAvg)+'" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4"/><text x="'+(W-R)+'" y="'+(y(clsAvg)-4)+'" font-size="10" fill="#b45309" text-anchor="end">sinf o\'rtachasi '+Math.round(clsAvg)+'%</text>'; }
+  if(n>1){ s+='<path d="'+area+'" fill="url(#rkg)"/>';
+    // o'sish yashil, pasayish qizil
+    for(var j=0;j<n-1;j++){ var up=P[j+1][2].pct>=P[j][2].pct; s+='<line x1="'+P[j][0].toFixed(1)+'" y1="'+P[j][1].toFixed(1)+'" x2="'+P[j+1][0].toFixed(1)+'" y2="'+P[j+1][1].toFixed(1)+'" stroke="'+(up?'#16a34a':'#dc2626')+'" stroke-width="5" stroke-opacity=".16" stroke-linecap="round"/>'; }
+    s+='<path d="'+path+'" fill="none" stroke="#1d4ed8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'; }
+  var step=Math.max(1,Math.ceil(n/7));
+  P.forEach(function(p,k){ var r=p[2], prev=k?P[k-1][2].pct:null, col=prev==null?'#1d4ed8':(r.pct>=prev?'#16a34a':'#dc2626');
+    s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4.5" fill="#fff" stroke="'+col+'" stroke-width="2.5"><title>'+_cEsc(r.topic||'')+': '+r.pct+'%</title></circle>';
+    if(n<=10||k===n-1||k%step===0) s+='<text x="'+p[0].toFixed(1)+'" y="'+(p[1]-9).toFixed(1)+'" font-size="10" font-weight="700" fill="'+col+'" text-anchor="middle">'+Math.round(r.pct)+'</text>';
+    if(r.t&&(k%step===0||k===n-1)){ var dt=new Date(r.t); s+='<text x="'+p[0].toFixed(1)+'" y="'+(H-B+16)+'" font-size="9.5" fill="#6b7280" text-anchor="middle">'+('0'+dt.getDate()).slice(-2)+'.'+('0'+(dt.getMonth()+1)).slice(-2)+'</text>'; } });
+  var head='';
+  if(n>1){ var d0=tr[n-1].pct-tr[0].pct, dl=tr[n-1].pct-tr[n-2].pct;
+    head='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px">'+
+      '<span class="rk-chip" style="background:'+(d0>=0?'#dcfce7':'#fee2e2')+';color:'+(d0>=0?'#166534':'#991b1b')+'">'+(d0>=0?'&#9650; ':'&#9660; ')+Math.abs(Math.round(d0))+'% boshidan beri</span>'+
+      '<span class="rk-chip" style="background:'+(dl>=0?'#dcfce7':'#fee2e2')+';color:'+(dl>=0?'#166534':'#991b1b')+'">'+(dl>=0?'&#9650; ':'&#9660; ')+Math.abs(Math.round(dl))+'% oxirgi imtihonda</span></div>'; }
+  return head+'<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:620px;height:auto;display:block;margin:4px auto 0" role="img" aria-label="Natijalar grafigi">'+s+'</svg>'+
+    '<div class="ts tm" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px"><span><b style="color:#16a34a">&#9679;</b> o\'sish</span><span><b style="color:#dc2626">&#9679;</b> pasayish</span><span><b style="color:#f59e0b">- -</b> sinf o\'rtachasi</span><span><b style="color:#16a34a">&#9632;</b> A\'lo zonasi</span></div>';
 }
 function _rkBars(rows,hl){
   // rows: [{label, val(0..100), sub}]
@@ -4720,7 +4746,7 @@ function _rkRender(d){
   if(d.parallel) h+='<div class="rk-tile"><div class="rk-tn">'+d.parallel.rank+'<small>/'+d.parallel.total+'</small></div><div class="ts tm">'+d.parallel.grade+'-sinflar orasida</div></div>';
   if(d.school) h+='<div class="rk-tile"><div class="rk-tn">'+d.school.rank+'<small>/'+d.school.total+'</small></div><div class="ts tm">Maktabda</div></div>';
   h+='</div>';
-  h+='<div class="rk-sec"><b>Natijalar trendi</b><div class="ts tm">So\'nggi '+(d.trend||[]).length+' ta imtihon</div>'+_rkTrendSvg(d.trend)+'</div>';
+  h+='<div class="rk-sec"><b>Natijalar trendi</b><div class="ts tm">So\'nggi '+(d.trend||[]).length+' ta imtihon</div>'+_rkTrendSvg(d.trend,c.avg)+'</div>';
   var sk=Object.keys(d.subjects||{});
   if(sk.length) h+='<div class="rk-sec"><b>Fanlar bo\'yicha</b>'+_rkBars(sk.map(function(k){ return {label:(k==='other'?'Boshqa':subjName(k)),val:d.subjects[k][0],sub:d.subjects[k][1]+' ta'}; }).sort(function(a,b){return b.val-a.val;}),'')+'</div>';
   if(d.parallel&&d.parallel.classes&&d.parallel.classes.length>1) h+='<div class="rk-sec"><b>'+d.parallel.grade+'-sinflar o\'rtachasi</b><div class="ts tm">Sizning sinfingiz ko\'k rangda</div>'+_rkBars(d.parallel.classes.map(function(x){ return {label:x.cls,val:x.avg,sub:x.n+' o\'q.'}; }),d.cls)+'</div>';
