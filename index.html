@@ -1462,7 +1462,7 @@ var INIT_META = [{"topic": "Guruhlash qonuni", "questionsToAsk": 20}, {"topic": 
 
 var SK = 'edutest_v3';
 // APP_VER sw.js dagi CACHE bilan bir xil bo'lishi SHART (sw versiyasini oshirganda buni ham oshiring)
-var APP_VER = 'bilimtest-v195';
+var APP_VER = 'bilimtest-v196';
 (function(){
   try{
     if('serviceWorker' in navigator && navigator.serviceWorker.controller) return; // SW bor - o'zining yangilanish banneri ishlaydi
@@ -4817,7 +4817,7 @@ var MOCK={exam:null};
 var MOCK_EXAMS={ielts:{name:'IELTS Academic',ic:'&#x1F393;',plays:1}, ml:{name:'Multilevel (CEFR)',ic:'&#x1F1FA;&#x1F1FF;',plays:2}};
 var CERT_CARDS={ielts:'Listening, Reading, Writing — band 1–9', ml:'CEFR darajasi — A2 dan C1 gacha', ms:'Matematika, fizika, kimyo... — 45 savol, A+ dan C gacha'};
 var MOCK_QT={tfng:"True / False / Not Given",gap:"Bo'sh joyni to'ldirish",mcq:"Variantli savol",heading:"Sarlavha tanlash (headings)",match:"Moslashtirish (matching)",
-  form:"Forma to'ldirish",note:"Eslatma (notes) to'ldirish",table:"Jadval to'ldirish",sentence:"Gapni to'ldirish",summary:"Xulosa (summary) to'ldirish",flow:"Flow-chart to'ldirish",map:"Xarita / reja (map)"};
+  form:"Forma to'ldirish",note:"Eslatma (notes) to'ldirish",table:"Jadval to'ldirish",sentence:"Gapni to'ldirish",summary:"Xulosa (summary) to'ldirish",flow:"Flow-chart to'ldirish",map:"Xarita / reja (map)",ynng:"Yes / No / Not Given",matchinfo:"Qaysi paragrafda?"};
 // ─── Listening mashqi: Part, savol turi, daraja ───
 var LP_TYPES={ielts:{1:['form','note','table','mcq'],2:['map','mcq','match','note'],3:['mcq','match','flow','sentence'],4:['note','sentence','summary','flow']},
   ml:{1:['mcq'],2:['gap'],3:['match'],4:['mcq'],5:['mcq'],6:['gap']}};
@@ -4843,7 +4843,7 @@ async function startListenPractice(){
   var lp=+MOCK.lp||0, lt=MOCK.lt||'mix', ll=+MOCK.ll||0;
   try{
     var j=await _mockFetch('/mock_practice',{exam:MOCK.exam,sec:'listening',part:lp,qtype:lt,lvl:ll,n:(lt==='mix'?1:2),seen:seen.slice(-200)});
-    if(!(j.parts||[]).length){ msg.innerHTML='<div class="alt aw">Bu tanlov bo\'yicha hozircha savol yo\'q — boshqa turni yoki "Aralash"ni tanlang. Baza har kecha to\'ldirilmoqda.</div>'; return; }
+    if(!(j.parts||[]).length){ msg.innerHTML='<div class="alt aw">Bu tanlov bo\'yicha hozircha haqiqiy ovozli mashq yo\'q — "Aralash"ni yoki Part 2 / Part 4 ni tanlang. Baza har kecha to\'ldirilmoqda.</div>'; return; }
     j.parts.forEach(function(p){ seen.push(p.id); }); try{ localStorage.setItem('bt_lp_seen',JSON.stringify(seen.slice(-400))); }catch(e){}
     var qs=_mockQs(j.parts,'listening'); msg.innerHTML=''; _mockPlays={};
     var nm='Listening mashqi'+(lp?' · Part '+lp:'')+(lt!=='mix'?' · '+(MOCK_QT[lt]||lt):'')+(ll?' · '+['','Oson','O\'rta','Qiyin'][ll]:'');
@@ -4878,7 +4878,7 @@ function mockMapSvg(m){
       '<svg viewBox="-4 -4 '+(W+40)+' '+(H+8)+'" style="width:100%;max-width:560px;height:auto;display:block;margin:0 auto" role="img" aria-label="Map">'+s+'</svg></div>';
   }catch(e){ return ''; }
 }
-var _mockRun=null, _mockScripts={}, _mockPlays={};
+var _mockRun=null, _mockScripts={}, _mockPlays={}, _mockAudio={}, _mockAttr={}, _mockAud=null;
 function _mockHist(){ try{ return JSON.parse(localStorage.getItem('bt_mock_hist')||'[]'); }catch(e){ return []; } }
 function _mockSaveHist(h){ try{ localStorage.setItem('bt_mock_hist',JSON.stringify(h.slice(-30))); }catch(e){} }
 function mockSet(k,v){ MOCK[k]=v; renderCert(); }
@@ -4912,6 +4912,7 @@ function _mockQs(parts,sec){
   var out=[];
   parts.forEach(function(p,pi){
     _mockScripts[p.id]=p.text; if(p.accent) _mockAccents[p.id]=p.accent;
+    if(p.audio){ _mockAudio[p.id]=p.audio; _mockAttr[p.id]={t:p.title||'',u:p.src_url||'',a:p.attr||'VOA Learning English'}; }
     p.questions.forEach(function(q,i){
       var o={id:'mk_'+p.id+'_'+i,subject:'eng',topic:'',mockSec:sec,qtype:q.qtype,pid:p.id,partNo:pi+1};
       if(sec==='reading') o.passage=(p.title?p.title+'\n\n':'')+p.text;
@@ -4964,6 +4965,15 @@ async function startMockPractice(qt){
 // ─── Listening (brauzer ovozi) ───
 function listenHtml(q){
   var k=q.listen, left=(MOCK_EXAMS[_mockRun?_mockRun.exam:'ielts'].plays)-(_mockPlays[k]||0);
+  if(_mockAudio[k]){
+    var at=_mockAttr[k]||{}, playing=!!(_mockAud&&!_mockAud.paused&&_mockAud._k===k);
+    return '<div class="en-pass" style="padding:12px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+
+      '<button class="btn bpu" '+(left>0&&!playing?'':'disabled')+' onclick="mockPlay(\''+k+'\')">&#x1F3A7; '+(playing?'Eshitilmoqda...':(left>0?'Tinglash':'Eshitildi'))+'</button>'+
+      '<span class="ts tm">'+(left>0?'Yana '+left+' marta eshitish mumkin':'Qayta eshitib bo\'lmaydi — haqiqiy imtihondagidek')+'</span>'+
+      '<button class="btn bg bsm" onclick="mockStopAudio()">&#x23F9;</button>'+
+      '<div class="ts tm" style="flex-basis:100%">Haqiqiy yozuv (odam ovozi). Manba: '+
+        (at.u?'<a href="'+_qEsc(at.u)+'" target="_blank" rel="noopener">'+_qEsc(at.a)+'</a>':_qEsc(at.a))+'</div></div>';
+  }
   return '<div class="en-pass" style="padding:12px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+
     '<button class="btn bpu" '+(left>0?'':'disabled')+' onclick="mockPlay(\''+k+'\')">&#x1F3A7; '+(left>0?'Tinglash':'Eshitildi')+'</button>'+
     '<span class="ts tm">'+(left>0?'Yana '+left+' marta eshitish mumkin':'Qayta eshitib bo\'lmaydi — haqiqiy imtihondagidek')+'</span>'+
@@ -5020,9 +5030,20 @@ function _accPools(acc){
   var srt=function(a){ return a.slice().sort(function(x,y){ return _accScore(y,langs)-_accScore(x,langs); }); };
   return {all:srt(_enVoices),f:srt(_enF),m:srt(_enM),lang:langs[0]};
 }
+function mockStopAudio(){ try{ if(_mockAud){ _mockAud.pause(); _mockAud._k=null; } }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} setTimeout(function(){ try{ renderQ(); }catch(e){} },0); }
+function _mockPlayAudio(k){
+  try{ if(_mockAud) _mockAud.pause(); }catch(e){}
+  try{ speechSynthesis.cancel(); }catch(e){}
+  var a=new Audio(_mockAudio[k]); a.preload='auto'; a._k=k; _mockAud=a;
+  a.onended=function(){ a._k=null; try{ renderQ(); }catch(e){} };
+  a.onerror=function(){ _mockPlays[k]=Math.max(0,(_mockPlays[k]||1)-1); a._k=null; showTestToast('Audio yuklanmadi — internetni tekshirib, qayta bosing.'); try{ renderQ(); }catch(e){} };
+  var pr=a.play(); if(pr&&pr.catch) pr.catch(function(){ if(a.onerror) a.onerror(); });
+}
 function mockPlay(k){
   var left=MOCK_EXAMS[_mockRun.exam].plays-(_mockPlays[k]||0); if(left<=0) return;
+  if(_mockAudio[k]&&_mockAud&&!_mockAud.paused&&_mockAud._k===k) return;
   _mockPlays[k]=(_mockPlays[k]||0)+1;
+  if(_mockAudio[k]){ _mockPlayAudio(k); setTimeout(renderQ,0); return; }
   try{
     if(speechSynthesis.speaking||speechSynthesis.pending) speechSynthesis.cancel();
     if(!_enVoices.length) _loadEnVoices();
@@ -11739,7 +11760,7 @@ function testAwakeOff(){
 document.addEventListener('visibilitychange', function(){ if(!document.hidden && S.mode) testAwakeOn(); });
 
 // ═══ OVOZ (listening, kartochka, o'yin) test tugagach / sahifadan chiqilganda to'xtaydi (2026-10-16) ═══
-function _stopAllSpeech(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} }
+function _stopAllSpeech(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} try{ if(window._mockAud){ _mockAud.pause(); _mockAud._k=null; } }catch(e){} }
 window.addEventListener('pagehide', _stopAllSpeech);
 window.addEventListener('beforeunload', _stopAllSpeech);
 _stopAllSpeech();   // sahifa yangilanganda brauzer eski navbatni davom ettirmasin
