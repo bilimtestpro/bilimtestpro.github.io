@@ -12497,7 +12497,7 @@ var RUS_W=_pairs("книга|kitob;дом|uy;вода|suv;хлеб|non;школ�
 var LANG_W=_pairs("kitob|Ot;daraxt|Ot;Toshkent|Ot;bola|Ot;chiroyli|Sifat;qizil|Sifat;baland|Sifat;shirin|Sifat;besh|Son;yuz|Son;birinchi|Son;o'nta|Son;o'qimoq|Fe'l;yozdi|Fe'l;yugurmoq|Fe'l;keldi|Fe'l;men|Olmosh;ular|Olmosh;bu|Olmosh;kim|Olmosh;hozir|Ravish;doimo|Ravish;asta-sekin|Ravish;piyoda|Ravish");
 function _pg(t,fn){ return 'gameStart(\''+t+'\','+fn+');GAME.again=function(){gameStart(\''+t+'\','+fn+');}'; }
 // ── O'quvchining "O'yinlar" bo'limidagi fan o'yinlari ──
-function renderSubjGames(){
+function _renderSubjGamesOld(){
   var el=document.getElementById('subj-games'); if(!el) return;
   var sj=(typeof _curSubjFilter!=='undefined'&&_curSubjFilter)||(ME&&ME.subject)||'', cards=[];
   if(sj==='geo'){
@@ -12518,6 +12518,362 @@ function renderSubjGames(){
     (sj==='geo'?'<div class="fx" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">'+[['','Hammasi']].concat(Object.keys(GEO_CONT).map(function(k){return [k,GEO_CONT[k]];})).map(function(c){ return '<button type="button" class="btn bsm'+(GEO_GAME.cont===c[0]?' bpu':' bg')+'" onclick="GEO_GAME.cont=\''+c[0]+'\';renderSubjGames()">'+c[1]+'</button>'; }).join('')+'</div>':'')+
     '<div class="gm-menu">'+cards.map(function(c){ return '<button class="gm-card" onclick="'+c[0]+'"><span>'+c[1]+'</span><b>'+c[2]+'</b><small>'+c[3]+'</small></button>'; }).join('')+'</div>';
 }
+// ═══ FAN O'YINLARI 2.0 (2026-12-20): daraja, taymer, seriya, jon, izoh, xatolarni qayta o'ynash ═══
+var SG=null;
+var SG_LV={1:{name:'Oson',n:3,t:25},2:{name:"O'rta",n:4,t:18},3:{name:'Qiyin',n:4,t:12}};
+var SG_SET={lv:2,lives:false};
+try{ var _sgs=JSON.parse(localStorage.getItem('bt_sg_set')||'{}'); if(_sgs.lv>=1&&_sgs.lv<=3) SG_SET.lv=_sgs.lv; SG_SET.lives=!!_sgs.lives; }catch(e){}
+function _sgSaveSet(){ try{ localStorage.setItem('bt_sg_set',JSON.stringify(SG_SET)); }catch(e){} }
+function _sgE(s){ return _qEsc(String(s==null?'':s)); }
+function _sgRnd(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
+function _sgMissKey(sj){ return 'bt_game_miss_'+((typeof ME!=='undefined'&&ME&&ME.id)||'x')+'_'+sj; }
+function _sgMiss(sj){ try{ return JSON.parse(localStorage.getItem(_sgMissKey(sj))||'{}')||{}; }catch(e){ return {}; } }
+function _sgMissSet(sj,m){ try{ localStorage.setItem(_sgMissKey(sj),JSON.stringify(m)); }catch(e){} }
+function _sgBestKey(sj,gid,lv){ return 'bt_game_best_'+sj+'_'+gid+'_'+lv; }
+function _sgBest(sj,gid,lv){ try{ return +localStorage.getItem(_sgBestKey(sj,gid,lv))||0; }catch(e){ return 0; } }
+// Takrorlash: avval xato qilingan yozuvlardan bir nechtasi qo'shiladi
+function _sgPick(list,keyFn,n,sj){
+  var m=_sgMiss(sj), missed=shuf(list.filter(function(x){ return (m[keyFn(x)]||0)>0; })).slice(0,Math.max(1,Math.floor(n/3)));
+  var rest=shuf(list.filter(function(x){ return missed.indexOf(x)<0; }));
+  return shuf(missed.concat(rest.slice(0,Math.max(0,n-missed.length))));
+}
+// Variantlar: to'g'ri javob + chalg'ituvchilar (qiyin darajada eng yaqinlari)
+function _sgOpts(right,pool,lv,dist){
+  var n=SG_LV[lv].n, rs=String(right), seen={}, p=[];
+  pool.forEach(function(v){ var k=String(v).toLowerCase(); if(String(v)!==rs&&k!==rs.toLowerCase()&&!seen[k]&&String(v)!==''){ seen[k]=1; p.push(v); } });
+  var ds;
+  if(lv===3&&dist){ ds=p.slice().sort(function(a,b){ return dist(a)-dist(b); }).slice(0,Math.max(n+1,5)); ds=shuf(ds).slice(0,n-1); }
+  else ds=shuf(p).slice(0,n-1);
+  var o=shuf([right].concat(ds)); return {opts:o,ok:o.indexOf(right)};
+}
+// Sonli javob uchun variantlar
+function _sgNum(r,lv,extra){
+  var n=SG_LV[lv].n, set=[r], c=[];
+  (extra||[]).forEach(function(v){ c.push(v); });
+  if(lv===3) c=c.concat([r+1,r-1,r+2,r-2,r+10,r-10]); else if(lv===2) c=c.concat([r+1,r-1,r+2,r-2,r+10,r-10,r+5,r-5]); else c=c.concat([r+10,r-10,r+5,r-5,r+20,r-3,r+3]);
+  shuf(c).forEach(function(v){ if(set.length<n&&set.indexOf(v)<0&&v>=0&&Math.round(v)===v) set.push(v); });
+  var g=0; while(set.length<n&&g++<200){ var v=r+_sgRnd(-15,15); if(v>=0&&set.indexOf(v)<0) set.push(v); }
+  var o=shuf(set); return {opts:o.map(String),ok:o.indexOf(r)};
+}
+function _sgRoman(n){ var v=[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']], s=''; v.forEach(function(p){ while(n>=p[0]){ s+=p[1]; n-=p[0]; } }); return s; }
+function _sgCent(y){ return Math.floor((y-1)/100)+1; }
+function _sgQ(main,sub){ return '<b>'+main+'</b>'+(sub?'<div class="ts tm" style="margin-top:6px">'+sub+'</div>':''); }
+
+// ─── Ma'lumotlar (har yozuvda izoh — why) ───
+var SG_CHEM="H|Vodorod|1|nm|Eng yengil element va koinotda eng ko'p tarqalgan;He|Geliy|2|ig|Havodan yengil, havo sharlariga to'ldiriladi;Li|Litiy|3|im|Eng yengil metall, akkumulyatorlarda ishlatiladi;Be|Berilliy|4|iy|Yengil va qattiq metall;B|Bor|5|ym|Yarimmetall, boraks tarkibida uchraydi;C|Uglerod|6|nm|Olmos va grafit — uglerodning ikki xil shakli;N|Azot|7|nm|Havoning taxminan 78 foizi azot;O|Kislorod|8|nm|Havoning taxminan 21 foizi, nafas olish uchun zarur;F|Ftor|9|g|Eng faol nometall, tish pastasidagi ftoridlar tarkibida;Ne|Neon|10|ig|Reklama lampalarida qizg'ish-to'q sariq nur beradi;Na|Natriy|11|im|Belgisi lotincha Natrium so'zidan, osh tuzi — NaCl;Mg|Magniy|12|iy|Yonganda juda yorqin oq alanga beradi;Al|Alyuminiy|13|bm|Yer po'stida eng ko'p tarqalgan metall;Si|Kremniy|14|ym|Qum (SiO₂) tarkibida, mikrosxemalarning asosiy materiali;P|Fosfor|15|nm|Gugurt qutisi chetidagi qizil fosfor;S|Oltingugurt|16|nm|Sariq rangli nometall;Cl|Xlor|17|g|Suvni zararsizlantirishda ishlatiladi;Ar|Argon|18|ig|Havoda eng ko'p uchraydigan inert gaz (taxminan 1 foiz);K|Kaliy|19|im|Belgisi lotincha Kalium so'zidan, o'g'itlar tarkibida;Ca|Kalsiy|20|iy|Suyak va tishlar tarkibida ko'p;Ti|Titan|22|o|Yengil va mustahkam, samolyotsozlikda ishlatiladi;Cr|Xrom|24|o|Buyumlarni yaltiroq xrom bilan qoplashadi;Mn|Marganes|25|o|Po'lat ishlab chiqarishda qo'shiladi;Fe|Temir|26|o|Belgisi lotincha Ferrum so'zidan, po'latning asosi;Co|Kobalt|27|o|Ko'k rangli bo'yoq — kobalt ko'ki;Ni|Nikel|28|o|Tangalar va zanglamaydigan po'lat tarkibida;Cu|Mis|29|o|Belgisi lotincha Cuprum so'zidan, elektr simlari misdan;Zn|Rux|30||Temirni zangdan himoyalash uchun rux bilan qoplashadi;Br|Brom|35|g|Xona haroratida suyuq holda bo'ladigan yagona nometall;Sr|Stronsiy|38|iy|Mushakbozlikda qizil rang beradi;Ag|Kumush|47|o|Belgisi lotincha Argentum so'zidan, elektrni eng yaxshi o'tkazadigan metall;Sn|Qalay|50|bm|Belgisi lotincha Stannum so'zidan, kavsharlashda ishlatiladi;I|Yod|53|g|Yod eritmasi yaralarni zararsizlantirishda ishlatiladi;Ba|Bariy|56|iy|Mushakbozlikda yashil rang beradi;W|Volfram|74|o|Eng yuqori haroratda suyuqlanadigan metall, lampochka tolasi;Pt|Platina|78|o|Qimmatbaho metall, katalizator sifatida ishlatiladi;Au|Oltin|79|o|Belgisi lotincha Aurum so'zidan, zanglamaydi;Hg|Simob|80||Xona haroratida suyuq bo'ladigan yagona metall;Pb|Qo'rg'oshin|82|bm|Belgisi lotincha Plumbum so'zidan, og'ir va zaharli metall;U|Uran|92|ak|Atom elektr stansiyalarida yoqilg'i sifatida ishlatiladi".split(';').map(function(r){ var p=r.split('|'); return {s:p[0],n:p[1],z:+p[2],k:p[3],why:p[4]}; });
+var SG_CHEM_CAT={im:'Ishqoriy metall',iy:'Ishqoriy-yer metall',g:'Galogen',ig:'Inert (asl) gaz',o:"O'tish metali",nm:'Nometall',ym:'Yarimmetall',bm:'Boshqa metall',ak:'Aktinoid'};
+
+var SG_BIO="Yurak|Qon aylanish|Qonni butun tanaga haydaydi|Odam yuragi 4 kamerali: 2 ta bo'lmacha va 2 ta qorincha;O'pka|Nafas olish|Gaz almashinuvi sodir bo'ladi|O'pka pufakchalari — alveolalarda kislorod qonga o'tadi;Buyrak|Ayirish|Qonni tozalab, siydik hosil qiladi|Odamda 2 ta buyrak bo'ladi, ular qonni filtrlaydi;Jigar|Hazm qilish|O't (safro) ishlab chiqaradi|Jigar — odam tanasidagi eng katta bez;Oshqozon osti bezi||Insulin ishlab chiqaradi|Insulin qondagi qand miqdorini kamaytiradi;Oshqozon|Hazm qilish|Oshqozon shirasi bilan ovqatni hazm qiladi|Oshqozon shirasida xlorid kislota va fermentlar bor;Ingichka ichak|Hazm qilish|Oziq moddalar qonga so'riladi|Ichak devoridagi vorsinkalar so'rilish yuzasini oshiradi;Yo'g'on ichak|Hazm qilish|Suv so'riladi, najas hosil bo'ladi|Yo'g'on ichakda foydali bakteriyalar yashaydi;Bosh miya|Nerv|Fikrlash va butun nerv tizimini boshqarish|Bosh miya katta yarimsharlari tafakkur va nutqni boshqaradi;Orqa miya|Nerv|Reflekslarni amalga oshiradi, signallarni miyaga o'tkazadi|Orqa miya umurtqa pog'onasi kanalida joylashgan;Ko'z|Sezgi a'zolari|Ko'rish a'zosi|Yorug'lik ko'zning to'r pardasida qabul qilinadi;Quloq|Sezgi a'zolari|Eshitish va muvozanat a'zosi|Ichki quloqda muvozanat a'zosi ham joylashgan;Traxeya|Nafas olish|Havoni bronxlarga o'tkazadigan nay|Traxeya devorida tog'ay halqalar bor;Qizilo'ngach|Hazm qilish|Yutilgan ovqatni oshqozonga o'tkazadi|Qizilo'ngach devori to'lqinsimon qisqarib ovqatni suradi;Siydik pufagi|Ayirish|Siydikni to'playdi|Siydik buyraklardan siydik yo'llari orqali keladi;Arteriya|Qon aylanish|Qonni yurakdan a'zolarga olib boradi|Arteriyalar devori qalin va elastik;Vena|Qon aylanish|Qonni a'zolardan yurakka qaytaradi|Ko'p venalarda qon orqaga oqmasligi uchun klapanlar bor;Suyaklar (skelet)|Tayanch-harakat|Tanaga tayanch bo'ladi va ichki a'zolarni himoya qiladi|Katta yoshdagi odam skeletida taxminan 206 ta suyak bor;Skelet muskullari|Tayanch-harakat|Suyaklarga birikib, tanani harakatlantiradi|Muskullar qisqarib suyaklarni harakatga keltiradi;Qalqonsimon bez|Endokrin (ichki sekretsiya)|Yod tutuvchi gormonlar ishlab chiqaradi|Yod yetishmasa, bu bez kattalashib ketishi mumkin;Gipofiz|Endokrin (ichki sekretsiya)|Boshqa ichki sekretsiya bezlari ishini boshqaradi|Gipofiz bosh miya ostida joylashgan, o'sish gormonini ham ishlab chiqaradi;Buyrak usti bezi|Endokrin (ichki sekretsiya)|Adrenalin ishlab chiqaradi|Adrenalin xavf paytida yurak urishini tezlashtiradi;Mitoxondriya||Hujayraning energiya stansiyasi (ATF hosil qiladi)|Mitoxondriyaning o'z DNKsi bor;Xloroplast||O'simlik hujayrasida fotosintez sodir bo'ladi|Xloroplastda yashil pigment — xlorofill bor;Yadro||Irsiy axborot (DNK) saqlanadi|Yadro ichida xromosomalar joylashgan;Ribosoma||Oqsil sintezlanadi|Ribosomalar hamma tirik hujayralarda bor;Golji apparati||Moddalarni to'plab, hujayradan chiqaradi|Italyan olimi Kamillo Golji nomi bilan atalgan;Lizosoma||Hujayra ichida hazm qilish|Lizosomada hazm qiluvchi fermentlar bor;Hujayra membranasi||Hujayrani o'rab, moddalar o'tishini boshqaradi|Membrana asosan lipidlar va oqsillardan tuzilgan;Eritrotsit||Kislorodni tashiydi|Tarkibidagi gemoglobin qonga qizil rang beradi;Trombotsit||Qon ivishini ta'minlaydi|Trombotsitlar suyak ko'migida hosil bo'ladi;Leykotsit||Organizmni mikroblardan himoya qiladi|Leykotsitlar oq qon tanachalari deb ham ataladi;Ksilema||O'simlikda suv va mineral moddalarni yuqoriga o'tkazadi|Ksilema poyaning yog'ochlik qismida joylashgan;Og'izchalar (ustitsalar)||Barg orqali gaz almashinuvi va suv bug'lanishi|Ko'pchilik o'simliklarda bargning pastki tomonida ko'p bo'ladi".split(';').map(function(r){ var p=r.split('|'); return {o:p[0],sys:p[1],f:p[2],why:p[3]}; });
+
+var SG_PHYS_U="Kuch|Nyuton (N)|1 N = 1 kg·m/s², Isaak Nyuton sharafiga atalgan;Massa|Kilogramm (kg)|SI tizimidagi asosiy birliklardan biri;Uzunlik|Metr (m)|SI tizimidagi asosiy birliklardan biri;Vaqt|Sekund (s)|SI tizimidagi asosiy birliklardan biri;Tezlik|m/s|Yo'l / vaqt, 1 m/s = 3,6 km/soat;Tezlanish|m/s²|Tezlikning har sekunddagi o'zgarishi;Energiya|Joul (J)|1 J = 1 N·m, Jeyms Joul sharafiga atalgan;Quvvat|Vatt (W)|1 W = 1 J/s, Jeyms Uatt sharafiga atalgan;Bosim|Paskal (Pa)|1 Pa = 1 N/m², Blez Paskal sharafiga atalgan;Elektr toki kuchi|Amper (A)|SI asosiy birligi, Andre-Mari Amper sharafiga atalgan;Kuchlanish|Volt (V)|Alessandro Volta sharafiga atalgan;Elektr qarshilik|Om (Ω)|Georg Om sharafiga atalgan, R = U / I;Elektr zaryadi|Kulon (C)|1 C = 1 A·s, Sharl Kulon sharafiga atalgan;Chastota|Gers (Hz)|1 Hz — sekundiga 1 tebranish, Genrix Gers sharafiga atalgan;Termodinamik harorat|Kelvin (K)|0 K — absolyut nol (−273,15 °C);Modda miqdori|Mol (mol)|1 mol moddada 6,02·10²³ ta zarra bor;Yorug'lik kuchi|Kandela (cd)|SI ning 7 ta asosiy birligidan biri;Elektr sig'imi|Farad (F)|Maykl Faradey sharafiga atalgan;Magnit induksiya|Tesla (T)|Nikola Tesla sharafiga atalgan;Hajm|m³|1 m³ = 1000 litr;Zichlik|kg/m³|Suvning zichligi 1000 kg/m³;Impuls|kg·m/s|Impuls p = m·v".split(';').map(function(r){ var p=r.split('|'); return {a:p[0],b:p[1],why:p[2]}; });
+var SG_PHYS_F="F = m·a|Nyutonning ikkinchi qonuni|Jismga ta'sir etuvchi kuch massa va tezlanish ko'paytmasiga teng;v = s / t|Tezlik|Bosib o'tilgan yo'lni vaqtga bo'lamiz;I = U / R|Om qonuni|Tok kuchi kuchlanishga to'g'ri, qarshilikka teskari proporsional;E = m·c²|Massa va energiya bog'liqligi|Albert Eynshteyn formulasi, c — yorug'lik tezligi;N = A / t|Quvvat|Bajarilgan ishni shu ishga ketgan vaqtga bo'lamiz;p = F / S|Bosim|Kuchni u ta'sir qilayotgan yuzaga bo'lamiz;Ek = m·v² / 2|Kinetik energiya|Jism harakati tufayli ega bo'lgan energiya;Ep = m·g·h|Potensial energiya|Yerdan h balandlikka ko'tarilgan jism energiyasi;ρ = m / V|Zichlik|Massani hajmga bo'lamiz;Q = c·m·Δt|Isitish uchun issiqlik miqdori|c — moddaning solishtirma issiqlik sig'imi;A = F·s|Mexanik ish|Kuch va yo'l ko'paytmasi (kuch harakat yo'nalishida bo'lsa);P = m·g|Og'irlik kuchi|g ≈ 9,8 m/s² — erkin tushish tezlanishi".split(';').map(function(r){ var p=r.split('|'); return {a:p[0],b:p[1],why:p[2]}; });
+var SG_PHYS_P="kilo (k)|10³|1 km = 1000 m;mega (M)|10⁶|1 MW = 1 000 000 W;giga (G)|10⁹|1 GHz = 1 000 000 000 Hz;santi (s)|10⁻²|1 sm = 0,01 m;milli (m)|10⁻³|1 mm = 0,001 m;mikro (μ)|10⁻⁶|1 mkm = 0,000001 m;nano (n)|10⁻⁹|1 nm = 0,000000001 m".split(';').map(function(r){ var p=r.split('|'); return {a:p[0],b:p[1],why:p[2]}; });
+
+var SG_LIT="O'tkan kunlar|Abdulla Qodiriy|roman|O'zbek adabiyotidagi birinchi roman;Mehrobdan chayon|Abdulla Qodiriy|roman|Qodiriyning ikkinchi romani;Kecha va kunduz|Cho'lpon|roman|Cho'lponning yagona romani;Lison ut-tayr|Alisher Navoiy|doston|\"Qushlar tili\" — ramziy-falsafiy doston;Hibat ul-haqoyiq|Ahmad Yugnakiy|doston|Pand-nasihat ruhidagi qadimiy turkiy doston;Qutadg'u bilig|Yusuf Xos Hojib|doston|\"Saodatga yo'llovchi bilim\" — XI asr dostoni;Boburnoma|Zahiriddin Muhammad Bobur|memuar|Bobur hayoti va davri haqidagi xotira asari;Shum bola|G'afur G'ulom|qissa|Sarguzasht qissa, kinofilm ham olingan;Sarob|Abdulla Qahhor|roman|Abdulla Qahhorning birinchi romani;O'tmishdan ertaklar|Abdulla Qahhor|qissa|Yozuvchining bolaligi haqidagi qissa;Sinchalak|Abdulla Qahhor|qissa|Qishloq hayoti haqidagi qissa;Qutlug' qon|Oybek|roman|1916-yil voqealari fonida yozilgan roman;Navoiy (roman)|Oybek|roman|Alisher Navoiy hayoti haqidagi tarixiy roman;Ulug'bek xazinasi|Odil Yoqubov|roman|Mirzo Ulug'bek haqidagi tarixiy roman;Ikki eshik orasi|O'tkir Hoshimov|roman|Urush yillari hayoti haqidagi roman;Dunyoning ishlari|O'tkir Hoshimov|qissa|Ona haqidagi hikoyalardan tuzilgan qissa;Yulduzli tunlar|Pirimqul Qodirov|roman|Bobur haqidagi tarixiy roman;Padarkush|Mahmudxo'ja Behbudiy|drama|Ilk o'zbek dramasi;Xamsa|Alisher Navoiy||Besh dostondan iborat yirik asar;Mahbub ul-qulub|Alisher Navoiy||Navoiyning nasriy asari;Devonu lug'otit turk|Mahmud Koshg'ariy||Turkiy so'zlar lug'ati, XI asr".split(';').map(function(r){ var p=r.split('|'); return {w:p[0],a:p[1],g:p[2],why:p[3]}; });
+
+var SG_INFO="CPU|Markaziy protsessor|Kompyuterning \"miyasi\" — buyruqlarni bajaradi;RAM|Tezkor xotira|Kompyuter o'chganda undagi ma'lumot o'chib ketadi;ROM|Doimiy xotira|Ma'lumot elektr o'chganda ham saqlanadi;Bit|Axborotning eng kichik birligi|Bit faqat 0 yoki 1 qiymatni oladi;Bayt|8 bit|1 bayt = 8 bit;Kilobayt|1024 bayt|1 KB = 2¹⁰ = 1024 bayt;Algoritm|Masalani yechish uchun aniq ko'rsatmalar ketma-ketligi|Bu so'z buyuk olim al-Xorazmiy nomidan kelib chiqqan;Brauzer|Veb-sahifalarni ko'rish dasturi|Masalan: Chrome, Firefox, Safari;Operatsion tizim|Kompyuter ishini boshqaradigan asosiy dastur|Masalan: Windows, Linux, Android;Monitor|Axborotni ekranga chiqarish qurilmasi|Monitor — chiqarish qurilmasi;Printer|Axborotni qog'ozga chiqarish qurilmasi|Printer — chiqarish qurilmasi;Klaviatura|Matn va buyruq kiritish qurilmasi|Klaviatura — kiritish qurilmasi;Sichqoncha|Ekrandagi ko'rsatkichni boshqaradigan qurilma|Sichqoncha — kiritish qurilmasi;URL|Internetdagi resurs manzili|Masalan: https://bilimtestpro.github.io;Kompyuter virusi|Zarar yetkazuvchi dastur|Antivirus dasturlari viruslardan himoya qiladi;Fayl|Nomlangan ma'lumotlar to'plami|Fayl nomi va kengaytmasidan iborat, masalan: rasm.png;Ikkilik sanoq sistemasi|Faqat 0 va 1 raqamlari ishlatiladi|Masalan, 5 soni ikkilikda 101 deb yoziladi;Server|Boshqa kompyuterlarga xizmat ko'rsatuvchi kompyuter|Saytlar serverlarda saqlanadi;HTML|Veb-sahifa belgilash tili|HyperText Markup Language so'zlarining qisqartmasi;Internet|Dunyo bo'ylab kompyuter tarmoqlarining birlashmasi|Internet orqali sayt, pochta va xabarlar ishlaydi;Parol|Hisobni himoya qiluvchi maxfiy so'z|Kuchli parolda harf, raqam va belgilar aralash bo'ladi".split(';').map(function(r){ var p=r.split('|'); return {a:p[0],b:p[1],why:p[2]}; });
+
+var SG_RUS="книга|kitob|f;дом|uy|m;вода|suv|f;хлеб|non|m;школа|maktab|f;учитель|o'qituvchi|m;ученик|o'quvchi|m;окно|deraza|n;дверь|eshik|f;солнце|quyosh|n;город|shahar|m;улица|ko'cha|f;друг|do'st|m;мама|ona|f;отец|ota|m;яблоко|olma|n;молоко|sut|n;собака|it|f;кошка|mushuk|f;птица|qush|f;цветок|gul|m;дерево|daraxt|n;море|dengiz|n;река|daryo|f;гора|tog'|f;день|kun|m;ночь|tun|f;время|vaqt|n;работа|ish|f;красивый|chiroyli|a;большой|katta|a;маленький|kichik|a".split(';').map(function(r){ var p=r.split('|'); return {a:p[0],b:p[1],g:p[2]}; });
+var SG_RUS_G={m:"Erkak jinsi (мужской род)",f:"Ayol jinsi (женский род)",n:"O'rta jins (средний род)"};
+function _sgRusWhy(x){
+  if(x.g==='a') return x.a+' — sifat (прилагательное).';
+  var w=x.a, e=w.slice(-1), why=x.a+' — '+SG_RUS_G[x.g].split(' (')[0].toLowerCase()+'. ';
+  if(w==='время') return why+'"-мя" bilan tugaydigan otlar o\'rta jinsda bo\'ladi.';
+  if(w==='мама'||w==='отец') return why+'Jins ko\'pincha ma\'noga qarab ham aniqlanadi.';
+  if(e==='ь') return why+'"ь" bilan tugaydigan otlar erkak yoki ayol jinsida bo\'lishi mumkin — yodlab olish kerak.';
+  if(e==='а'||e==='я') return why+'"-а/-я" bilan tugaydigan otlar odatda ayol jinsida.';
+  if(e==='о'||e==='е') return why+'"-о/-е" bilan tugaydigan otlar odatda o\'rta jinsda.';
+  return why+'Undosh bilan tugaydigan otlar odatda erkak jinsida.';
+}
+
+var SG_LANG_W="kitob|Ot;daraxt|Ot;Toshkent|Ot;bola|Ot;maktab|Ot;quyosh|Ot;chiroyli|Sifat;qizil|Sifat;shirin|Sifat;yashil|Sifat;aqlli|Sifat;keng|Sifat;besh|Son;ellik|Son;birinchi|Son;o'nta|Son;uchinchi|Son;yigirma|Son;o'qimoq|Fe'l;yozdi|Fe'l;yugurmoq|Fe'l;keldi|Fe'l;o'ynadi|Fe'l;kuldi|Fe'l;men|Olmosh;ular|Olmosh;bu|Olmosh;kim|Olmosh;siz|Olmosh;hamma|Olmosh;hozir|Ravish;doimo|Ravish;asta-sekin|Ravish;ertalab|Ravish;birdan|Ravish;zo'rg'a|Ravish".split(';').map(function(r){ var p=r.split('|'); return {a:p[0],b:p[1]}; });
+var SG_LANG_DEF={'Ot':"Ot — shaxs, narsa yoki joy nomini bildiradi (kim? nima? qayer?)",'Sifat':"Sifat — belgini bildiradi (qanday? qanaqa?)",'Son':"Son — miqdor yoki tartibni bildiradi (nechta? nechanchi?)","Fe'l":"Fe'l — harakat yoki holatni bildiradi (nima qildi? nima qilmoq?)",'Olmosh':"Olmosh — ot, sifat yoki son o'rnida qo'llanadi",'Ravish':"Ravish — harakatning belgisini bildiradi (qanday? qachon? qay holda?)"};
+var SG_LANG_ANT="katta|kichik;issiq|sovuq;baland|past;keng|tor;yangi|eski;yaxshi|yomon;kun|tun;oq|qora;ko'p|oz;uzoq|yaqin;qattiq|yumshoq;boy|kambag'al;kirmoq|chiqmoq;kuldi|yig'ladi;do'st|dushman;ochiq|yopiq;rost|yolg'on;quvnoq|g'amgin;tez|sekin;semiz|ozg'in".split(';').map(function(r){ var p=r.split('|'); return {a:p[0],b:p[1]}; });
+
+// ─── O'yin generatorlari: gen(lv,sj) -> [{q,opts,ok,why,key}] yoki {kind:'order',...} ───
+function _sgMathQuick(lv,sj){
+  return Array.apply(null,{length:10}).map(function(){
+    var a,b,c,r,s,w,t;
+    if(lv===1){ t=_sgRnd(0,1); if(t===0){ a=_sgRnd(5,50); b=_sgRnd(5,50); r=a+b; s=a+' + '+b; } else { a=_sgRnd(20,60); b=_sgRnd(2,a); r=a-b; s=a+' − '+b; } w=s+' = '+r; }
+    else if(lv===2){ t=_sgRnd(0,3);
+      if(t===0){ a=_sgRnd(10,99); b=_sgRnd(10,99); r=a+b; s=a+' + '+b; }
+      else if(t===1){ a=_sgRnd(20,99); b=_sgRnd(1,a); r=a-b; s=a+' − '+b; }
+      else if(t===2){ a=_sgRnd(2,12); b=_sgRnd(2,12); r=a*b; s=a+' × '+b; }
+      else { b=_sgRnd(2,12); r=_sgRnd(2,12); a=b*r; s=a+' : '+b; }
+      w=s+' = '+r; }
+    else { t=_sgRnd(0,3);
+      if(t===0){ a=_sgRnd(3,12); b=_sgRnd(3,12); c=_sgRnd(5,40); r=a*b+c; s=a+' × '+b+' + '+c; w=a+' × '+b+' = '+(a*b)+', keyin '+(a*b)+' + '+c+' = '+r; }
+      else if(t===1){ var ps=[10,20,25,50,75], p=ps[_sgRnd(0,4)]; b=20*_sgRnd(2,20); r=b*p/100; s=b+' ning '+p+'%'; w=b+' × '+p+' / 100 = '+r; }
+      else if(t===2){ b=_sgRnd(3,9); r=_sgRnd(12,99); a=b*r; s=a+' : '+b; w=b+' × '+r+' = '+a+', demak '+a+' : '+b+' = '+r; }
+      else { a=_sgRnd(11,19); b=_sgRnd(11,19); r=a*b; s=a+' × '+b; w=a+' × '+b+' = '+a+' × 10 + '+a+' × '+(b-10)+' = '+r; }
+    }
+    var m=_sgNum(r,lv,[r+1,r-1,r+10,r-10]);
+    return {q:'<b style="font-size:30px">'+_sgE(s)+' = ?</b>',opts:m.opts,ok:m.ok,why:w,key:'q:'+s};
+  });
+}
+function _sgMathEq(lv,sj){
+  return Array.apply(null,{length:10}).map(function(){
+    var x,a,b,c,d,s,w;
+    if(lv===1){ x=_sgRnd(1,30); b=_sgRnd(2,40); c=x+b; s='x + '+b+' = '+c; w='x = '+c+' − '+b+' = '+x; }
+    else if(lv===2){ x=_sgRnd(-5,12); a=_sgRnd(2,9); b=_sgRnd(1,25); c=a*x+b; s=a+'x + '+b+' = '+c; w=a+'x = '+c+' − '+b+' = '+(c-b)+', x = '+(c-b)+' : '+a+' = '+x; }
+    else { x=_sgRnd(-6,10); a=_sgRnd(3,9); c=_sgRnd(1,a-1); b=_sgRnd(-10,15); d=a*x+b-c*x; s=a+'x '+(b<0?'− '+(-b):'+ '+b)+' = '+c+'x '+(d<0?'− '+(-d):'+ '+d); w=(a-c)+'x = '+(d-b)+', x = '+(d-b)+' : '+(a-c)+' = '+x; }
+    var n=SG_LV[lv].n, set=[x], cand=shuf([x+1,x-1,x+2,x-2,-x,x+3,x*2]);
+    cand.forEach(function(v){ if(set.length<n&&set.indexOf(v)<0) set.push(v); });
+    var o=shuf(set);
+    return {q:_sgQ('<span style="font-size:26px">'+_sgE(s)+'</span>','x ni toping'),opts:o.map(String),ok:o.indexOf(x),why:w,key:'e:'+s};
+  });
+}
+function _sgMathSeq(lv,sj){
+  return Array.apply(null,{length:10}).map(function(){
+    var arr=[], nx, w, t=lv===1?0:(lv===2?_sgRnd(0,2):_sgRnd(1,4)), i;
+    if(t===0){ var a=_sgRnd(1,20), d=_sgRnd(2,9); for(i=0;i<5;i++) arr.push(a+d*i); nx=a+d*5; w='Har bir son oldingisidan '+d+' ga katta'; }
+    else if(t===1){ var a1=_sgRnd(40,90), d1=_sgRnd(3,9); for(i=0;i<5;i++) arr.push(a1-d1*i); nx=a1-d1*5; w='Har bir son oldingisidan '+d1+' ga kichik'; }
+    else if(t===2){ var a2=_sgRnd(1,4), q=_sgRnd(2,3); for(i=0;i<5;i++) arr.push(a2*Math.pow(q,i)); nx=a2*Math.pow(q,5); w='Har bir son oldingisidan '+q+' marta katta'; }
+    else if(t===3){ var k=_sgRnd(1,5); for(i=0;i<5;i++) arr.push((k+i)*(k+i)); nx=(k+5)*(k+5); w='Ketma-ket sonlarning kvadratlari: '+k+'², '+(k+1)+'², ... keyingisi '+(k+5)+'² = '+nx; }
+    else { var x0=_sgRnd(1,4), x1=_sgRnd(2,6); arr=[x0,x1]; for(i=2;i<6;i++) arr.push(arr[i-1]+arr[i-2]); nx=arr.pop(); w='Har bir son oldingi ikkitasining yig\'indisiga teng: '+arr[3]+' + '+arr[4]+' = '+nx; }
+    var m=_sgNum(nx,lv,[nx+1,nx-1,nx+2,nx-2]);
+    return {q:_sgQ('<span style="font-size:24px">'+arr.join(', ')+', ?</span>','Keyingi son qaysi?'),opts:m.opts,ok:m.ok,why:w,key:'s:'+arr.join(',')};
+  });
+}
+function _sgChemSym(lv,sj){
+  return _sgPick(SG_CHEM,function(e){return 'c:'+e.s;},10,sj).map(function(e,i){
+    var dist=function(v){ var o=SG_CHEM.find(function(y){return y.s===v||y.n===v;}); return o?Math.abs(o.z-e.z):99; };
+    var m, why=e.s+' — '+e.n+' (atom raqami '+e.z+'). '+e.why+'.';
+    if(i%2){ m=_sgOpts(e.n,SG_CHEM.map(function(x){return x.n;}),lv,dist); return {q:_sgQ('<span style="font-size:34px">'+_sgE(e.s)+'</span>','Bu qaysi element belgisi?'),opts:m.opts,ok:m.ok,why:why,key:'c:'+e.s}; }
+    m=_sgOpts(e.s,SG_CHEM.map(function(x){return x.s;}),lv,dist); return {q:_sgQ(_sgE(e.n),'Kimyoviy belgisi qaysi?'),opts:m.opts,ok:m.ok,why:why,key:'c:'+e.s};
+  });
+}
+function _sgChemZ(lv,sj){
+  return _sgPick(SG_CHEM,function(e){return 'z:'+e.s;},10,sj).map(function(e){
+    var m=lv===3? _sgNum(e.z,lv,[e.z+1,e.z-1,e.z+2,e.z-2]) : _sgOpts(e.z,SG_CHEM.map(function(x){return x.z;}),lv);
+    return {q:_sgQ(_sgE(e.n)+' ('+_sgE(e.s)+')','Atom raqami nechchi?'),opts:m.opts.map(String),ok:m.ok,why:e.n+'ning atom raqami '+e.z+' — yadrosida '+e.z+' ta proton bor. '+e.why+'.',key:'z:'+e.s};
+  });
+}
+function _sgChemCat(lv,sj){
+  var L=SG_CHEM.filter(function(e){return e.k;});
+  return _sgPick(L,function(e){return 'k:'+e.s;},10,sj).map(function(e){
+    var right=SG_CHEM_CAT[e.k], m=_sgOpts(right,Object.keys(SG_CHEM_CAT).map(function(k){return SG_CHEM_CAT[k];}),lv);
+    return {q:_sgQ(_sgE(e.n)+' ('+_sgE(e.s)+')','Bu element qaysi guruhga kiradi?'),opts:m.opts,ok:m.ok,why:e.n+' — '+right.toLowerCase()+'. '+e.why+'.',key:'k:'+e.s};
+  });
+}
+function _sgBioOrg(lv,sj){
+  return _sgPick(SG_BIO,function(x){return 'b:'+x.o;},10,sj).map(function(x,i){
+    var m, why=x.o+': '+x.f.charAt(0).toLowerCase()+x.f.slice(1)+'. '+x.why+'.';
+    var same=function(v){ var o=SG_BIO.find(function(y){return y.o===v||y.f===v;}); return o&&o.sys===x.sys?0:1; };
+    if(i%2){ m=_sgOpts(x.f,SG_BIO.map(function(y){return y.f;}),lv,same); return {q:_sgQ(_sgE(x.o),'Vazifasi qaysi?'),opts:m.opts,ok:m.ok,why:why,key:'b:'+x.o}; }
+    m=_sgOpts(x.o,SG_BIO.map(function(y){return y.o;}),lv,same); return {q:_sgQ(_sgE(x.f),'Qaysi organ yoki qism?'),opts:m.opts,ok:m.ok,why:why,key:'b:'+x.o};
+  });
+}
+function _sgBioSys(lv,sj){
+  var L=SG_BIO.filter(function(x){return x.sys;}), sys=_uniq(L.map(function(x){return x.sys;}));
+  return _sgPick(L,function(x){return 'y:'+x.o;},10,sj).map(function(x){
+    var m=_sgOpts(x.sys,sys,lv);
+    return {q:_sgQ(_sgE(x.o),'Qaysi a\'zolar tizimiga kiradi?'),opts:m.opts,ok:m.ok,why:x.o+' — '+x.sys.toLowerCase()+' tizimi. '+x.f+'. '+x.why+'.',key:'y:'+x.o};
+  });
+}
+function _sgHistDate(lv,sj){
+  return _sgPick(HIST_EV,function(x){return 'h:'+x.y;},10,sj).map(function(x,i){
+    var why=x.y+'-yil ('+_sgRoman(_sgCent(x.y))+' asr): '+x.e+'.';
+    if(i%2){ var pool=HIST_EV.filter(function(z){return z.y!==x.y;}).map(function(z){return z.e;});
+      var dist=function(v){ var o=HIST_EV.find(function(z){return z.e===v;}); return o?Math.abs(o.y-x.y):9999; };
+      var m=_sgOpts(x.e,pool,lv,dist); return {q:_sgQ('<span style="font-size:32px">'+x.y+'-yil</span>','Shu yili nima bo\'lgan?'),opts:m.opts,ok:m.ok,why:why,key:'h:'+x.y}; }
+    var n=SG_LV[lv].n, set=[x.y], g=0;
+    while(set.length<n&&g++<300){ var d=(lv===3?_sgRnd(1,6):lv===2?_sgRnd(3,25):_sgRnd(15,60))*(Math.random()<.5?-1:1), v=x.y+d; if(v<=2026&&v>0&&set.indexOf(v)<0) set.push(v); }
+    var o=shuf(set); return {q:_sgQ(_sgE(x.e),'Qaysi yilda?'),opts:o.map(String),ok:o.indexOf(x.y),why:why,key:'h:'+x.y};
+  });
+}
+function _sgHistCent(lv,sj){
+  return _sgPick(HIST_EV,function(x){return 'a:'+x.y;},10,sj).map(function(x){
+    var c=_sgCent(x.y), n=SG_LV[lv].n, set=[c], cand=shuf(lv===3?[c-1,c+1,c-2,c+2]:[c-1,c+1,c-2,c+2,c-3,c+3]).concat([c-3,c+3,c-4,c+4]);
+    cand.forEach(function(v){ if(set.length<n&&v>=1&&v<=21&&set.indexOf(v)<0) set.push(v); });
+    var o=shuf(set);
+    return {q:_sgQ(_sgE(x.e),'Qaysi asrda bo\'lgan?'),opts:o.map(function(v){return _sgRoman(v)+' asr';}),ok:o.indexOf(c),why:x.y+'-yil — '+_sgRoman(c)+' asr ('+((c-1)*100+1)+'–'+(c*100)+'-yillar).',key:'a:'+x.y};
+  });
+}
+function _sgHistOrder(lv,sj){
+  var out=[], g=0;
+  while(out.length<6&&g++<400){
+    var pick=shuf(HIST_EV).slice(0,4), ys=pick.map(function(x){return x.y;}).sort(function(a,b){return a-b;}), ok=true;
+    for(var i=1;i<4;i++){ var gap=ys[i]-ys[i-1]; if(gap===0) ok=false; if(lv===1&&gap<40) ok=false; if(lv===2&&gap<8) ok=false; }
+    if(lv===3&&ys[3]-ys[0]>120) ok=false;
+    if(!ok) continue;
+    var sorted=pick.slice().sort(function(a,b){return a.y-b.y;});
+    out.push({kind:'order',q:'Voqealarni <b>eng eskisidan</b> eng yangisiga qarab bosing',items:shuf(pick).map(function(x){return {t:x.e,y:x.y};}),
+      why:sorted.map(function(x){return x.y+' — '+x.e;}).join('; '),key:'o:'+ys.join(',')});
+  }
+  return out;
+}
+function _sgPairLv(lv,list,qa,qb,both,sj,pref,say,lang,whyFn){
+  return _sgPick(list,function(x){return pref+x.a;},10,sj).map(function(x,i){
+    var rev=both&&i%2, key=rev?'a':'b', ask=rev?x.b:x.a, m=_sgOpts(x[key],list.map(function(y){return y[key];}),lv);
+    return {q:_sgQ(_sgE(ask),rev?qb:qa),say:say&&!rev?x.a:null,lang:lang,opts:m.opts,ok:m.ok,why:whyFn?whyFn(x):(x.a+' — '+x.b+(x.why?'. '+x.why:'')+'.'),key:pref+x.a};
+  });
+}
+function _sgLitGenre(lv,sj){
+  var L=SG_LIT.filter(function(x){return x.g;}), gs=_uniq(L.map(function(x){return x.g;}));
+  return _sgPick(L,function(x){return 'g:'+x.w;},10,sj).map(function(x){
+    var m=_sgOpts(x.g,gs,lv); return {q:_sgQ(_sgE(x.w)+' <span class="tm" style="font-weight:400">— '+_sgE(x.a)+'</span>','Asarning janri qaysi?'),opts:m.opts,ok:m.ok,why:x.w+' — '+x.g+'. '+x.why+'.',key:'g:'+x.w};
+  });
+}
+function _sgInfoConv(lv,sj){
+  return Array.apply(null,{length:10}).map(function(){
+    var t=lv===1?_sgRnd(0,1):_sgRnd(0,3), q,r,w,sub;
+    if(t===0){ var b=_sgRnd(2,lv===1?8:16); r=b*8; q=b+' bayt'; sub='Necha bit?'; w='1 bayt = 8 bit, demak '+b+' × 8 = '+r+' bit'; }
+    else if(t===1){ var k=_sgRnd(1,lv===1?4:8); r=k*1024; q=k+' KB'; sub='Necha bayt?'; w='1 KB = 1024 bayt, demak '+k+' × 1024 = '+r+' bayt'; }
+    else if(t===2){ var v=_sgRnd(3,lv===3?63:15), bin=v.toString(2); r=v; q=bin+'₂'; sub="O'nlik sanoq sistemasida nechchi?";
+      var parts=[]; for(var i=0;i<bin.length;i++){ if(bin[bin.length-1-i]==='1') parts.unshift(Math.pow(2,i)); } w=bin+'₂ = '+parts.join(' + ')+' = '+v; }
+    else { var v2=_sgRnd(3,lv===3?63:15), bs=v2.toString(2), n=SG_LV[lv].n, set=[bs], c=shuf([v2+1,v2-1,v2+2,v2^1,v2^2,v2+4]);
+      c.forEach(function(x){ if(set.length<n&&x>0&&set.indexOf(x.toString(2))<0) set.push(x.toString(2)); });
+      var o=shuf(set); return {q:_sgQ('<span style="font-size:28px">'+v2+'</span>','Ikkilik sanoq sistemasida qanday yoziladi?'),opts:o,ok:o.indexOf(bs),why:v2+' ni ikkilikda yozamiz: '+bs.split('').map(function(d,i){return d==='1'?Math.pow(2,bs.length-1-i):null;}).filter(function(x){return x;}).join(' + ')+' = '+v2+', demak '+bs+'₂',key:'b2:'+v2}; }
+    var m=_sgNum(r,lv,[r+8,r-8,r*2,r+1,r-1].filter(function(x){return x>0;}));
+    return {q:_sgQ('<span style="font-size:28px">'+_sgE(q)+'</span>',sub),opts:m.opts,ok:m.ok,why:w,key:'iv:'+q};
+  });
+}
+function _sgRusGender(lv,sj){
+  var L=SG_RUS.filter(function(x){return x.g!=='a';}), gs=Object.keys(SG_RUS_G).map(function(k){return SG_RUS_G[k];});
+  return _sgPick(L,function(x){return 'rg:'+x.a;},10,sj).map(function(x){
+    var o=gs.slice(), ok=o.indexOf(SG_RUS_G[x.g]);
+    return {q:_sgQ('<span lang="ru" style="font-size:28px">'+_sgE(x.a)+'</span> <span class="tm" style="font-weight:400">('+_sgE(x.b)+')</span>','Bu ot qaysi jinsda?'),say:x.a,lang:'ru-RU',opts:o,ok:ok,why:_sgRusWhy(x),key:'rg:'+x.a};
+  });
+}
+function _sgLangPos(lv,sj){
+  var cats=_uniq(SG_LANG_W.map(function(x){return x.b;}));
+  return _sgPick(SG_LANG_W,function(x){return 'p:'+x.a;},10,sj).map(function(x){
+    var m=_sgOpts(x.b,cats,lv); return {q:_sgQ('<span style="font-size:28px">'+_sgE(x.a)+'</span>','Qaysi so\'z turkumi?'),opts:m.opts,ok:m.ok,why:'"'+x.a+'" — '+x.b.toLowerCase()+'. '+SG_LANG_DEF[x.b]+'.',key:'p:'+x.a};
+  });
+}
+function _sgLangAnt(lv,sj){
+  return _sgPick(SG_LANG_ANT,function(x){return 'an:'+x.a;},10,sj).map(function(x,i){
+    var rev=i%2, ask=rev?x.b:x.a, right=rev?x.a:x.b, pool=SG_LANG_ANT.map(function(y){return rev?y.a:y.b;});
+    var m=_sgOpts(right,pool,lv);
+    return {q:_sgQ('<span style="font-size:28px">'+_sgE(ask)+'</span>','Antonimini (qarama-qarshi ma\'noli so\'zni) toping'),opts:m.opts,ok:m.ok,why:'"'+x.a+'" va "'+x.b+'" — antonimlar: ma\'nolari qarama-qarshi.',key:'an:'+x.a};
+  });
+}
+function _sgGeo(kind){
+  return function(lv,sj){
+    var cont=(typeof GEO_GAME!=='undefined'&&GEO_GAME.cont)||'', pool=GEO.filter(function(x){return !cont||x.k===cont;});
+    if(kind!=='flag'&&kind!=='cont') pool=pool.filter(function(x){return x.cap;});
+    return _sgPick(pool,function(x){return 'g'+kind+':'+x.c;},10,sj).map(function(x){
+      var same=function(v){ var o=GEO.find(function(y){return y.n===v||y.cap===v;}); return o&&o.k===x.k?0:1; };
+      var why=x.n+(x.cap?' — poytaxti '+x.cap:'')+'; '+GEO_CONT[x.k]+' qit\'asida joylashgan.';
+      var useDist=lv>=2?same:null, m, lvx=lv===2?3:lv;
+      if(kind==='flag'){ m=_sgOpts(x.n,pool.map(function(y){return y.n;}),lvx,useDist); return {q:'<img class="gm-flag" src="https://flagcdn.com/w320/'+x.c+'.png" alt="bayroq"><div class="ts tm">Bu qaysi davlatning bayrog\'i?</div>',opts:m.opts,ok:m.ok,why:why,key:'gflag:'+x.c}; }
+      if(kind==='cap'){ m=_sgOpts(x.cap,pool.map(function(y){return y.cap;}),lvx,useDist); return {q:_sgQ(_sgE(x.n),'Poytaxti qaysi shahar?'),opts:m.opts,ok:m.ok,why:why,key:'gcap:'+x.c}; }
+      if(kind==='cont'){ m=_sgOpts(GEO_CONT[x.k],Object.keys(GEO_CONT).map(function(k){return GEO_CONT[k];}),lv); return {q:_sgQ(_sgE(x.n),'Qaysi qit\'ada joylashgan?'),opts:m.opts,ok:m.ok,why:why,key:'gcont:'+x.c}; }
+      m=_sgOpts(x.n,pool.map(function(y){return y.n;}),lvx,useDist); return {q:_sgQ(_sgE(x.cap),'Bu qaysi davlatning poytaxti?'),opts:m.opts,ok:m.ok,why:why,key:'gcountry:'+x.c};
+    });
+  };
+}
+var SG_GAMES={
+  math:[{id:'quick',t:'Tez hisob',d:"Hisoblang — har javobda yechim ko'rsatiladi",g:_sgMathQuick},{id:'eq',t:'Tenglamani yech',d:'x ni toping, bosqichma-bosqich izoh bilan',g:_sgMathEq},{id:'seq',t:'Ketma-ketlik',d:'Qonuniyatni topib, keyingi sonni ayting',g:_sgMathSeq}],
+  chem:[{id:'sym',t:'Element belgisi',d:'Belgi ↔ nomi ('+SG_CHEM.length+' ta element)',g:_sgChemSym},{id:'z',t:'Atom raqami',d:'Element → atom raqami',g:_sgChemZ},{id:'cat',t:'Element turi',d:'Metall, galogen, inert gaz...',g:_sgChemCat}],
+  bio:[{id:'org',t:'Organni top',d:'Organ ↔ vazifasi ('+SG_BIO.length+' ta)',g:_sgBioOrg},{id:'sys',t:'Tizimni top',d:"Organ qaysi a'zolar tizimiga kiradi",g:_sgBioSys}],
+  hist:[{id:'date',t:'Sanani top',d:'Voqea ↔ yil ('+HIST_EV.length+' ta voqea)',g:_sgHistDate},{id:'order',t:'Xronologik tartib',d:'4 ta voqeani tartib bilan bosing',g:_sgHistOrder},{id:'cent',t:'Asrni top',d:'Voqea qaysi asrda bo\'lgan',g:_sgHistCent}],
+  phys:[{id:'unit',t:'Birlikni top',d:'Kattalik → SI birligi',g:function(lv,sj){ return _sgPairLv(lv,SG_PHYS_U,'Birligi qaysi?','Bu qaysi kattalik birligi?',true,sj,'pu:'); }},{id:'form',t:'Formulani top',d:'Formula ↔ nomi',g:function(lv,sj){ return _sgPairLv(lv,SG_PHYS_F,'Bu qaysi formula?','Formulasi qaysi?',true,sj,'pf:'); }},{id:'pref',t:'Old qo\'shimchalar',d:'kilo, mega, milli, mikro...',g:function(lv,sj){ return _sgPairLv(lv,SG_PHYS_P,'Qanday ko\'paytuvchini bildiradi?','Qaysi old qo\'shimcha?',true,sj,'pp:'); }}],
+  lit:[{id:'auth',t:'Muallifni top',d:'Asar → muallif ('+SG_LIT.length+' ta asar)',g:function(lv,sj){ return _sgPairLv(lv,SG_LIT.map(function(x){return {a:x.w,b:x.a,why:x.why};}),'Muallifi kim?','',false,sj,'la:'); }},{id:'genre',t:'Janrni top',d:'Roman, qissa, doston, drama, memuar',g:_sgLitGenre}],
+  info:[{id:'term',t:'Atamani top',d:"Atama ↔ ma'nosi",g:function(lv,sj){ return _sgPairLv(lv,SG_INFO,"Ma'nosi qaysi?",'Qaysi atama?',true,sj,'it:'); }},{id:'conv',t:'Bit, bayt, ikkilik',d:"O'lchov birliklari va sanoq sistemalari",g:_sgInfoConv}],
+  rus:[{id:'word',t:"So'z tarjimasi",d:"Ruscha ↔ o'zbekcha, ovozi bilan",g:function(lv,sj){ return _sgPairLv(lv,SG_RUS,'Tarjimasini toping','Ruschasini toping',true,sj,'rw:',true,'ru-RU',function(x){ return x.a+' — '+x.b+'. '+_sgRusWhy(x); }); }},{id:'gender',t:'Otning jinsi',d:"Erkak, ayol yoki o'rta jins",g:_sgRusGender}],
+  lang:[{id:'pos',t:"So'z turkumi",d:"Ot, sifat, son, fe'l, olmosh, ravish",g:_sgLangPos},{id:'ant',t:'Antonimni top',d:"Qarama-qarshi ma'noli so'zlar",g:_sgLangAnt}],
+  geo:[{id:'flag',t:'Bayroqni top',d:'Dunyodagi '+GEO.length+' ta davlat',g:_sgGeo('flag')},{id:'cap',t:'Poytaxtni top',d:'Davlat → poytaxt',g:_sgGeo('cap')},{id:'country',t:'Davlatni top',d:'Poytaxt → davlat',g:_sgGeo('country')},{id:'cont',t:"Qit'ani top",d:"Davlat qaysi qit'ada",g:_sgGeo('cont')}]
+};
+
+// ─── Dvigatel ───
+function sgStop(){ if(SG&&SG.iv){ clearInterval(SG.iv); SG.iv=null; } }
+function sgStart(sj,gid,review){
+  var list=SG_GAMES[sj]||[], g=list.find(function(x){return x.id===gid;}); if(!g) return;
+  var lv=SG_SET.lv, rounds;
+  if(review&&SG&&SG.miss&&SG.miss.length){ rounds=SG.miss.map(function(R){ var c=JSON.parse(JSON.stringify(R)); if(c.kind==='order') c.items=shuf(c.items); else { var right=c.opts[c.ok]; c.opts=shuf(c.opts); c.ok=c.opts.indexOf(right); } return c; }); lv=SG.lv; }
+  else rounds=g.g(lv,sj);
+  if(!rounds||!rounds.length){ alert("O'yin uchun ma'lumot yetarli emas"); return; }
+  sgStop(); GAME=null;
+  SG={sj:sj,gid:gid,g:g,lv:lv,review:!!review,lives:SG_SET.lives?3:0,rounds:rounds,i:0,score:0,correct:0,done:0,streak:0,maxStreak:0,miss:[],lock:false,sel:[],iv:null,tLeft:0,tAll:0};
+  document.getElementById('fc-study-name').textContent=g.t+' · '+SG_LV[lv].name+(review?' · xatolar':'');
+  document.getElementById('fc-study-ov').classList.add('on'); sgShow();
+}
+function _sgHead(){
+  var n=SG.rounds.length, h=SG.lives?' · '+'♥♥♥'.slice(0,SG.lives)+'<span style="opacity:.25">'+'♥♥♥'.slice(0,3-SG.lives)+'</span>':'';
+  document.getElementById('fc-study-prog').style.width=Math.round(SG.i/n*100)+'%';
+  document.getElementById('fc-study-count').innerHTML=Math.min(SG.i+1,n)+' / '+n+' · '+SG.score+' ball'+(SG.streak>=2?' · seriya '+SG.streak:'')+h;
+}
+function sgShow(){
+  if(!SG) return; sgStop(); var body=document.getElementById('fc-study-body');
+  if(SG.i>=SG.rounds.length||(SG.lives&&SG.lives<=0)) return sgEnd();
+  _sgHead(); var R=SG.rounds[SG.i]; SG.lock=false; SG.sel=[];
+  var t=SG_LV[SG.lv].t*(R.kind==='order'?3:1); SG.tAll=t; SG.tLeft=t;
+  var h='<div class="sg-timer"><i id="sg-tbar" style="width:100%"></i></div><div class="gm-q">'+R.q+'</div>';
+  if(R.say) h+='<div style="text-align:center;margin:-4px 0 12px"><button class="btn bg bsm" onclick="gameSpeak(SG.rounds[SG.i].say,SG.rounds[SG.i].lang)">Yana eshitish</button></div>';
+  if(R.kind==='order') h+='<div class="sg-order">'+R.items.map(function(it,k){ return '<button class="gm-opt sg-oi" id="sg-oi'+k+'" onclick="sgOrderTap('+k+')"><span class="sg-on" id="sg-on'+k+'"></span>'+_sgE(it.t)+'</button>'; }).join('')+'</div><div style="text-align:center;margin-top:10px"><button class="btn bg bsm" onclick="sgOrderReset()">Qaytadan</button></div>';
+  else h+='<div class="gm-opts'+(R.opts.length===2?' two':'')+'">'+R.opts.map(function(o,k){ return '<button class="gm-opt" onclick="sgAns('+k+')">'+_sgE(o)+'</button>'; }).join('')+'</div>';
+  h+='<div id="sg-fb"></div>';
+  body.innerHTML=h;
+  if(R.say) setTimeout(function(){ try{ gameSpeak(R.say,R.lang); }catch(e){} },250);
+  SG.iv=setInterval(function(){
+    if(!SG||SG.lock) return; SG.tLeft-=0.1; var b=document.getElementById('sg-tbar'); if(b){ var p=Math.max(0,SG.tLeft/SG.tAll*100); b.style.width=p+'%'; b.style.background=p<30?'#dc2626':(p<60?'#f59e0b':'#1d4ed8'); }
+    if(SG.tLeft<=0){ sgAns(-1); }
+  },100);
+}
+function sgOrderTap(k){
+  if(!SG||SG.lock) return; if(SG.sel.indexOf(k)>=0) return; SG.sel.push(k);
+  var n=document.getElementById('sg-on'+k); if(n) n.textContent=SG.sel.length; var b=document.getElementById('sg-oi'+k); if(b) b.classList.add('sel');
+  if(SG.sel.length===SG.rounds[SG.i].items.length) sgAns(0);
+}
+function sgOrderReset(){ if(!SG||SG.lock) return; SG.sel=[]; document.querySelectorAll('.sg-oi').forEach(function(b){ b.classList.remove('sel'); }); document.querySelectorAll('.sg-on').forEach(function(s){ s.textContent=''; }); }
+function sgAns(k){
+  if(!SG||SG.lock) return; SG.lock=true; sgStop();
+  var R=SG.rounds[SG.i], right, timeout=k===-1;
+  if(R.kind==='order'){ var ys=SG.sel.map(function(i){return R.items[i].y;}); right=!timeout&&ys.length===R.items.length&&ys.every(function(y,i){ return i===0||ys[i-1]<y; });
+    var sorted=R.items.map(function(it,i){return i;}).sort(function(a,b){return R.items[a].y-R.items[b].y;});
+    sorted.forEach(function(idx,pos){ var b=document.getElementById('sg-oi'+idx), s=document.getElementById('sg-on'+idx); if(s) s.textContent=(pos+1)+' · '+R.items[idx].y; if(b){ b.classList.remove('sel'); b.classList.add(SG.sel[pos]===idx&&!timeout?'ok':'bad'); } }); }
+  else { right=k===R.ok; var bs=document.querySelectorAll('#fc-study-body .gm-opt'); if(k>=0&&bs[k]) bs[k].classList.add(right?'ok':'bad'); if(!right&&bs[R.ok]) bs[R.ok].classList.add('ok'); bs.forEach(function(b){ b.disabled=true; }); }
+  SG.done++;
+  var m=_sgMiss(SG.sj), gain=0;
+  if(right){ SG.correct++; SG.streak++; SG.maxStreak=Math.max(SG.maxStreak,SG.streak); gain=10+Math.round(Math.max(0,SG.tLeft)/SG.tAll*10)+(SG.streak>=3?5:0)+(SG.streak>=6?5:0); SG.score+=gain; if(m[R.key]) { m[R.key]--; if(m[R.key]<=0) delete m[R.key]; } try{ if(typeof sfx==='function') sfx('ok'); }catch(e){} }
+  else { SG.streak=0; if(SG.lives) SG.lives--; SG.miss.push(R); m[R.key]=(m[R.key]||0)+1; try{ if(typeof sfx==='function') sfx('bad'); }catch(e){} }
+  _sgMissSet(SG.sj,m); _sgHead();
+  var ans=R.kind==='order'?'':(R.opts[R.ok]);
+  var fb=document.getElementById('sg-fb');
+  if(fb) fb.innerHTML='<div class="sg-fb '+(right?'ok':'bad')+'"><b>'+(right?"To'g'ri! +"+gain+' ball'+(SG.streak>=3?' (seriya bonusi)':''):(timeout?'Vaqt tugadi.':"Noto'g'ri.")+(ans!==''?" To'g'ri javob: "+_sgE(ans):''))+'</b>'+
+    '<div class="sg-why">'+_sgE(R.why||'')+'</div>'+
+    '<div style="text-align:center;margin-top:10px"><button class="btn bpu" id="sg-next" onclick="sgNext()">'+((SG.i+1>=SG.rounds.length||(SG.lives&&SG.lives<=0))?'Natijani ko\'rish':'Keyingi')+'</button></div></div>';
+  try{ document.getElementById('sg-next').focus({preventScroll:true}); var f=document.getElementById('sg-fb'); if(f&&f.scrollIntoView) f.scrollIntoView({block:'nearest'}); }catch(e){}
+}
+function sgNext(){ if(!SG) return; SG.i++; sgShow(); }
+function sgEnd(){
+  sgStop(); var body=document.getElementById('fc-study-body'), acc=SG.done?Math.round(SG.correct/SG.done*100):0, key=_sgBestKey(SG.sj,SG.gid,SG.lv), best=_sgBest(SG.sj,SG.gid,SG.lv), rec=false;
+  if(!SG.review&&SG.score>best){ rec=best>0||SG.score>0; try{ localStorage.setItem(key,String(SG.score)); }catch(e){} best=SG.score; }
+  document.getElementById('fc-study-prog').style.width='100%'; document.getElementById('fc-study-count').textContent='Natija';
+  var msg=acc>=90?'Ajoyib natija!':acc>=70?'Yaxshi! Yana biroz mashq qilsangiz, a\'lo bo\'ladi.':acc>=40?'Yomon emas. Xatolarni ko\'rib chiqing va qayta urinib ko\'ring.':'Hammasi mashqdan boshlanadi — izohlarni o\'qib, yana o\'ynab ko\'ring.';
+  var h='<div class="sg-res"><div class="sg-res-big">'+SG.score+' <small>ball</small></div><div class="tm">'+SG.correct+' / '+SG.done+' to\'g\'ri · aniqlik '+acc+'%'+(SG.maxStreak>=3?' · eng uzun seriya '+SG.maxStreak:'')+'</div>'+
+    (SG.review?'':'<div class="sg-best'+(rec?' rec':'')+'">'+(rec?'Yangi rekord! ':'Eng yaxshi natija: ')+best+' ball ('+SG_LV[SG.lv].name+')</div>')+'<p>'+msg+'</p></div>';
+  if(SG.miss.length){ h+='<div class="sg-miss"><b>Xatolar ('+SG.miss.length+')</b>'+SG.miss.map(function(R){ var qtxt=String(R.q).replace(/<\/b>\s*(<span[^>]*>[^<]*<\/span>)?\s*<div[^>]*>/,function(m0,sp){ return (sp||'')+' — '; }).replace(/<img[^>]*>/g,'[bayroq] ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+      return '<div class="sg-mi"><div>'+_sgE(qtxt)+'</div>'+(R.kind==='order'?'':'<div class="sg-mi-a">To\'g\'ri javob: '+_sgE(R.opts[R.ok])+'</div>')+'<div class="sg-why">'+_sgE(R.why||'')+'</div></div>'; }).join('')+'</div>'; }
+  h+='<div class="sg-btns">'+(SG.miss.length?'<button class="btn bpu" onclick="sgStart(SG.sj,SG.gid,true)">Xatolarni qayta o\'ynash</button>':'')+
+    '<button class="btn '+(SG.miss.length?'bg':'bpu')+'" onclick="sgStart(SG.sj,SG.gid)">Yana o\'ynash</button><button class="btn bg" onclick="closeStudy()">Tayyor</button></div>';
+  body.innerHTML=h; try{ renderSubjGames(); }catch(e){}
+}
+(function(){ var oc=closeStudy; closeStudy=function(){ sgStop(); SG=null; return oc.apply(this,arguments); }; })();
+
+// ─── O'quvchining "O'yinlar" bo'limi ───
+function sgSetLv(v){ SG_SET.lv=v; _sgSaveSet(); renderSubjGames(); }
+function sgSetLives(v){ SG_SET.lives=!!v; _sgSaveSet(); }
+function renderSubjGames(){
+  var el=document.getElementById('subj-games'); if(!el) return;
+  var sj=(typeof _curSubjFilter!=='undefined'&&_curSubjFilter)||(ME&&ME.subject)||'', cards=[];
+  if(sj==='eng'){
+    cards=[['openAmerican()','American English','Amerikaliklardek gapiring: wanna, gonna, lemme + AI do\'st']];
+    var n=fcDecks().filter(function(d){return d.subject==='eng'&&fcDeckVisible(d,true);}).length;
+    if(n) cards.push(['openStSection(\'st-cards\')','So\'z o\'yinlari','Yodlash bo\'limidagi to\'plamlar: eshitib top, to\'g\'rimi?, tarjima']);
+    el.innerHTML='<h3 style="margin:0 0 10px">'+_qEsc(subjName(sj))+' o\'yinlari</h3><div class="gm-menu">'+cards.map(function(c){ return '<button class="gm-card" onclick="'+c[0]+'"><b>'+c[1]+'</b><small>'+c[2]+'</small></button>'; }).join('')+'</div>';
+    return;
+  }
+  var gl=SG_GAMES[sj]; if(!gl){ el.innerHTML=''; return; }
+  var lvb=[1,2,3].map(function(v){ return '<button type="button" class="btn bsm'+(SG_SET.lv===v?' bpu':' bg')+'" onclick="sgSetLv('+v+')">'+SG_LV[v].name+'</button>'; }).join('');
+  var h='<h3 style="margin:0 0 6px">'+_qEsc(subjName(sj))+' o\'yinlari</h3><div class="ts tm" style="margin-bottom:10px">Har savoldan keyin izoh chiqadi. Xato qilgan savollaringiz keyingi o\'yinlarda yana uchraydi.</div>'+
+    '<div class="sg-bar"><span class="tm" style="font-size:13px">Daraja:</span>'+lvb+'<label class="sg-lives"><input type="checkbox" '+(SG_SET.lives?'checked':'')+' onchange="sgSetLives(this.checked)"> 3 ta jon</label></div>';
+  if(sj==='geo') h+='<div class="fx" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">'+[['','Hammasi']].concat(Object.keys(GEO_CONT).map(function(k){return [k,GEO_CONT[k]];})).map(function(c){ return '<button type="button" class="btn bsm'+(GEO_GAME.cont===c[0]?' bpu':' bg')+'" onclick="GEO_GAME.cont=\''+c[0]+'\';renderSubjGames()">'+c[1]+'</button>'; }).join('')+'</div>';
+  h+='<div class="gm-menu">'+gl.map(function(g){ var b=_sgBest(sj,g.id,SG_SET.lv); return '<button class="gm-card" onclick="sgStart(\''+sj+'\',\''+g.id+'\')"><b>'+_sgE(g.t)+'</b><small>'+_sgE(g.d)+'</small>'+(b?'<small class="sg-cb">Rekord: '+b+' ball</small>':'')+'</button>'; }).join('')+'</div>';
+  el.innerHTML=h;
+}
 </script>
 <style>
 #fc-cam-ov{position:fixed;inset:0;background:#000;z-index:10001;display:none;flex-direction:column;align-items:center;justify-content:center}
@@ -12535,6 +12891,29 @@ function renderSubjGames(){
 .gm-opt:hover{border-color:var(--pri)}
 .gm-opt.ok{background:#dcfce7;border-color:#16a34a}
 .gm-opt.bad{background:#fee2e2;border-color:#dc2626}
+.sg-timer{height:6px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:0 0 12px}
+.sg-timer i{display:block;height:100%;background:#1d4ed8;transition:width .1s linear}
+.sg-fb{margin-top:14px;padding:12px 14px;border-radius:12px;border:1.5px solid;text-align:left}
+.sg-fb.ok{background:#f0fdf4;border-color:#86efac;color:#14532d}
+.sg-fb.bad{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.sg-why{margin-top:6px;font-size:14px;line-height:1.45;color:#374151;font-weight:400}
+.sg-order{display:grid;gap:8px}
+.sg-oi{text-align:left;display:flex;align-items:center;gap:10px}
+.sg-on{min-width:26px;height:26px;border-radius:99px;background:#eef2ff;color:#1d4ed8;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-size:13px;padding:0 6px;flex-shrink:0}
+.sg-oi.sel{border-color:#1d4ed8;background:#eff6ff}
+.sg-res{text-align:center;padding:14px 6px}
+.sg-res-big{font-size:44px;font-weight:800;color:#1d4ed8;line-height:1.1}
+.sg-res-big small{font-size:18px;font-weight:600;color:#6b7280}
+.sg-best{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:99px;background:#f3f4f6;font-size:13px;font-weight:600}
+.sg-best.rec{background:#fef3c7;color:#92400e}
+.sg-miss{margin-top:8px;text-align:left}
+.sg-mi{padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;margin-top:8px;background:#fff;font-size:15px}
+.sg-mi-a{margin-top:4px;color:#15803d;font-weight:600;font-size:14px}
+.sg-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.sg-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.sg-lives{display:inline-flex;align-items:center;gap:6px;font-size:13px;margin-left:6px;cursor:pointer}
+.sg-cb{color:#1d4ed8;font-weight:600}
+.gm-opt:disabled{cursor:default;opacity:1}
 .gm-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .gm-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px;border-radius:14px;border:1.5px solid #dbe1ea;background:#fff;cursor:pointer;font:inherit;color:#111827;text-align:center}
 .gm-card span{font-size:34px}.gm-card small{color:#64748b;font-size:12px}
