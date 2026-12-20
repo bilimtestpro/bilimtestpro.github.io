@@ -607,7 +607,7 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
           <input type="text" id="rg-tcls-inp" placeholder="Ro'yxatda yo'q bo'lsa yozing: 5A, 7V" autocomplete="off">
           <p class="ts tm" style="margin-top:5px">Mavjud sinflardan dars beradiganlaringizni bosib belgilang. Ro'yxatda yo'q sinf bo'lsa, pastga vergul bilan yozing. Keyin "Sozlamalar" da o'zgartirish mumkin.</p>
         </div>
-        <div class="fg"><label>Login</label><input type="text" id="rg-u" placeholder="Foydalanuvchi nomi" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')"></div>
+        <div class="fg"><label>Login</label><input type="text" id="rg-u" placeholder="Foydalanuvchi nomi" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" oninput="rgLoginCheck()"><div id="rg-u-st" style="font-size:13px;margin-top:5px;min-height:18px;font-weight:600"></div></div>
         <div class="fg"><label>Parol</label><div style="position:relative"><input type="text" id="rg-p" class="pwmask" placeholder="Parol" style="padding-right:38px" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')"><span onclick="togglePw('rg-p',this)" style="position:absolute;right:11px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:16px">&#x1F441;</span></div></div>
         <button class="btn bpu bfw blg mt8" onclick="doRegister()">Ro'yxatdan o'tish</button>
       </div>
@@ -1462,7 +1462,7 @@ var INIT_META = [{"topic": "Guruhlash qonuni", "questionsToAsk": 20}, {"topic": 
 
 var SK = 'edutest_v3';
 // APP_VER sw.js dagi CACHE bilan bir xil bo'lishi SHART (sw versiyasini oshirganda buni ham oshiring)
-var APP_VER = 'bilimtest-v196';
+var APP_VER = 'bilimtest-v197';
 (function(){
   try{
     if('serviceWorker' in navigator && navigator.serviceWorker.controller) return; // SW bor - o'zining yangilanish banneri ishlaydi
@@ -1712,6 +1712,23 @@ function startDbPolling(){
 
 // MUHIM
 var DB_SERVER='https://bilimtest.130-61-172-212.nip.io'; // vm3 (2026-10-01: Oracle A1 limiti 2 OCPU ga tushdi, vm5/vm6 o'chiriladi)
+// ─── Ro'yxatda login band/bo'shligini yozish paytida ko'rsatish ───
+var _rgLcT=null, _rgLcSeq=0;
+function rgLoginCheck(){
+  var inp=document.getElementById('rg-u'), st=document.getElementById('rg-u-st'); if(!inp||!st) return;
+  var v=inp.value.trim(); clearTimeout(_rgLcT); var my=++_rgLcSeq;
+  if(!v){ st.textContent=''; return; }
+  if(v.length<3){ st.style.color='#6b7280'; st.textContent='Login kamida 3 belgidan iborat bo\'lsin'; return; }
+  st.style.color='#6b7280'; st.textContent='Tekshirilmoqda...';
+  _rgLcT=setTimeout(function(){
+    fetch(DB_SERVER+'/login_check?l='+encodeURIComponent(v)).then(function(r){ return r.ok?r.json():null; }).then(function(j){
+      if(my!==_rgLcSeq) return;
+      if(!j||typeof j.free!=='boolean'){ st.textContent=''; return; }
+      if(j.free){ st.style.color='#16a34a'; st.textContent='\u2713 Bu login bo\'sh — ishlatishingiz mumkin'; }
+      else { st.style.color='#dc2626'; st.textContent='\u2717 Bu login band — boshqasini tanlang'; }
+    }).catch(function(){ if(my===_rgLcSeq) st.textContent=''; });
+  },450);
+}
 
 // TUZATISH : import kabi tez ketma-ket saveDB() chaqiruvlarida bir
 var _pushChain=Promise.resolve(true), _pushSeq=0, _pushLatestDb=null, _lastOkV=0;
