@@ -13736,216 +13736,279 @@ html{scroll-behavior:auto}
 @media(max-width:420px){#am-ov .am-grid{grid-template-columns:1fr}#am-ov .am-am{font-size:26px}}
 </style>
 <div id="am-ov" class="am-wrap"><div class="am-in" id="am-body"></div></div>
+<style>
+#am-ov .am-pron{font-size:15px;color:#475569;margin-bottom:6px}
+#am-ov .am-pron b{color:#0f172a;letter-spacing:.5px}
+#am-ov .am-why{margin-top:10px;font-size:16px;line-height:1.5;color:#1e293b;background:#f8fafc;border-left:4px solid #1d4ed8;border-radius:8px;padding:10px 12px}
+#am-ov .am-exl{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+#am-ov .am-exi{display:flex;gap:10px;align-items:flex-start;background:#eff4ff;border-radius:10px;padding:10px 12px}
+#am-ov .am-exi .am-pl{flex:none;width:36px;height:36px;border-radius:50%;border:none;background:#1d4ed8;color:#fff;font:inherit;font-size:14px;cursor:pointer}
+#am-ov .am-exi .am-en{font-size:16px;line-height:1.45;color:#0f172a}
+#am-ov .am-exi .am-en div+div{margin-top:2px}
+#am-ov .am-tr{font-size:14px;color:#475569;margin-top:4px;line-height:1.4}
+#am-ov .am-target{margin-top:14px;padding:12px;border:2px dashed #93c5fd;border-radius:12px;font-size:18px;font-weight:600;color:#0f172a;text-align:center}
+#am-ov .am-target small{display:block;font-weight:400;font-size:13px;color:#64748b;margin-bottom:4px}
+#am-ov .am-opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#am-ov .am-opt{text-align:left;padding:14px 16px;border-radius:12px;border:2px solid #e3e8ef;background:#fff;font:inherit;font-size:16px;cursor:pointer;color:#0f172a}
+#am-ov .am-opt:hover{border-color:#1d4ed8}
+#am-ov .am-opt.ok{border-color:#16a34a;background:#f0fdf4}
+#am-ov .am-opt.bad{border-color:#dc2626;background:#fef2f2}
+#am-ov .am-opt:disabled{cursor:default}
+#am-ov .am-q{font-size:17px;font-weight:600;line-height:1.45}
+#am-ov .am-qen{margin-top:8px;font-size:18px;color:#1d4ed8;font-weight:600}
+#am-ov .am-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#am-ov .am-tags span{background:#eff4ff;color:#1d4ed8;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:600}
+#am-ov .am-stepname{font-size:13px;font-weight:700;color:#1d4ed8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+#am-ov .am-small{width:100%;padding:12px;border-radius:12px;border:none;background:transparent;color:#475569;font:inherit;font-size:15px;text-decoration:underline;cursor:pointer;margin-top:4px}
+</style>
 <script>
 // ─── AMERICAN ENGLISH O'YINI ───
-// Baza: "asl shakl|amerikacha|o'zbekcha|misol|mavzu|daraja". Mavzular: red (qisqartma), snd (talaffuz), home, street, shop, school, friends, feel.
+// Baza: "kalit|asl shakl|amerikacha|aytilishi|o'zbekcha ma'no|izoh (bo'sh bo'lsa avtomatik)|misollar (en~uz, § bilan; dialog: A: ... / B: ...)|mavzu|daraja"
+// Har misolda amerikacha shakl (talaffuz mavzusida — asl so'z) albatta bor: mikrofon tekshiruvi va test shunga tayanadi.
 var AM_RAW=[
-"want to|wanna|...ni xohlamoq|I wanna go home.|red|1",
-"going to|gonna|...moqchi (kelajak)|I'm gonna call you later.|red|1",
-"got to|gotta|...shim kerak|I gotta go now.|red|1",
-"let me|lemme|menga ruxsat ber, qani men|Lemme see that.|red|1",
-"give me|gimme|menga ber|Gimme a second.|red|1",
-"kind of|kinda|biroz, sal|I'm kinda tired.|red|1",
-"sort of|sorta|qandaydir, biroz|It's sorta funny.|red|2",
-"I don't know|dunno|bilmayman|I dunno, man.|red|1",
-"don't know|dunno|bilmayman|They dunno the answer.|red|2",
-"have to|hafta|...ishim kerak, majburman|I hafta finish my homework.|red|2",
-"has to|hasta|...ishi kerak|She hasta work today.|red|3",
-"out of|outta|...dan tashqariga|Get outta here!|red|2",
-"a lot of|a lotta|juda ko'p|We have a lotta work.|red|2",
-"lot of|lotta|juda ko'p|That's a lotta money.|red|2",
-"what are you|whatcha|sen nima...|Whatcha doing?|red|2",
-"what are you doing|whatcha doing|nima qilyapsan?|Hey, whatcha doing tonight?|red|2",
-"what do you|whaddaya|sen nima...|Whaddaya think?|red|2",
-"what do you want|whaddaya want|nima xohlaysan?|Whaddaya want for dinner?|red|2",
-"did you|didja|...dingmi?|Didja see that?|red|2",
-"do you want to|d'ya wanna|...ni xohlaysanmi?|D'ya wanna come with us?|red|2",
-"don't you|doncha|...maysanmi?|Doncha like it?|red|3",
-"got you|gotcha|tushundim; ushlab oldim|Gotcha! See you at six.|red|1",
-"bet you|betcha|garov o'ynayman, aniq|I betcha he's late again.|red|2",
-"get you|getcha|senga olib beraman|Can I getcha some water?|red|2",
-"would you|wouldja|...masmiding?|Wouldja help me?|red|3",
-"could you|couldja|...olasanmi?|Couldja pass the salt?|red|2",
-"should have|shoulda|...ishim kerak edi|I shoulda studied more.|red|2",
-"would have|woulda|...gan bo'lardim|I woulda called you.|red|3",
-"could have|coulda|...sam bo'lardi|We coulda won that game.|red|3",
-"must have|musta|...gan bo'lsa kerak|He musta forgotten.|red|3",
-"how is it going|how's it goin'|ishlar qalay?|Hey! How's it goin'?|red|1",
-"going|goin'|ketyapman, borayapman|Where you goin'?|red|1",
-"nothing|nothin'|hech narsa|Nothin' much, just chillin'.|red|1",
-"something|somethin'|nimadir|I wanna eat somethin'.|red|1",
-"because|'cause|chunki|I'm happy 'cause it's Friday.|red|1",
-"them|'em|ularni|Tell 'em I'm coming.|red|2",
-"you all|y'all|hammangiz, sizlar|Are y'all ready?|red|2",
-"you|ya|sen, siz|See ya tomorrow!|red|1",
-"yes|yeah|ha|Yeah, sure.|red|1",
-"yes|yep|ha (qisqa)|Yep, that's right.|red|1",
-"no|nope|yo'q (qisqa)|Nope, not today.|red|1",
-"isn't it|innit|shunday emasmi?|It's cold, innit?|red|3",
-"I am going to|I'mma|men ...moqchiman|I'mma grab some food.|red|3",
-"tell him|tell 'im|unga ayt|Just tell 'im the truth.|red|3",
-"probably|prolly|ehtimol|I'll prolly be late.|red|2",
-"come on|c'mon|qani, yur; qo'ysangchi|C'mon, let's go!|red|1",
-"all right|alright|mayli, yaxshi|Alright, see you later.|red|1",
-"talk to you later|talk to ya later|keyin gaplashamiz|Gotta go, talk to ya later!|red|1",
-"see you|see ya|ko'rishguncha|See ya on Monday.|red|1",
-"you know|ya know|bilasanmi, xullas|It was, ya know, kinda weird.|red|1",
-"what is up|what's up|nima gaplar? qalaysan?|Hey, what's up?|red|1",
-"what's up|sup|nima gap? (juda qisqa)|Sup, bro?|red|2",
-"how are you doing|how ya doin'|qalaysan?|Hey man, how ya doin'?|red|1",
-"water|wader|suv (t \"d\" ga o'xshab aytiladi)|Can I get some water?|snd|1",
-"better|bedder|yaxshiroq|This one is better.|snd|1",
-"little|liddle|kichkina, ozgina|Just a little bit.|snd|1",
-"city|ciddy|shahar|I love this city.|snd|1",
-"butter|budder|sariyog'|Pass the butter, please.|snd|2",
-"party|pardy|bazm, ziyofat|Are you coming to the party?|snd|1",
-"pretty|priddy|ancha, juda; chiroyli|That's pretty cool.|snd|1",
-"getting|geddin'|bo'lyapti, olyapti|It's getting late.|snd|2",
-"later|lader|keyinroq|Talk to you later.|snd|1",
-"letter|ledder|xat|I got a letter today.|snd|2",
-"computer|compuder|kompyuter|My computer is slow.|snd|2",
-"get it|ged it|tushundingmi; ol uni|Do you get it?|snd|2",
-"a lot|a lod|juda ko'p|Thanks a lot!|snd|1",
-"what about|whadabout|...chi? ...haqida nima deysan?|Whadabout tomorrow?|snd|2",
-"twenty|twenny|yigirma|It costs twenty bucks.|snd|2",
-"internet|innernet|internet|The internet is down.|snd|2",
-"interview|innerview|suhbat (ishga)|I have an interview today.|snd|3",
-"center|cenner|markaz|Meet me at the shopping center.|snd|3",
-"winter|winner|qish|It's freezing this winter.|snd|3",
-"bottle|boddle|shisha|A bottle of water, please.|snd|2",
-"meeting|meedin'|uchrashuv, yig'ilish|I have a meeting at ten.|snd|2",
-"Saturday|Sadurday|shanba|What are you doing on Saturday?|snd|2",
-"forty|fordy|qirq|I waited forty minutes.|snd|2",
-"beautiful|beaudiful|go'zal|What a beautiful day!|snd|2",
-"not at all|nada-all|aslo, hechqisi yo'q|Not at all, happy to help.|snd|3",
-"put it on|puddit on|kiyib ol, qo'y|Put it on the table.|snd|3",
-"I'm home|I'm home|men uydaman (keldim)|Mom, I'm home!|home|1",
-"what's for dinner|what's for dinner|kechki ovqatga nima bor?|Mom, what's for dinner?|home|1",
-"I'm starving|I'm starving|qornim juda och|I'm starving, let's eat!|home|1",
-"I'm full|I'm full|to'ydim|No more, thanks. I'm full.|home|1",
-"clean up your room|clean up your room|xonangni yig'ishtir|Clean up your room, please!|home|1",
-"turn off the lights|turn off the lights|chiroqni o'chir|Can you turn off the lights?|home|1",
-"I'm beat|I'm beat|juda charchadim|I'm beat, I'm going to bed.|home|2",
-"hit the sack|hit the sack|uxlashga yotmoq|It's late. Let's hit the sack.|home|2",
-"sleep in|sleep in|kechroq turmoq (uxlab qolmoq)|I'm gonna sleep in on Sunday.|home|2",
-"grab a bite|grab a bite|tezda biror narsa yeb olmoq|Let's grab a bite before class.|home|2",
-"do the dishes|do the dishes|idish yuvmoq|It's your turn to do the dishes.|home|1",
-"take out the trash|take out the trash|axlatni chiqarmoq|Can you take out the trash?|home|1",
-"couch potato|couch potato|kun bo'yi divanda yotadigan dangasa|Don't be a couch potato!|home|2",
-"chill out|chill out|tinchlan, dam ol|Just chill out, it's okay.|home|1",
-"chilling|chillin'|dam olyapman, bekorman|Nothin' much, just chillin'.|home|1",
-"I'm gonna crash|I'm gonna crash|hozir uxlab qolaman|I'm so tired, I'm gonna crash.|home|3",
-"make yourself at home|make yourself at home|o'zingizni uyingizdagidek his qiling|Come in, make yourself at home.|home|2",
-"I'm on it|I'm on it|hozir qilaman|Dishes? I'm on it!|home|2",
-"heads up|heads up|ogohlantirib qo'yay|Heads up, dinner's at seven.|home|2",
-"no worries|no worries|hechqisi yo'q|No worries, I got it.|street|1",
-"no way|no way|bo'lishi mumkin emas! aslo!|No way! That's amazing!|street|1",
-"for real|for real|rostdanmi? jiddiy|For real? You won?|street|1",
-"my bad|my bad|aybim, kechirasan|Oops, my bad!|street|1",
-"I'm down|I'm down|men roziman, qatnashaman|Pizza tonight? I'm down.|street|1",
-"hang out|hang out|birga vaqt o'tkazmoq|Wanna hang out after school?|street|1",
-"what's going on|what's goin' on|nima bo'lyapti?|Hey, what's goin' on here?|street|1",
-"take it easy|take it easy|xotirjam bo'l; xayr|See ya, take it easy!|street|1",
-"catch you later|catch ya later|keyin ko'rishamiz|Gotta run. Catch ya later!|street|1",
-"I gotta run|I gotta run|shoshyapman, ketishim kerak|Sorry, I gotta run.|street|2",
-"hit me up|hit me up|menga yoz/qo'ng'iroq qil|Hit me up when you're free.|street|2",
-"give me a ring|gimme a ring|menga qo'ng'iroq qil|Gimme a ring tomorrow.|street|2",
-"long time no see|long time no see|ko'rishmaganimizga ancha bo'ldi|Hey! Long time no see!|street|1",
-"what's new|what's new|nima yangiliklar?|So, what's new with you?|street|1",
-"same here|same here|menda ham shunday|I'm tired. — Same here.|street|1",
-"you bet|you bet|albatta|Can you help? — You bet!|street|2",
-"sounds good|sounds good|yaxshi fikr, kelishdik|Meet at five? Sounds good.|street|1",
-"I'm in|I'm in|men ham qatnashaman|Movie tonight? I'm in!|street|1",
-"count me in|count me in|meni ham qo'shing|Soccer on Sunday? Count me in.|street|2",
-"count me out|count me out|men qatnashmayman|Running at 6 a.m.? Count me out.|street|2",
-"it's on me|it's on me|men to'layman|Don't worry, it's on me.|shop|2",
-"how much is this|how much is this|bu qancha turadi?|Excuse me, how much is this?|shop|1",
-"for here or to go|for here or to go|shu yerda yeysizmi yoki olib ketasizmi?|For here or to go?|shop|1",
-"to go, please|to go, please|olib ketaman, iltimos|A coffee to go, please.|shop|1",
-"can I get|can I get|menga ... bera olasizmi?|Can I get a burger, please?|shop|1",
-"I'll have|I'll have|men ... olaman|I'll have the chicken, please.|shop|1",
-"I'm just looking|I'm just looking|shunchaki ko'ryapman|No thanks, I'm just looking.|shop|1",
-"it's a rip-off|it's a rip-off|bu juda qimmat, aldov|Fifty bucks? It's a rip-off!|shop|2",
-"bucks|bucks|dollar|It's only ten bucks.|shop|1",
-"a steal|a steal|juda arzon, ajoyib narx|Five dollars? That's a steal!|shop|2",
-"check, please|check, please|hisobni keltiring|Excuse me, check, please.|shop|1",
-"keep the change|keep the change|qaytimi o'zingizga|Here you go, keep the change.|shop|2",
-"is this on sale|is this on sale|bu chegirmadami?|Is this on sale?|shop|2",
-"can I try it on|can I try it on|kiyib ko'rsam bo'ladimi?|Nice jacket. Can I try it on?|shop|1",
-"out of stock|out of stock|tugagan, sotuvda yo'q|Sorry, it's out of stock.|shop|2",
-"what's the damage|what's the damage|hisob qancha bo'ldi? (hazil)|Okay, what's the damage?|shop|3",
-"I'm broke|I'm broke|pulim yo'q|I can't go, I'm broke.|shop|2",
-"pop quiz|pop quiz|kutilmagan kichik test|We had a pop quiz today.|school|2",
-"cram|cram|imtihon oldidan shoshib o'qimoq|I gotta cram for the test.|school|2",
-"ace the test|ace the test|testdan a'lo olmoq|I aced the test!|school|2",
-"flunk|flunk|imtihondan yiqilmoq|I don't wanna flunk math.|school|3",
-"skip class|skip class|darsga bormaslik|Don't skip class!|school|2",
-"homework|homework|uy vazifasi|I've got so much homework.|school|1",
-"I don't get it|I don't get it|tushunmadim|Sorry, I don't get it.|school|1",
-"can you say that again|can you say that again|yana bir marta ayta olasizmi?|Sorry, can you say that again?|school|1",
-"what does it mean|what does it mean|bu nima degani?|What does 'chill' mean?|school|1",
-"piece of cake|piece of cake|juda oson|The test was a piece of cake.|school|1",
-"no clue|no clue|hech tasavvurim yo'q|Where's Tom? — No clue.|school|2",
-"hands down|hands down|shubhasiz|She's the best student, hands down.|school|3",
-"teacher's pet|teacher's pet|ustozning erkatoyi|Don't be a teacher's pet.|school|3",
-"what's the deal|what's the deal|gap nimada?|What's the deal with this homework?|school|3",
-"buddy|buddy|do'stim|Hey buddy, how's it going?|friends|1",
-"dude|dude|og'ayni (yigitlar orasida)|Dude, that was awesome!|friends|1",
-"bro|bro|aka, do'st|Thanks, bro!|friends|1",
-"best friend|bestie|eng yaqin dugona/do'st|She's my bestie.|friends|2",
-"awesome|awesome|zo'r, ajoyib|That's awesome!|friends|1",
-"cool|cool|zo'r, yaxshi|Cool, see you there.|friends|1",
-"that sucks|that sucks|bu yomon-ku|You lost your phone? That sucks.|friends|2",
-"I got your back|I got your back|men sening yoningdaman|Don't worry, I got your back.|friends|2",
-"what a bummer|what a bummer|qanday afsus|The game's canceled? What a bummer.|friends|3",
-"just kidding|just kidding|hazillashdim|Just kidding, I love it!|friends|1",
-"are you kidding me|are you kidding me|hazillashyapsanmi?!|Are you kidding me? That's crazy!|friends|1",
-"no big deal|no big deal|katta gap emas|Sorry I'm late. — No big deal.|friends|1",
-"I'm so in|I'm so in|men albatta qatnashaman|Road trip? I'm so in!|friends|2",
-"let's roll|let's roll|qani ketdik|Everyone ready? Let's roll!|friends|2",
-"it's up to you|it's up to you|o'zing hal qil|Pizza or burgers? It's up to you.|friends|1",
-"whatever|whatever|farqi yo'q|Whatever, I don't care.|friends|1",
-"my treat|my treat|men mehmon qilaman|Lunch is my treat today.|friends|2",
-"spill the tea|spill the tea|yangilikni aytib ber|Okay, spill the tea!|friends|3",
-"I'm stoked|I'm stoked|juda xursandman|I'm stoked about the concert!|feel|2",
-"I'm pumped|I'm pumped|g'ayratim jo'sh urib turibdi|I'm pumped for the game!|feel|2",
-"I'm freaking out|I'm freaking out|juda hayajondaman, qo'rqib ketyapman|I'm freaking out about the exam.|feel|2",
-"I'm bored|I'm bored|zerikdim|I'm so bored right now.|feel|1",
-"I'm over it|I'm over it|endi menga farqi yo'q, o'tib ketdi|That was last week. I'm over it.|feel|3",
-"I'm totally lost|I'm totally lost|umuman tushunmayapman|Wait, I'm totally lost.|feel|2",
-"that's so weird|that's so weird|bu juda g'alati|That's so weird!|feel|1",
-"I can't wait|I can't wait|sabrsizlik bilan kutyapman|I can't wait for summer!|feel|1",
-"I'm good|I'm good|yaxshiman; kerak emas, rahmat|More tea? — I'm good, thanks.|feel|1",
-"not bad|not bad|yomon emas|How was it? — Not bad.|feel|1",
-"I'm so done|I'm so done|bo'ldi, charchadim|This homework... I'm so done.|feel|3",
-"it's driving me crazy|it's driving me crazy|bu meni jinni qilyapti|This noise is driving me crazy.|feel|2",
-"I feel you|I feel you|seni tushunaman|Mondays are hard. — I feel you.|feel|2",
-"you made my day|you made my day|kayfiyatimni ko'tarding|Thanks for the gift, you made my day!|feel|2",
-"keep it up|keep it up|shunday davom et|Great job, keep it up!|feel|1",
-"never mind|never mind|qo'ysang-chi, muhim emas|Never mind, it's not important.|feel|1"
+// ── qisqartmalar ──
+"wanna|want to|wanna|UO-na|...ni xohlamoq, ...gim kelyapti|Amerikaliklar tez gapirganda \u00abwant to\u00bb ni qo'shib \u00abwanna\u00bb deydi.|I wanna go home.~Uyga ketgim kelyapti.\u00a7Do you wanna watch a movie?~Kino ko'rishni xohlaysanmi?\u00a7A: Wanna play soccer? / B: Sure, let's go!~A: Futbol o'ynaysanmi? / B: Albatta, ketdik!|red|1",
+"gonna|going to|gonna|GA-na|...moqchi, ...adi (kelajak)|\u00abgoing to\u00bb (biror ishni qilmoqchi bo'lish) tez nutqda \u00abgonna\u00bb bo'lib qoladi.|I'm gonna call you later.~Keyinroq senga qo'ng'iroq qilaman.\u00a7It's gonna rain today.~Bugun yomg'ir yog'adi.\u00a7A: What are you gonna do on Sunday? / B: I'm gonna visit my grandma.~A: Yakshanba kuni nima qilasan? / B: Buvimnikiga boraman.|red|1",
+"gotta|got to|gotta|GA-da|...ishim kerak|\u00abI have got to\u00bb (...ishim kerak) qisqarib \u00abI gotta\u00bb bo'ladi. \u00abt\u00bb yumshoq, \u00abd\u00bb ga o'xshab aytiladi.|I gotta go now.~Hozir ketishim kerak.\u00a7You gotta try this cake!~Bu tortni albatta tatib ko'rishing kerak!\u00a7A: Can you play now? / B: Sorry, I gotta finish my homework.~A: Hozir o'ynay olasanmi? / B: Kechirasan, uy vazifamni tugatishim kerak.|red|1",
+"lemme|let me|lemme|LE-mi|qani, men ...ay; ruxsat ber|\u00ablet me\u00bb ikki so'z emas, bitta so'zdek \u00ablemme\u00bb deb aytiladi.|Lemme see your picture.~Qani, rasmingni ko'ray.\u00a7Lemme help you.~Qani, yordam beray.\u00a7A: I can't open this bottle. / B: Lemme try.~A: Shishani ocholmayapman. / B: Qani, men urinib ko'ray.|red|1",
+"gimme|give me|gimme|GI-mi|menga ber|\u00abgive me\u00bb tez aytilganda \u00abgimme\u00bb bo'ladi. Do'stlar orasida ishlatiladi.|Gimme a second.~Bir soniya kut.\u00a7Can you gimme that pen?~Anavi ruchkani berib yuborasanmi?\u00a7A: Gimme five! / B: Yes! We won!~A: Qani, qo'lingni ber! / B: Ha! Yutdik!|red|1",
+"kinda|kind of|kinda|KAYN-da|biroz, sal|Amerikaliklar \u00abkind of\u00bb o'rniga tez gapirganda \u00abkinda\u00bb deydi. Ma'nosi: biroz, ozgina.|I'm kinda tired.~Sal charchadim.\u00a7This movie is kinda boring.~Bu kino biroz zerikarli.\u00a7A: Are you hungry? / B: Yeah, kinda.~A: Qorning ochmi? / B: Ha, sal-pal.|red|1",
+"sorta|sort of|sorta|SOR-da|qandaydir, ozgina|\u00absort of\u00bb ham \u00abkinda\u00bb ga o'xshaydi: tez nutqda \u00absorta\u00bb bo'ladi.|It's sorta funny.~Bu qandaydir kulgili.\u00a7A: Do you like jazz? / B: Sorta. It's okay.~A: Jazzni yoqtirasanmi? / B: Ozroq. Yomon emas.|red|2",
+"dunno|I don't know|I dunno|ay da-NOU|bilmayman|\u00abI don't know\u00bb tez aytilganda \u00abI dunno\u00bb bo'ladi.|I dunno where my keys are.~Kalitlarim qayerdaligini bilmayman.\u00a7A: What time is it? / B: I dunno. Maybe five?~A: Soat necha? / B: Bilmadim. Beshdir?|red|1",
+"hafta|have to|hafta|HEF-ta|...ishim kerak, majburman|\u00abhave to\u00bb (majburiyat) nutqda \u00abhafta\u00bb deb eshitiladi.|I hafta clean my room.~Xonamni yig'ishtirishim kerak.\u00a7Do we hafta go now?~Hozir ketishimiz shartmi?|red|2",
+"outta|out of|outta|AU-da|...dan; tugab qoldi|\u00about of\u00bb qo'shilib \u00aboutta\u00bb bo'ladi, \u00abt\u00bb yumshoq aytiladi.|I'm outta here. Bye!~Men ketdim. Xayr!\u00a7We're outta milk.~Sutimiz tugab qoldi.|red|2",
+"alotta|a lot of|a lotta|e LA-da|juda ko'p|\u00aba lot of\u00bb tez nutqda \u00aba lotta\u00bb bo'ladi.|We have a lotta homework.~Uy vazifamiz juda ko'p.\u00a7There were a lotta people at the park.~Bog'da odam juda ko'p edi.|red|2",
+"whatcha|what are you|whatcha|UA-cha|nima ...yapsan?|\u00abWhat are you\u00bb savol boshida qisqarib \u00abwhatcha\u00bb bo'ladi.|Whatcha doing?~Nima qilyapsan?\u00a7Whatcha gonna do tonight?~Bugun kechqurun nima qilasan?\u00a7A: Whatcha eating? / B: Just some chips.~A: Nima yeyapsan? / B: Shunchaki chips.|red|2",
+"whaddaya|what do you|whaddaya|UA-da-ya|sen nima ...?|\u00abWhat do you\u00bb uchala so'z birga \u00abwhaddaya\u00bb deb aytiladi.|Whaddaya think?~Nima deb o'ylaysan?\u00a7Whaddaya want for lunch?~Tushlikka nima xohlaysan?|red|2",
+"didja|did you|didja|DI-ja|...dingmi?|\u00abDid you\u00bb qo'shilganda \u00abd\u00bb va \u00aby\u00bb birga \u00abj\u00bb bo'lib eshitiladi: \u00abdidja\u00bb.|Didja see that?~Ko'rdingmi?\u00a7Didja finish your homework?~Uy vazifangni tugatdingmi?|red|2",
+"dya|do you want to|d'ya wanna|dya UO-na|...ni xohlaysanmi?|\u00abDo you want to\u00bb juda qisqarib \u00abd'ya wanna\u00bb bo'ladi.|D'ya wanna come with us?~Biz bilan borishni xohlaysanmi?\u00a7D'ya wanna play a game?~O'yin o'ynaysanmi?|red|2",
+"gotcha|got you|gotcha|GA-cha|tushundim; ushladim|\u00abgot you\u00bb qisqarib \u00abgotcha\u00bb bo'ladi. Ko'pincha \u00abtushundim\u00bb ma'nosida.|A: Meet me at six. / B: Gotcha!~A: Soat oltida uchrashamiz. / B: Tushundim!\u00a7Gotcha! Now you chase me!~Ushladim! Endi sen meni quvla!|red|1",
+"betcha|bet you|betcha|BE-cha|garov o'ynayman, aniq bilaman|\u00abI bet you\u00bb qisqarib \u00abI betcha\u00bb bo'ladi.|I betcha he's late again.~Garov o'ynayman, u yana kechikadi.\u00a7I betcha you can't eat just one!~Bittasini yeb to'xtay olmasang kerak!|red|2",
+"getcha|get you|getcha|GE-cha|senga olib kelay, olib beray|\u00abget you\u00bb qisqarib \u00abgetcha\u00bb bo'ladi. Kafe va do'konlarda ko'p eshitiladi.|Can I getcha some water?~Senga suv olib kelaymi?\u00a7I'll getcha a ticket too.~Senga ham chipta olib beraman.|red|2",
+"couldja|could you|couldja|KU-ja|...olasizmi? (iltimos)|\u00abCould you\u00bb tez aytilganda \u00abcouldja\u00bb bo'ladi.|Couldja pass the salt?~Tuzni uzatib yuborasizmi?\u00a7Couldja open the window, please?~Derazani ochib yuborasizmi?|red|2",
+"shoulda|should have|shoulda|SHU-da|...ishim kerak edi|\u00abshould have\u00bb (qilish kerak edi) nutqda \u00abshoulda\u00bb bo'ladi.|I shoulda studied more.~Ko'proq o'qishim kerak edi.\u00a7You shoulda told me!~Menga aytishing kerak edi!|red|2",
+"coulda|could have|coulda|KU-da|...sa bo'lardi|\u00abcould have\u00bb nutqda \u00abcoulda\u00bb bo'ladi.|We coulda won that game.~O'sha o'yinni yutsak bo'lardi.\u00a7You coulda called me.~Menga qo'ng'iroq qilsang bo'lardi.|red|3",
+"woulda|would have|woulda|VU-da|...gan bo'lardim|\u00abwould have\u00bb nutqda \u00abwoulda\u00bb bo'ladi.|I woulda helped you.~Senga yordam bergan bo'lardim.\u00a7That woulda been fun.~Bu qiziq bo'lardi.|red|3",
+"goin|going|goin'|GOU-in|ketyapman, borayapman|Amerikaliklar \u00ab-ing\u00bb oxiridagi \u00abg\u00bb ni ko'pincha aytmaydi: \u00abgoing\u00bb \u2192 \u00abgoin'\u00bb.|Where ya goin'?~Qayerga ketyapsan?\u00a7How's it goin'?~Ishlar qalay?|red|1",
+"nothin|nothing|nothin'|NA-tin|hech narsa|Bu yerda ham oxirgi \u00abg\u00bb aytilmaydi: \u00abnothing\u00bb \u2192 \u00abnothin'\u00bb.|A: What's up? / B: Nothin' much.~A: Nima gap? / B: Hech narsa.\u00a7There's nothin' in the fridge.~Muzlatgichda hech narsa yo'q.|red|1",
+"somethin|something|somethin'|SAM-tin|nimadir|\u00absomething\u00bb \u2192 \u00absomethin'\u00bb: oxirgi \u00abg\u00bb tushib qoladi.|I wanna eat somethin'.~Nimadir yegim kelyapti.\u00a7Somethin' smells good!~Nimadir mazali hid kelyapti!|red|1",
+"cause|because|'cause|KAZ|chunki|\u00abbecause\u00bb ning boshi tushib, faqat \u00ab'cause\u00bb qoladi.|I'm happy 'cause it's Friday.~Xursandman, chunki bugun juma.\u00a7I can't come 'cause I'm sick.~Kelolmayman, chunki kasalman.|red|1",
+"em|them|'em|em|ularni|\u00abthem\u00bb tez nutqda \u00ab'em\u00bb bo'ladi.|Tell 'em I'm coming.~Ularga kelayotganimni ayt.\u00a7I love these shoes. I'll take 'em!~Bu poyabzal juda yoqdi. Olaman!|red|2",
+"ya|you|ya|ya|sen, seni|\u00abyou\u00bb tez aytilganda \u00abya\u00bb bo'ladi.|See ya tomorrow!~Ertaga ko'rishamiz!\u00a7Love ya, Mom!~Seni yaxshi ko'raman, oyi!|red|1",
+"yeah|yes|yeah|YE-a|ha|Do'stlar orasida \u00abyes\u00bb o'rniga deyarli doim \u00abyeah\u00bb deyiladi.|Yeah, sure.~Ha, albatta.\u00a7A: You ready? / B: Yeah, let's go.~A: Tayyormisan? / B: Ha, ketdik.|red|1",
+"yep|yes|yep|YEP|ha (qisqa)|\u00abyep\u00bb \u2014 \u00abyes\u00bb ning juda qisqa, oddiy shakli.|A: Is this your bag? / B: Yep.~A: Bu sening sumkangmi? / B: Ha.\u00a7Yep, that's right.~Ha, to'g'ri.|red|1",
+"nope|no|nope|NOUP|yo'q (qisqa)|\u00abnope\u00bb \u2014 \u00abno\u00bb ning oddiy, do'stona shakli.|A: Are you tired? / B: Nope, I'm fine.~A: Charchadingmi? / B: Yo'q, yaxshiman.\u00a7Nope, not today.~Yo'q, bugun emas.|red|1",
+"prolly|probably|prolly|PRA-li|ehtimol|\u00abprobably\u00bb juda tez aytilganda \u00abprolly\u00bb bo'ladi.|I'll prolly be late.~Ehtimol, kechikaman.\u00a7It's prolly gonna rain.~Ehtimol, yomg'ir yog'adi.|red|2",
+"cmon|come on|c'mon|k'MON|qani, yur; qo'ysangchi|\u00abcome on\u00bb bitta so'zdek \u00abc'mon\u00bb deb aytiladi.|C'mon, let's go!~Qani, ketdik!\u00a7C'mon, you can do it!~Qani, sen uddalaysan!|red|1",
+"seeya|see you|see ya|SI-ya|ko'rishguncha, xayr|\u00absee you\u00bb \u2192 \u00absee ya\u00bb: xayrlashganda eng ko'p aytiladigan so'z.|See ya on Monday!~Dushanba kuni ko'rishamiz!\u00a7Okay, see ya!~Mayli, xayr!|red|1",
+"yaknow|you know|ya know|ya-NOU|bilasanmi, xullas|\u00abya know\u00bb gap orasida \u00abxullas, tushunyapsanmi\u00bb ma'nosida ishlatiladi.|It was, ya know, kinda weird.~U, xullas, biroz g'alati edi.\u00a7I was really busy, ya know?~Juda band edim, tushunyapsanmi?|red|1",
+"whatsup|what is up|what's up|uats-AP|nima gap? qalaysan?|Salomlashganda \u00abHow are you?\u00bb o'rniga ko'pincha \u00abWhat's up?\u00bb deyiladi.|Hey, what's up?~Salom, nima gap?\u00a7A: What's up? / B: Not much. You?~A: Nima gap? / B: Hech narsa. Senda-chi?|red|1",
+"howyadoin|how are you doing|how ya doin'|hau ya DU-in|qalaysan?|\u00abHow are you doing?\u00bb tez aytilganda \u00abhow ya doin'?\u00bb bo'ladi.|Hey, how ya doin'?~Salom, qalaysan?\u00a7A: How ya doin'? / B: Pretty good, thanks!~A: Qalaysan? / B: Ancha yaxshi, rahmat!|red|1",
+"talkyalater|talk to you later|talk to ya later|tok tu ya LEY-der|keyin gaplashamiz|Telefon yoki suhbat oxirida aytiladi.|Gotta go. Talk to ya later!~Ketishim kerak. Keyin gaplashamiz!\u00a7Okay, talk to ya later. Bye!~Mayli, keyin gaplashamiz. Xayr!|red|1",
+"doncha|don't you|doncha|DON-cha|...maysanmi?|\u00abdon't you\u00bb qisqarib \u00abdoncha\u00bb bo'ladi.|Doncha like pizza?~Pitsani yoqtirmaysanmi?\u00a7Why doncha come with us?~Nega biz bilan bormaysan?|red|3",
+"yall|you all|y'all|YOL|hammangiz, sizlar (janubiy shtatlarda)|AQSHning janubiy shtatlarida \u00abyou all\u00bb \u00aby'all\u00bb deb aytiladi.|Are y'all ready?~Hammangiz tayyormisiz?\u00a7Thank y'all for coming!~Kelganingiz uchun hammangizga rahmat!|red|3",
+// ── amerikacha talaffuz (ovozda asl so'z o'qiladi) ──
+"water|water|wader|UO-der|suv||Can I get some water?~Menga suv bera olasizmi?\u00a7This water is cold.~Bu suv sovuq.|snd|1",
+"better|better|bedder|BE-der|yaxshiroq||This one is better.~Bunisi yaxshiroq.\u00a7I feel better now.~Endi o'zimni yaxshiroq his qilyapman.|snd|1",
+"little|little|liddle|LI-del|kichkina, ozgina||Just a little bit.~Ozgina.\u00a7My little brother is five.~Ukam besh yoshda.|snd|1",
+"city|city|ciddy|SI-di|shahar||I love this city.~Bu shaharni yaxshi ko'raman.\u00a7New York is a big city.~Nyu-York katta shahar.|snd|1",
+"party|party|pardy|PAR-di|bazm, ziyofat||Are you coming to the party?~Bazmga kelasanmi?\u00a7The party was great!~Bazm zo'r o'tdi!|snd|1",
+"pretty|pretty|priddy|PRI-di|ancha; chiroyli||That's pretty cool.~Bu ancha zo'r.\u00a7What a pretty dress!~Qanday chiroyli ko'ylak!|snd|1",
+"later|later|lader|LEY-der|keyinroq||I'll do it later.~Keyinroq qilaman.\u00a7See you later!~Keyin ko'rishamiz!|snd|1",
+"computer|computer|compuder|kom-PYU-der|kompyuter||My computer is slow.~Kompyuterim sekin ishlayapti.\u00a7Can I use your computer?~Kompyuteringdan foydalansam bo'ladimi?|snd|2",
+"getit|get it|gedit|GE-dit|tushundingmi; tushundim||Do you get it?~Tushundingmi?\u00a7Now I get it!~Endi tushundim!|snd|2",
+"twenty|twenty|twenny|TUE-ni|yigirma|Amerikaliklar \u00abn\u00bb dan keyingi \u00abt\u00bb ni ko'pincha deyarli aytmaydi: \u00abtwenty\u00bb \u2192 \u00abtwenny\u00bb.|It's twenty dollars.~Bu yigirma dollar.\u00a7I'm twenty minutes late.~Yigirma daqiqa kechikdim.|snd|2",
+"internet|internet|innernet|I-ner-net|internet|\u00abn\u00bb dan keyingi \u00abt\u00bb tushib qoladi: \u00abinternet\u00bb \u2192 \u00abinnernet\u00bb.|The internet is down.~Internet ishlamayapti.\u00a7I found it on the internet.~Buni internetdan topdim.|snd|2",
+"bottle|bottle|boddle|BA-del|shisha||A bottle of water, please.~Bir shisha suv, iltimos.\u00a7Don't drop the bottle!~Shishani tushirib yuborma!|snd|2",
+"meeting|meeting|meedin'|MI-din|uchrashuv, yig'ilish||I have a meeting at ten.~Soat o'nda yig'ilishim bor.\u00a7The meeting is over.~Yig'ilish tugadi.|snd|2",
+"saturday|Saturday|Sadurday|SA-der-dey|shanba||What are you doing on Saturday?~Shanba kuni nima qilasan?\u00a7See you on Saturday!~Shanba kuni ko'rishamiz!|snd|2",
+"forty|forty|fordy|FOR-di|qirq||I waited forty minutes.~Qirq daqiqa kutdim.\u00a7It costs forty dollars.~Bu qirq dollar turadi.|snd|2",
+"beautiful|beautiful|beaudiful|BYU-di-ful|go'zal, chiroyli||What a beautiful day!~Qanday go'zal kun!\u00a7This song is beautiful.~Bu qo'shiq juda chiroyli.|snd|2",
+"butter|butter|budder|BA-der|sariyog'||Pass the butter, please.~Sariyog'ni uzatib yuboring.\u00a7I like bread and butter.~Non va sariyog'ni yaxshi ko'raman.|snd|2",
+"letter|letter|ledder|LE-der|xat||I got a letter today.~Bugun xat oldim.\u00a7Can you read this letter?~Shu xatni o'qib bera olasanmi?|snd|2",
+// ── uyda ──
+"imhome|I'm home|I'm home|aym HOUM|men keldim (uyga)|Uyga kirganda oilaga shunday deyiladi.|Mom, I'm home!~Oyi, men keldim!\u00a7Hi Dad, I'm home!~Salom dada, men keldim!|home|1",
+"dinner|what's for dinner|what's for dinner|uats for DI-ner|kechki ovqatga nima bor?||Mom, what's for dinner?~Oyi, kechki ovqatga nima bor?\u00a7A: What's for dinner? / B: Pasta and salad.~A: Kechki ovqatga nima bor? / B: Makaron va salat.|home|1",
+"starving|I'm starving|I'm starving|aym STAR-ving|qornim juda och|So'zma-so'z \u00abochlikdan o'lyapman\u00bb, lekin ma'nosi oddiy: qornim juda och.|I'm starving! Let's eat.~Qornim juda och! Ovqatlanaylik.\u00a7A: Are you hungry? / B: Yes, I'm starving!~A: Qorning ochmi? / B: Ha, juda och!|home|1",
+"full|I'm full|I'm full|aym FUL|to'ydim||No more, thanks. I'm full.~Bo'ldi, rahmat. To'ydim.\u00a7That was great. I'm full!~Juda mazali edi. To'ydim!|home|1",
+"beat|I'm beat|I'm beat|aym BIT|juda charchadim|\u00abbeat\u00bb bu yerda \u00abjuda charchagan\u00bb degani.|I'm beat. I'm going to bed.~Juda charchadim. Uxlagani ketaman.\u00a7A: How was soccer practice? / B: Great, but I'm beat!~A: Futbol mashg'uloti qanday o'tdi? / B: Zo'r, lekin juda charchadim!|home|2",
+"sack|hit the sack|hit the sack|hit de SEK|uxlashga yotmoq||It's late. Let's hit the sack.~Kech bo'ldi. Uxlaylik.\u00a7I'm gonna hit the sack. Good night!~Uxlagani yotaman. Xayrli tun!|home|2",
+"sleepin|sleep in|sleep in|slip IN|kechroq turmoq||I'm gonna sleep in on Sunday.~Yakshanba kuni kechroq turaman.\u00a7Don't sleep in, we have school!~Kech qolib uxlama, maktabga borish kerak!|home|2",
+"bite|grab a bite|grab a bite|greb e BAYT|tezda biror narsa yeb olmoq||Let's grab a bite before class.~Darsdan oldin tezda biror narsa yeb olaylik.\u00a7Wanna grab a bite?~Biror narsa yeb olamizmi?|home|2",
+"dishes|do the dishes|do the dishes|du de DI-shiz|idish yuvmoq||It's your turn to do the dishes.~Idish yuvish navbati senda.\u00a7I'll do the dishes after dinner.~Kechki ovqatdan keyin idishlarni yuvaman.|home|1",
+"trash|take out the trash|take out the trash|teyk aut de TRESH|axlatni chiqarmoq||Can you take out the trash?~Axlatni chiqarib tashlaysanmi?\u00a7Don't forget to take out the trash.~Axlatni chiqarishni unutma.|home|1",
+"couch|couch potato|couch potato|kauch pe-TEY-tou|kun bo'yi divanda yotadigan dangasa|So'zma-so'z \u00abdivan kartoshkasi\u00bb \u2014 kun bo'yi televizor ko'radigan odam.|Don't be a couch potato! Go outside.~Kun bo'yi divanda yotma! Tashqariga chiq.\u00a7My brother is a real couch potato.~Akam haqiqiy dangasa, kun bo'yi divanda yotadi.|home|2",
+"chillout|chill out|chill out|chil AUT|tinchlan||Chill out, it's okay.~Tinchlan, hammasi joyida.\u00a7Just chill out and listen.~Shunchaki tinchlan va eshit.|home|1",
+"chillin|chilling|chillin'|CHI-lin|dam olyapman, bekorman||A: What are you doing? / B: Just chillin'.~A: Nima qilyapsan? / B: Shunchaki dam olyapman.\u00a7We were chillin' at home all day.~Kun bo'yi uyda dam oldik.|home|1",
+"athome|make yourself at home|make yourself at home|meyk yor-SELF et HOUM|o'zingizni uyingizdagidek his qiling|Mehmonni uyga taklif qilganda aytiladi.|Come in, make yourself at home.~Kiring, o'zingizni uyingizdagidek his qiling.\u00a7Please, make yourself at home!~Marhamat, tortinmang!|home|2",
+"onit|I'm on it|I'm on it|aym ON it|hozir qilaman||A: Can you set the table? / B: I'm on it!~A: Dasturxon tuzaysanmi? / B: Hozir qilaman!\u00a7Don't worry, I'm on it.~Xavotir olma, hozir qilaman.|home|2",
+"headsup|heads up|heads up|hedz AP|ogohlantirib qo'yay||Heads up, dinner's at seven.~Ogohlantirib qo'yay, kechki ovqat soat yettida.\u00a7Thanks for the heads up!~Ogohlantirganing uchun rahmat!|home|2",
+"cleanup|clean up|clean up|klin AP|yig'ishtirmoq||Clean up your room, please!~Xonangni yig'ishtir, iltimos!\u00a7Let's clean up after the party.~Bazmdan keyin yig'ishtiraylik.|home|1",
+// ── ko'chada ──
+"noworries|no worries|no worries|nou UA-riz|hechqisi yo'q||A: Sorry I'm late! / B: No worries.~A: Kechikkanim uchun uzr! / B: Hechqisi yo'q.\u00a7No worries, I can do it.~Hechqisi yo'q, o'zim qilaman.|street|1",
+"noway|no way|no way|nou UEY|bo'lishi mumkin emas!; aslo||No way! That's amazing!~Bo'lishi mumkin emas! Bu ajoyib!\u00a7A: Can I have your phone? / B: No way!~A: Telefoningni bera olasanmi? / B: Aslo!|street|1",
+"forreal|for real|for real|for RIL|rostdanmi?; rostdan||For real? You won?~Rostdanmi? Yutdingmi?\u00a7I'm not joking. For real!~Hazillashmayapman. Rostdan!|street|1",
+"mybad|my bad|my bad|may BED|aybim, kechirasan|Kichik xato qilganda tez kechirim so'rash usuli.|Oops, my bad!~Voy, aybim!\u00a7Sorry, my bad. I forgot.~Kechirasan, aybim. Esimdan chiqibdi.|street|1",
+"down|I'm down|I'm down|aym DAUN|men roziman, men tayyorman|Bu yerda \u00abdown\u00bb \u00abpastda\u00bb emas, \u00abroziman\u00bb degani.|A: Pizza tonight? / B: I'm down!~A: Bugun kechqurun pitsa? / B: Men roziman!\u00a7If you wanna go, I'm down.~Borishni xohlasang, men roziman.|street|1",
+"hangout|hang out|hang out|heng AUT|birga vaqt o'tkazmoq||Wanna hang out after school?~Darsdan keyin birga yuramizmi?\u00a7Let's hang out this weekend.~Dam olish kunlari birga vaqt o'tkazaylik.|street|1",
+"goingon|what's going on|what's goin' on|uats GOU-in on|nima bo'lyapti?||Hey, what's goin' on here?~Hey, bu yerda nima bo'lyapti?\u00a7What's goin' on with you?~Senda nima gaplar?|street|1",
+"easy|take it easy|take it easy|teyk it I-zi|xotirjam bo'l; xayr||See ya, take it easy!~Xayr, o'zingni ehtiyot qil!\u00a7Take it easy. Don't worry.~Xotirjam bo'l. Xavotir olma.|street|1",
+"catchya|catch you later|catch ya later|kech ya LEY-der|keyin ko'rishamiz||Gotta run. Catch ya later!~Shoshyapman. Keyin ko'rishamiz!\u00a7Okay, catch ya later!~Mayli, keyin ko'rishamiz!|street|1",
+"run|I gotta run|I gotta run|ay GA-da ran|shoshyapman, ketishim kerak||Sorry, I gotta run.~Kechirasan, ketishim kerak.\u00a7It's late. I gotta run!~Kech bo'ldi. Ketishim kerak!|street|2",
+"hitmeup|hit me up|hit me up|hit mi AP|menga yoz yoki qo'ng'iroq qil|Bu yerda \u00abhit\u00bb \u00aburmoq\u00bb emas: \u00abmenga yoz\u00bb degani.|Hit me up when you're free.~Bo'sh bo'lsang, menga yoz.\u00a7Hit me up later!~Keyinroq menga yoz!|street|2",
+"longtime|long time no see|long time no see|long taym nou SI|ko'rishmaganimizga ancha bo'ldi||Hey! Long time no see!~Salom! Ko'rishmaganimizga ancha bo'ldi!\u00a7Long time no see! How are you?~Ko'rishmaganimizga ancha bo'ldi! Qalaysan?|street|1",
+"whatsnew|what's new|what's new|uats NYU|nima yangiliklar?||So, what's new with you?~Xo'sh, senda nima yangiliklar?\u00a7A: What's new? / B: Not much. I got a new bike!~A: Nima yangiliklar? / B: Unchalik emas. Yangi velosiped oldim!|street|1",
+"samehere|same here|same here|seym HIR|men ham, menda ham shunday||A: I'm tired. / B: Same here.~A: Charchadim. / B: Men ham.\u00a7A: I love this song! / B: Same here!~A: Bu qo'shiq juda yoqadi! / B: Menga ham!|street|1",
+"youbet|you bet|you bet|yu BET|albatta||A: Can you help me? / B: You bet!~A: Yordam berasanmi? / B: Albatta!\u00a7A: Are you coming? / B: You bet!~A: Kelasanmi? / B: Albatta!|street|2",
+"soundsgood|sounds good|sounds good|saundz GUD|yaxshi, kelishdik||A: Meet at five? / B: Sounds good.~A: Beshda uchrashamizmi? / B: Kelishdik.\u00a7Pizza? Sounds good to me!~Pitsa? Menga ma'qul!|street|1",
+"imin|I'm in|I'm in|aym IN|men ham qatnashaman||A: Movie tonight? / B: I'm in!~A: Bugun kechqurun kino? / B: Men ham boraman!\u00a7Soccer on Sunday? I'm in.~Yakshanba kuni futbol? Men ham o'ynayman.|street|1",
+"countout|count me out|count me out|kaunt mi AUT|men qatnashmayman||Running at 6 a.m.? Count me out.~Ertalab oltida yugurish? Men qatnashmayman.\u00a7Sorry, count me out this time.~Kechirasan, bu safar men yo'qman.|street|2",
+// ── do'kon va kafe ──
+"howmuch|how much is this|how much is this|hau MACH iz dis|bu qancha turadi?||Excuse me, how much is this?~Kechirasiz, bu qancha turadi?\u00a7How much is this T-shirt?~Bu futbolka qancha turadi?|shop|1",
+"forhere|for here or to go|for here or to go|for HIR or tu GOU|shu yerda yeysizmi yoki olib ketasizmi?|Kafeda sotuvchi doim shunday so'raydi.|A: For here or to go? / B: For here, please.~A: Shu yerdami yoki olib ketasizmi? / B: Shu yerda, iltimos.\u00a7A: Two burgers, please. / B: For here or to go?~A: Ikkita burger, iltimos. / B: Shu yerdami yoki olib ketasizmi?|shop|1",
+"togo|to go|to go|tu GOU|olib ketish uchun||A coffee to go, please.~Bitta kofe, olib ketaman.\u00a7Two sandwiches to go, please.~Ikkita sendvich, olib ketaman.|shop|1",
+"canIget|can I get|can I get|ken ay GET|menga ... bera olasizmi?|Amerikada buyurtma berishning eng oddiy usuli.|Can I get a burger, please?~Menga burger bera olasizmi?\u00a7Can I get some water, please?~Menga suv bera olasizmi?|shop|1",
+"illhave|I'll have|I'll have|ayl HEV|men ... olaman||I'll have the chicken, please.~Men tovuqni olaman, iltimos.\u00a7I'll have a small coffee.~Men kichik kofe olaman.|shop|1",
+"looking|I'm just looking|I'm just looking|aym jast LU-king|shunchaki ko'ryapman||A: Can I help you? / B: No thanks, I'm just looking.~A: Yordam beraymi? / B: Yo'q, rahmat, shunchaki ko'ryapman.\u00a7I'm just looking, thanks.~Shunchaki ko'ryapman, rahmat.|shop|1",
+"ripoff|it's a rip-off|it's a rip-off|its e RIP-of|bu juda qimmat (aldov)||Fifty bucks? It's a rip-off!~Ellik dollar? Bu juda qimmat!\u00a7Don't buy it. It's a rip-off.~Olma. Narxi juda baland.|shop|2",
+"bucks|bucks|bucks|BAKS|dollar (so'zlashuvda)|Amerikaliklar so'zlashuvda \u00abdollars\u00bb o'rniga \u00abbucks\u00bb deydi.|It's only ten bucks.~Atigi o'n dollar.\u00a7Can I borrow five bucks?~Besh dollar qarz berib turasanmi?|shop|1",
+"steal|a steal|a steal|e STIL|juda arzon, ajoyib narx|Bu yerda \u00absteal\u00bb \u00abo'g'irlash\u00bb emas: narx shunchalik arzonki, go'yo tekinga.|Five dollars? That's a steal!~Besh dollar? Juda arzon-ku!\u00a7This jacket was a steal.~Bu kurtka juda arzonga tushdi.|shop|2",
+"check|check, please|check, please|chek PLIZ|hisobni keltiring||Excuse me. Check, please.~Kechirasiz. Hisobni keltiring.\u00a7We're done. Check, please!~Tamom qildik. Hisobni keltiring!|shop|1",
+"change|keep the change|keep the change|kip de CHEYNJ|qaytimi o'zingizga||Here you go. Keep the change.~Mana. Qaytimi o'zingizga.\u00a7Thanks! Keep the change.~Rahmat! Qaytimi o'zingizga.|shop|2",
+"onsale|on sale|on sale|on SEYL|chegirmada||Is this on sale?~Bu chegirmadami?\u00a7These shoes are on sale today.~Bu poyabzal bugun chegirmada.|shop|2",
+"tryon|can I try it on|can I try it on|ken ay tray it ON|kiyib ko'rsam bo'ladimi?||Nice jacket. Can I try it on?~Chiroyli kurtka. Kiyib ko'rsam bo'ladimi?\u00a7Excuse me, can I try it on?~Kechirasiz, kiyib ko'rsam bo'ladimi?|shop|1",
+"stock|out of stock|out of stock|aut ov STOK|tugagan, sotuvda yo'q||Sorry, it's out of stock.~Kechirasiz, tugab qolgan.\u00a7That phone is out of stock.~O'sha telefon sotuvda yo'q.|shop|2",
+"onme|it's on me|it's on me|its ON mi|men to'layman||Don't worry, it's on me.~Xavotir olma, men to'layman.\u00a7Put your money away. It's on me.~Pulingni olib qo'y. Men to'layman.|shop|2",
+"broke|I'm broke|I'm broke|aym BROUK|pulim yo'q|Bu yerda \u00abbroke\u00bb \u00absingan\u00bb emas: \u00abpulim qolmadi\u00bb degani.|I can't go. I'm broke.~Borolmayman. Pulim yo'q.\u00a7Sorry, I'm broke this week.~Kechirasan, bu hafta pulim yo'q.|shop|2",
+"damage|what's the damage|what's the damage|uats de DE-mij|hisob qancha bo'ldi? (hazil)|Hazil aralash \u00abqancha to'layman?\u00bb degani.|Okay, what's the damage?~Xo'sh, hisob qancha bo'ldi?\u00a7Great dinner! So, what's the damage?~Zo'r kechki ovqat bo'ldi! Xo'sh, qancha to'laymiz?|shop|3",
+// ── maktabda ──
+"popquiz|pop quiz|pop quiz|pop KUIZ|kutilmagan kichik test||We had a pop quiz today.~Bugun kutilmagan test bo'ldi.\u00a7A pop quiz? Oh no!~Kutilmagan test? Voy!|school|2",
+"cram|cram|cram|KREM|imtihon oldidan shoshib o'qimoq||I gotta cram for the test.~Testga shoshilib tayyorlanishim kerak.\u00a7Don't cram. Study every day.~Oxirgi kunga qoldirma. Har kuni o'qi.|school|2",
+"ace|ace the test|ace the test|eys de TEST|testdan a'lo olmoq||I'm gonna ace the test!~Testdan a'lo olaman!\u00a7Study hard and you'll ace the test.~Yaxshi o'qisang, testdan a'lo olasan.|school|2",
+"flunk|flunk|flunk|FLANK|imtihondan yiqilmoq||I don't wanna flunk math.~Matematikadan yiqilishni xohlamayman.\u00a7If you don't study, you'll flunk.~O'qimasang, yiqilasan.|school|3",
+"skip|skip class|skip class|skip KLES|darsga bormaslik, darsni qoldirmoq||Don't skip class!~Darsni qoldirma!\u00a7We have a test today. Don't skip class.~Bugun test bor. Darsni qoldirma.|school|2",
+"dontget|I don't get it|I don't get it|ay dont GET it|tushunmadim||Sorry, I don't get it.~Kechirasiz, tushunmadim.\u00a7Can you explain again? I don't get it.~Yana tushuntira olasizmi? Tushunmadim.|school|1",
+"sayagain|can you say that again|can you say that again|ken yu sey det e-GEN|yana bir marta ayta olasizmi?||Sorry, can you say that again?~Kechirasiz, yana bir marta ayta olasizmi?\u00a7I didn't hear you. Can you say that again?~Eshitmadim. Yana bir marta ayta olasizmi?|school|1",
+"mean|what does that mean|what does that mean|uat daz det MIN|bu nima degani?||A: It's a piece of cake. / B: What does that mean?~A: Bu juda oson. / B: Bu nima degani?\u00a7Hmm, what does that mean?~Hmm, bu nima degani?|school|1",
+"cake|piece of cake|piece of cake|pis ov KEYK|juda oson|So'zma-so'z \u00abbir bo'lak tort\u00bb, lekin ma'nosi: juda oson.|The test was a piece of cake.~Test juda oson edi.\u00a7Don't worry, it's a piece of cake.~Xavotir olma, bu juda oson.|school|1",
+"noclue|no clue|no clue|nou KLU|hech tasavvurim yo'q||A: Where's Tom? / B: No clue.~A: Tom qayerda? / B: Bilmayman.\u00a7I have no clue what to do.~Nima qilishni umuman bilmayman.|school|2",
+"handsdown|hands down|hands down|hendz DAUN|shubhasiz||She's the best student, hands down.~U eng yaxshi o'quvchi, shubhasiz.\u00a7This is the best pizza, hands down.~Bu eng zo'r pitsa, shubhasiz.|school|3",
+"pet|teacher's pet|teacher's pet|ti-cherz PET|ustozning erkatoyi||Don't be a teacher's pet.~Ustozning erkatoyi bo'lma.\u00a7Everyone calls him the teacher's pet.~Hamma uni ustozning erkatoyi deydi.|school|3",
+// ── do'stlar bilan ──
+"buddy|buddy|buddy|BA-di|do'stim||Hey buddy, how's it goin'?~Salom do'stim, ishlar qalay?\u00a7Thanks, buddy!~Rahmat, do'stim!|friends|1",
+"dude|dude|dude|DUD|og'ayni (yigitlar orasida)||Dude, that was awesome!~Og'ayni, bu zo'r edi!\u00a7Dude, where's my phone?~Og'ayni, telefonim qayerda?|friends|1",
+"bro|bro|bro|BROU|aka, do'st||Thanks, bro!~Rahmat, aka!\u00a7Bro, let's play!~Aka, o'ynaymiz!|friends|1",
+"bestie|bestie|bestie|BES-ti|eng yaqin do'st (dugona)||She's my bestie.~U mening eng yaqin dugonam.\u00a7Mom, this is Sara, my bestie.~Oyi, bu Sara, mening eng yaqin dugonam.|friends|2",
+"awesome|awesome|awesome|O-sam|zo'r, ajoyib||That's awesome!~Bu zo'r!\u00a7A: I got a new phone. / B: Awesome!~A: Yangi telefon oldim. / B: Zo'r!|friends|1",
+"cool|cool|cool|KUL|zo'r, yaxshi; mayli||Cool, see you there.~Zo'r, o'sha yerda ko'rishamiz.\u00a7A: I can come at five. / B: Cool!~A: Beshda kela olaman. / B: Yaxshi!|friends|1",
+"back|I got your back|I got your back|ay gat yor BEK|men yoningdaman, qo'llab-quvvatlayman||Don't worry, I got your back.~Xavotir olma, men yoningdaman.\u00a7You can do it. I got your back!~Sen uddalaysan. Men yoningdaman!|friends|2",
+"bummer|what a bummer|what a bummer|uat e BA-mer|qanday afsus||The game's canceled? What a bummer.~O'yin bekor qilindimi? Qanday afsus.\u00a7It's raining again. What a bummer!~Yana yomg'ir. Qanday afsus!|friends|3",
+"kidding|just kidding|just kidding|jast KI-ding|hazillashdim||Just kidding, I love it!~Hazillashdim, juda yoqdi!\u00a7I'm leaving! Just kidding.~Men ketyapman! Hazillashdim.|friends|1",
+"kiddingme|are you kidding me|are you kidding me|ar yu KI-ding mi|hazillashyapsanmi?!||Are you kidding me? That's amazing!~Hazillashyapsanmi? Bu ajoyib!\u00a7We have a test today? Are you kidding me?~Bugun test bormi? Hazillashyapsanmi?|friends|1",
+"bigdeal|no big deal|no big deal|nou big DIL|katta gap emas, hechqisi yo'q||A: Sorry I'm late. / B: No big deal.~A: Kechikkanim uchun uzr. / B: Hechqisi yo'q.\u00a7It's no big deal. Don't worry.~Bu katta gap emas. Xavotir olma.|friends|1",
+"roll|let's roll|let's roll|lets ROUL|qani, ketdik||Everyone ready? Let's roll!~Hamma tayyormi? Qani, ketdik!\u00a7Okay, let's roll!~Mayli, ketdik!|friends|2",
+"upto|it's up to you|it's up to you|its ap tu YU|o'zing hal qil||Pizza or burgers? It's up to you.~Pitsami yoki burger? O'zing hal qil.\u00a7A: Where should we go? / B: It's up to you.~A: Qayerga boramiz? / B: O'zing hal qil.|friends|1",
+"treat|my treat|my treat|may TRIT|men mehmon qilaman||Lunch is my treat today.~Bugun tushlik mendan.\u00a7Put your money away. It's my treat.~Pulingni olib qo'y. Men mehmon qilaman.|friends|2",
+"tea|spill the tea|spill the tea|spil de TI|yangilikni aytib ber|So'zma-so'z \u00abchoyni to'k\u00bb, lekin ma'nosi: qanday yangilik bor, aytib ber.|Okay, spill the tea! What happened?~Qani, aytib ber! Nima bo'ldi?\u00a7Come on, spill the tea!~Qani endi, yangilikni ayt!|friends|3",
+// ── his-tuyg'ular ──
+"stoked|I'm stoked|I'm stoked|aym STOUKT|juda xursandman||I'm stoked about the concert!~Konsertga borishimdan juda xursandman!\u00a7I'm stoked! We won!~Juda xursandman! Yutdik!|feel|2",
+"pumped|I'm pumped|I'm pumped|aym PAMPT|g'ayratim jo'sh urib turibdi||I'm pumped for the game!~O'yinga g'ayratim jo'sh urib turibdi!\u00a7I'm pumped! Let's do this!~G'ayratim to'lib-toshyapti! Qani, boshladik!|feel|2",
+"freaking|I'm freaking out|I'm freaking out|aym FRI-king aut|juda xavotirdaman, hayajondaman||I'm freaking out about the exam.~Imtihon uchun juda xavotirdaman.\u00a7I can't find my phone. I'm freaking out!~Telefonimni topolmayapman. Juda xavotirdaman!|feel|2",
+"bored|I'm bored|I'm bored|aym BORD|zerikdim||I'm bored. Let's do something!~Zerikdim. Biror narsa qilaylik!\u00a7There's nothing to do. I'm bored.~Qiladigan ish yo'q. Zerikdim.|feel|1",
+"overit|I'm over it|I'm over it|aym OU-ver it|endi menga farqi yo'q, o'tib ketdi||That was last week. I'm over it.~Bu o'tgan hafta edi. Endi menga farqi yo'q.\u00a7Don't worry about me. I'm over it.~Men uchun xavotir olma. O'tib ketdi.|feel|3",
+"lost|I'm totally lost|I'm totally lost|aym TOU-te-li lost|umuman tushunmayapman||Wait, I'm totally lost.~To'xta, umuman tushunmayapman.\u00a7Can you help me? I'm totally lost.~Yordam bera olasanmi? Umuman tushunmayapman.|feel|2",
+"weird|that's so weird|that's so weird|dets sou UIRD|bu juda g'alati||That's so weird!~Bu juda g'alati!\u00a7My phone turned off. That's so weird.~Telefonim o'chib qoldi. Juda g'alati.|feel|1",
+"cantwait|I can't wait|I can't wait|ay kent UEYT|sabrsizlik bilan kutyapman||I can't wait for summer!~Yozni sabrsizlik bilan kutyapman!\u00a7I can't wait to see you!~Seni ko'rishni intiqlik bilan kutyapman!|feel|1",
+"good|I'm good|I'm good|aym GUD|yaxshiman; kerak emas, rahmat|Taklifga \u00abI'm good\u00bb desangiz, \u00abkerak emas, rahmat\u00bb degani bo'ladi.|A: More tea? / B: I'm good, thanks.~A: Yana choy? / B: Kerak emas, rahmat.\u00a7A: How are you? / B: I'm good!~A: Qalaysan? / B: Yaxshiman!|feel|1",
+"notbad|not bad|not bad|nat BED|yomon emas||A: How was the movie? / B: Not bad.~A: Kino qanday ekan? / B: Yomon emas.\u00a7Not bad at all!~Umuman yomon emas!|feel|1",
+"done|I'm so done|I'm so done|aym sou DAN|bo'ldi, charchadim||This homework... I'm so done.~Bu uy vazifasi... Bo'ldi, charchadim.\u00a7Three hours of math? I'm so done!~Uch soat matematika? Bo'ldi, yetar!|feel|3",
+"crazy|it's driving me crazy|it's driving me crazy|its DRAY-ving mi KREY-zi|bu meni jinni qilyapti||This noise... it's driving me crazy!~Bu shovqin... meni jinni qilyapti!\u00a7My slow computer? It's driving me crazy.~Sekin kompyuterim? Meni jinni qilyapti.|feel|2",
+"feelyou|I feel you|I feel you|ay FIL yu|seni tushunaman||A: Mondays are hard. / B: I feel you.~A: Dushanbalar og'ir. / B: Seni tushunaman.\u00a7I feel you. I'm tired too.~Seni tushunaman. Men ham charchadim.|feel|2",
+"madeday|you made my day|you made my day|yu meyd may DEY|kayfiyatimni ko'tarding||Thanks for the gift! You made my day.~Sovg'a uchun rahmat! Kayfiyatimni ko'tarding.\u00a7Wow, thank you! You made my day!~Voy, rahmat! Kayfiyatimni ko'tarding!|feel|2",
+"keepup|keep it up|keep it up|kip it AP|shunday davom et||Great job! Keep it up!~Zo'r! Shunday davom et!\u00a7Your English is getting better. Keep it up!~Inglizchang yaxshilanyapti. Shunday davom et!|feel|1",
+"nevermind|never mind|never mind|NE-ver maynd|qo'ysang-chi, muhim emas||Never mind, it's not important.~Qo'y, muhim emas.\u00a7Oh, never mind. I found it.~E, qo'y. Topdim.|feel|1"
 ];
-var AM_TOPICS=[['red','Qisqartmalar','wanna, gonna, lemme...'],['snd','Amerikacha talaffuz','water — "wader"'],['home','Uyda','Uydagi gaplar'],['street','Ko\'chada','Salomlashish, xayrlashish'],
+// Qo'lda yozilgan birlashma gaplar: [kalitlar, inglizcha, o'zbekcha]. Faqat hamma kalit o'rganilgan bo'lsa chiqadi.
+var AM_COMBO=[
+[['wanna','gonna'],"I wanna go to the park, but it's gonna rain.","Bog'ga borgim keldi, lekin yomg'ir yog'adi."],
+[['gotta','seeya'],"I gotta go now. See ya tomorrow!","Hozir ketishim kerak. Ertaga ko'rishamiz!"],
+[['whatsup','nothin'],"A: Hey, what's up? / B: Nothin' much. You?","A: Salom, nima gap? / B: Hech narsa. Senda-chi?"],
+[['kinda','cause'],"I'm kinda tired 'cause I didn't sleep.","Sal charchadim, chunki uxlamadim."],
+[['gimme','lemme'],"Gimme the map. Lemme see where we are.","Xaritani ber. Qayerdaligimizni ko'ray."],
+[['wanna','hangout','down'],"A: Wanna hang out after school? / B: Sure, I'm down!","A: Darsdan keyin birga yuramizmi? / B: Albatta, roziman!"],
+[['dunno','prolly'],"I dunno. I'll prolly stay home.","Bilmadim. Ehtimol, uyda qolaman."],
+[['whatcha','gonna'],"Whatcha gonna do this weekend?","Dam olish kunlari nima qilasan?"],
+[['cmon','gonna'],"C'mon, we're gonna be late!","Qani, kechikamiz!"],
+[['didja','awesome'],"Didja see the game? It was awesome!","O'yinni ko'rdingmi? Zo'r bo'ldi!"],
+[['shoulda','gotta','cram'],"I shoulda studied. Now I gotta cram!","O'qishim kerak edi. Endi shoshib tayyorlanishim kerak!"],
+[['starving','bite'],"I'm starving. Let's grab a bite!","Qornim juda och. Tezda biror narsa yeb olaylik!"],
+[['beat','gonna','sack'],"I'm beat. I'm gonna hit the sack.","Juda charchadim. Uxlagani yotaman."],
+[['howmuch','bucks','steal'],"How much is this? Ten bucks? That's a steal!","Bu qancha turadi? O'n dollar? Juda arzon-ku!"],
+[['broke','noworries','onme'],"A: I'm broke. / B: No worries, it's on me.","A: Pulim yo'q. / B: Hechqisi yo'q, men to'layman."],
+[['dontget','sayagain'],"Sorry, I don't get it. Can you say that again?","Kechirasiz, tushunmadim. Yana bir marta ayta olasizmi?"],
+[['cake','gonna','ace'],"It's a piece of cake. I'm gonna ace the test!","Bu juda oson. Testdan a'lo olaman!"],
+[['longtime','whatsnew'],"Long time no see! So, what's new?","Ko'rishmaganimizga ancha bo'ldi! Xo'sh, nima yangiliklar?"],
+[['run','catchya'],"I gotta run. Catch ya later!","Ketishim kerak. Keyin ko'rishamiz!"],
+[['stoked','cantwait'],"I'm stoked! I can't wait for the concert!","Juda xursandman! Konsertni sabrsizlik bilan kutyapman!"],
+[['better','water'],"I feel better after some water.","Ozgina suv ichib, o'zimni yaxshiroq his qilyapman."],
+[['party','pretty','awesome'],"The party was pretty awesome!","Bazm ancha zo'r o'tdi!"],
+[['little','later'],"I'm a little busy now. Let's talk later!","Hozir biroz bandman. Keyinroq gaplashaylik!"],
+[['yeah','gonna'],"Yeah, I'm gonna be there.","Ha, men u yerda bo'laman."],
+[['kinda','wanna','hangout'],"I'm kinda bored. Wanna hang out?","Biroz zerikdim. Birga yuramizmi?"],
+[['chillout','noworries'],"Chill out. No worries, we have time.","Tinchlan. Hechqisi yo'q, vaqtimiz bor."],
+[['forreal','noway'],"A: I won the game! / B: For real? No way!","A: O'yinda yutdim! / B: Rostdanmi? Bo'lishi mumkin emas!"],
+[['mybad','bigdeal'],"A: Oops, my bad! / B: No big deal.","A: Voy, aybim! / B: Hechqisi yo'q."],
+[['dinner','headsup'],"A: What's for dinner? / B: Heads up, it's pizza night!","A: Kechki ovqatga nima bor? / B: Ogohlantirib qo'yay, bugun pitsa!"],
+[['imhome','starving'],"Mom, I'm home! I'm starving!","Oyi, men keldim! Qornim juda och!"],
+[['soundsgood','imin'],"A: Soccer at five? / B: Sounds good. I'm in!","A: Beshda futbolmi? / B: Kelishdik. Men ham o'ynayman!"],
+[['betcha','gonna'],"I betcha it's gonna be fun.","Garov o'ynayman, qiziq bo'ladi."],
+[['hafta','cause'],"I can't come 'cause I hafta study.","Kelolmayman, chunki o'qishim kerak."],
+[['outta','gotta'],"We're outta milk. I gotta go to the store.","Sutimiz tugab qoldi. Do'konga borishim kerak."],
+[['whaddaya','wanna'],"Whaddaya wanna do today?","Bugun nima qilishni xohlaysan?"],
+[['dya','hangout'],"D'ya wanna hang out tomorrow?","Ertaga birga yurishni xohlaysanmi?"],
+[['lemme','getcha','water'],"Lemme getcha some water.","Qani, senga suv olib kelay."],
+[['canIget','togo'],"Can I get a coffee to go?","Bitta kofe olib ketishga bera olasizmi?"],
+[['looking','howmuch'],"I'm just looking. Oh, how much is this?","Shunchaki ko'ryapman. E, bu qancha turadi?"],
+[['tryon','onsale'],"Is this on sale? Can I try it on?","Bu chegirmadami? Kiyib ko'rsam bo'ladimi?"],
+[['awesome','keepup'],"That's awesome! Keep it up!","Bu zo'r! Shunday davom et!"],
+[['dude','noway'],"Dude, no way! That's amazing!","Og'ayni, bo'lishi mumkin emas! Bu ajoyib!"],
+[['kidding','gotcha'],"Just kidding! Gotcha!","Hazillashdim! Aldab qo'ydim!"]
+];
+var AM_TOPICS=[['red','Qisqartmalar','wanna, gonna, lemme...'],['snd','Amerikacha talaffuz','water \u2014 "wader"'],['home','Uyda','Uydagi gaplar'],['street','Ko\'chada','Salomlashish, xayrlashish'],
   ['shop','Do\'kon va kafe','Xarid, buyurtma'],['school','Maktabda','Dars va imtihon'],['friends','Do\'stlar bilan','Do\'stona so\'zlar'],['feel','His-tuyg\'ular','Kayfiyatni aytish']];
 var AM_CHAT_TOPICS=[['free','Erkin'],['home','Uyda'],['street','Ko\'chada'],['shop','Do\'konda'],['school','Maktabda'],['friends','Do\'stlar bilan']];
-var AM=(function(){ return AM_RAW.map(function(s,i){ var p=s.split('|'); return {id:'a'+i,full:p[0],am:p[1],uz:p[2],ex:p[3],t:p[4],l:+p[5]||1}; }); })();
-var AMS={scr:'menu',topic:'',lesson:null,chat:null,rec:null};
+var AM=(function(){ return AM_RAW.map(function(s){ var p=s.split('|');
+  return {id:p[0],full:p[1],am:p[2],pron:p[3],uz:p[4],why:p[5],ex:p[6].split('\u00a7').map(function(x){ var a=x.split('~'); return {en:a[0],uz:a[1]||''}; }),t:p[7],l:+p[8]||1}; }); })();
+var AM_BY={}; AM.forEach(function(x){ AM_BY[x.id]=x; });
+var AMS={scr:'menu',topic:'',lesson:null,quiz:null,chat:null,rec:null,tr:false};
 
-function _amKey(){ return 'am_prog_'+((typeof ME!=='undefined'&&ME&&ME.id)||'guest'); }
-function _amProg(){ try{ var p=JSON.parse(localStorage.getItem(_amKey())||'{}'); p.ok=p.ok||{}; p.learned=p.learned||{}; p.pts=p.pts||0; return p; }catch(e){ return {ok:{},learned:{},pts:0}; } }
+function _amKey(){ return 'am2_prog_'+((typeof ME!=='undefined'&&ME&&ME.id)||'guest'); }
+function _amProg(){ try{ var p=JSON.parse(localStorage.getItem(_amKey())||'{}'); p.ok=p.ok||{}; p.learned=p.learned||{}; p.rev=p.rev||{}; p.combo=p.combo||{}; p.pts=p.pts||0; return p; }catch(e){ return {ok:{},learned:{},rev:{},combo:{},pts:0}; } }
 function _amSave(p){ try{ localStorage.setItem(_amKey(),JSON.stringify(p)); }catch(e){} }
 function _amE(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-function _amNorm(s){ return ' '+String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/'/g,'').replace(/\s+/g,' ').trim()+' '; }
-// tanuvchi qisqartmani to'liq yozishi mumkin (wanna → want to) — ikkalasi ham qabul
-function _amForms(it){ var f=[it.am,it.full]; if(it.t==='snd') f=[it.full]; return f.map(_amNorm).filter(function(x){return x.trim();}); }
+function _amNorm(s){ return ' '+String(s||'').toLowerCase().replace(/[\u2019\u2018`]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/'/g,'').replace(/\s+/g,' ').trim()+' '; }
+function _amShuf(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+// tekshiruv shakllari: tanuvchi qisqartmani to'liq yozishi mumkin (wanna → want to) — ikkalasi ham qabul
+function _amForms(it){ var f=it.t==='snd'?[it.full]:[it.am,it.full];
+  if(it.id==='dya') f.push('do you wanna','do ya wanna'); if(it.id==='nothin'||it.id==='somethin'||it.id==='goin'||it.id==='chillin') f.push(it.am.replace(/'$/,'g'));
+  return f.map(_amNorm).filter(function(x){return x.trim();}); }
 function _amHas(text,it){ var n=_amNorm(text); return _amForms(it).some(function(f){ return n.indexOf(f)>=0; }); }
+// matnga yaqinlik: so'zlarning 70% i mos kelsa qabul (tanuvchi xatolariga bardosh)
+function _amClose(text,target){ var a=_amNorm(text).trim().split(' '), b=_amNorm(target).trim().split(' '); if(!b.length||!b[0]) return false;
+  var have={}; a.forEach(function(w){ have[w]=(have[w]||0)+1; }); var hit=0; b.forEach(function(w){ if(have[w]){ hit++; have[w]--; } }); return hit/b.length>=0.7; }
+function _amLines(en){ return String(en).split(' / ').map(function(l){ return l.replace(/^\s*[AB]:\s*/,''); }); }
+function _amExTarget(it){ var e=it.ex[0], ls=_amLines(e.en); for(var i=0;i<ls.length;i++){ if(_amHas(ls[i],it)) return ls[i]; } return ls[ls.length-1]; }
 
-// ovoz: eng sifatli amerikacha ovoz
+// ovoz: faqat inglizcha qisqa matn, eng sifatli amerikacha ovoz
 function _amVoice(){ try{ var vs=speechSynthesis.getVoices().filter(function(v){return /^en[-_]US/i.test(v.lang);}); if(!vs.length) return null;
   vs.sort(function(a,b){ function sc(v){ var n=v.name||'',s=0; if(/natural|neural/i.test(n)) s+=60; if(/google/i.test(n)) s+=45; if(/premium|enhanced|siri/i.test(n)) s+=40; if(/online/i.test(n)) s+=20; if(/female|aria|jenny|samantha|zira|ava|google us english$/i.test(n)) s+=3; return s; } return sc(b)-sc(a); }); return vs[0]; }catch(e){ return null; } }
-function amSpeak(t,rate,done){ try{ speechSynthesis.cancel(); var v=_amVoice(); var parts=(typeof _ttsChunks==="function")?_ttsChunks(t):[t];
-  parts.forEach(function(c,i){ var u=new SpeechSynthesisUtterance(c); u.lang='en-US'; if(v) u.voice=v; u.rate=rate||1; if(done&&i===parts.length-1) u.onend=done; speechSynthesis.speak(u); }); }catch(e){ if(done) done(); } }
-
+// seq: [[matn, tezlik], ...] — ketma-ket o'qiladi
+function amSpeakSeq(seq){ try{ speechSynthesis.cancel(); var v=_amVoice();
+  seq.forEach(function(s){ _amLines(s[0]).forEach(function(line){ var parts=(typeof _ttsChunks==='function')?_ttsChunks(line):[line];
+    parts.forEach(function(c){ var u=new SpeechSynthesisUtterance(c); u.lang='en-US'; if(v) u.voice=v; u.rate=s[1]||1; speechSynthesis.speak(u); }); }); }); }catch(e){} }
+function amSpeak(t,rate){ amSpeakSeq([[t,rate||1]]); }
 function _amToast(t){ var d=document.createElement('div'); d.className='am-toast'; d.textContent=t; document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }
+function _amSpoken(it){ return it.t==='snd'?it.full:it.am; }
 
 // ─── mikrofon: brauzer tanuvchisi, bo'lmasa server (/stt) ───
 function _amSR(){ return window.SpeechRecognition||window.webkitSpeechRecognition||null; }
@@ -13957,12 +14020,12 @@ function amListen(btn,cb){
     var r=new SR(); AMS.rec=r; r.lang='en-US'; r.interimResults=false; r.maxAlternatives=3;
     var got=false; if(btn) btn.classList.add('rec');
     r.onresult=function(e){ got=true; var alts=[]; var res=e.results[0]; for(var i=0;i<res.length;i++) alts.push(res[i].transcript); cb(alts); };
-    r.onerror=function(e){ if(e.error==='not-allowed'||e.error==='service-not-allowed'){ got=true; cb(null,'Mikrofonga ruxsat berilmadi. Brauzer sozlamalarida ruxsat bering.'); } };
+    r.onerror=function(e){ if(e.error==='not-allowed'||e.error==='service-not-allowed'){ got=true; cb(null,'Mikrofonga ruxsat berilmadi. Brauzer sozlamalarida ruxsat bering yoki "O\'zim aytdim" tugmasini bosing.'); } };
     r.onend=function(){ AMS.rec=null; if(btn) btn.classList.remove('rec'); if(!got) cb([],''); };
     try{ r.start(); }catch(e){ AMS.rec=null; if(btn) btn.classList.remove('rec'); cb(null,'Mikrofon ishga tushmadi.'); }
     return;
   }
-  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){ cb(null,'Bu brauzerda mikrofon ishlamaydi. Saytni Chrome\'da oching yoki yozib yuboring.'); return; }
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){ cb(null,'Bu brauzerda mikrofon ishlamaydi. "O\'zim aytdim" tugmasini bosing yoki saytni Chrome\'da oching.'); return; }
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
     var mt=['audio/webm','audio/mp4','audio/ogg'].filter(function(m){ return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m); })[0]||'';
     var mr=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st), chunks=[];
@@ -13978,20 +14041,22 @@ function amListen(btn,cb){
           .catch(function(){ cb(null,'Internet bilan muammo.'); }); };
       fr.readAsDataURL(blob); };
     mr.start();
-  }).catch(function(){ cb(null,'Mikrofonga ruxsat berilmadi.'); });
+  }).catch(function(){ cb(null,'Mikrofonga ruxsat berilmadi. "O\'zim aytdim" tugmasini bosing.'); });
 }
 
 // ─── menyu ───
 function openAmerican(){ AMS.scr='menu'; document.getElementById('am-ov').classList.add('on'); try{ document.body.style.overflow='hidden'; }catch(e){} amRender(); }
 function closeAmerican(){ try{ speechSynthesis.cancel(); }catch(e){} if(AMS.rec){ try{ AMS.rec.stop(); }catch(e){} } document.getElementById('am-ov').classList.remove('on'); try{ document.body.style.overflow=''; }catch(e){} }
+function amMenu(){ try{ speechSynthesis.cancel(); }catch(e){} AMS.scr='menu'; amRender(); }
 function amRender(){
   var b=document.getElementById('am-body'); if(!b) return; var p=_amProg();
   if(AMS.scr==='menu'){
-    var okN=Object.keys(p.ok).length, lrN=Object.keys(p.learned).length;
+    var okN=AM.filter(function(x){return p.ok[x.id];}).length, lrN=Object.keys(p.learned).length, rvN=Object.keys(p.rev).filter(function(k){return AM_BY[k];}).length;
     b.innerHTML='<div class="am-top"><h2>American English</h2><button class="am-x" onclick="closeAmerican()">Yopish</button></div>'+
-      '<div class="am-card" style="padding:14px"><b>Amerikaliklardek gapirishni o\'rganing!</b><div class="am-note" style="font-size:14px">Ibora eshitasiz, aytib ko\'rasiz, keyin AI do\'st bilan gaplashasiz. Suhbatda o\'zingiz ishlatgan ibora "o\'rganildi" bo\'ladi.</div></div>'+
-      '<div class="am-stat"><div><b>'+okN+'</b><small>mashq qilingan</small></div><div><b>'+lrN+'</b><small>o\'rganilgan</small></div><div><b>'+(p.pts||0)+'</b><small>ball</small></div></div>'+
-      '<button class="am-big" onclick="amChatOpen()">AI do\'st bilan suhbat</button>'+
+      '<div class="am-card" style="padding:14px"><b>Amerikaliklardek gapirishni o\'rganing</b><div class="am-note" style="font-size:14px">Har darsda 5 ta ibora: ma\'nosi o\'zbekcha tushuntiriladi, ovozda eshitasiz, o\'zingiz aytasiz, oxirida kichik test. Keyin AI do\'st bilan gaplashib, iboralarni o\'zingiz ishlatasiz.</div></div>'+
+      '<div class="am-stat"><div><b>'+okN+'</b><small>o\'rganilgan ibora</small></div><div><b>'+lrN+'</b><small>suhbatda ishlatilgan</small></div><div><b>'+(p.pts||0)+'</b><small>ball</small></div></div>'+
+      (rvN?'<button class="am-big" onclick="amLesson(\'rev\')">Takrorlash ('+rvN+' ta ibora)</button>':'')+
+      '<button class="am-big'+(rvN?' sec':'')+'" onclick="amChatOpen()">AI do\'st bilan suhbat</button>'+
       '<h3 style="margin:18px 0 10px">Darslar</h3><div class="am-grid">'+AM_TOPICS.map(function(t){
         var all=AM.filter(function(x){return x.t===t[0];}), done=all.filter(function(x){return p.ok[x.id];}).length;
         return '<button class="am-tile" onclick="amLesson(\''+t[0]+'\')"><b>'+_amE(t[1])+'</b><small lang="en">'+_amE(t[2])+'</small><small style="display:block;margin-top:4px">'+done+' / '+all.length+'</small><div class="am-bar"><i style="width:'+Math.round(done*100/Math.max(1,all.length))+'%"></i></div></button>';
@@ -13999,101 +14064,161 @@ function amRender(){
     return;
   }
   if(AMS.scr==='lesson') return _amLessonRender();
+  if(AMS.scr==='quiz') return _amQuizRender();
   if(AMS.scr==='chat') return _amChatRender();
 }
 
-// ─── dars ───
-var AM_JOKES=[
-  function(it){ return "Amerikaliklar \""+it.full+"\" deb uzoq gapirib o'tirmaydi — \""+it.am+"\" deydi! Qani, aytib ko'r-chi!"; },
-  function(it){ return "Buni bilsangiz, amerikalik do'stingiz hayron qoladi: \""+it.full+"\" emas, \""+it.am+"\"! Endi siz ayting."; },
-  function(it){ return "Kitobda \""+it.full+"\" deb yoziladi, lekin ko'chada hamma \""+it.am+"\" deydi. Qani, bir urinib ko'ring!"; },
-  function(it){ return "Sir ochaman: amerikaliklar \""+it.full+"\" ni \""+it.am+"\" qilib qisqartiradi. Endi navbat sizga!"; }
-];
-var AM_SND=[
-  function(it){ return "Amerikacha talaffuzda \""+it.full+"\" so'zidagi t harfi yumshab, \"d\" ga o'xshab qoladi: \""+it.am+"\". Qani, siz ham ayting!"; },
-  function(it){ return "Britaniyaliklar \""+it.full+"\" ni aniq \"t\" bilan aytadi, amerikaliklar esa \""+it.am+"\" deydi. Bir urinib ko'ring!"; }
-];
-var AM_PHRASE=[
-  function(it){ return "Mana bu iborani amerikaliklar har kuni ishlatadi: \""+it.am+"\" — "+it.uz+". Aytib ko'ring!"; },
-  function(it){ return "Yangi ibora: \""+it.am+"\". Ma'nosi — "+it.uz+". Qani, ovoz chiqarib ayting!"; }
-];
-function _amIntro(it){ var arr=it.t==='snd'?AM_SND:(it.am.toLowerCase()!==it.full.toLowerCase()?AM_JOKES:AM_PHRASE); return arr[Math.floor(Math.random()*arr.length)](it); }
-function _amSpeakIntro(it){
-  if(it.t==='snd') return "In American English, we say "+it.am.replace(/"/g,'')+"... "+it.full+". "+it.ex;
-  if(it.am.toLowerCase()!==it.full.toLowerCase()) return "Americans don't really say "+it.full+". They say "+it.am+"! "+it.ex;
-  return it.am+". "+it.ex;
-}
+// ─── dars: o'rganish → birlashma gaplar → test ───
 function amLesson(t){
-  var p=_amProg(), all=AM.filter(function(x){return x.t===t;});
-  var fresh=all.filter(function(x){return !p.ok[x.id];}).sort(function(a,b){return a.l-b.l;});
-  var pick=fresh.slice(0,5); if(pick.length<5){ var rest=all.filter(function(x){return pick.indexOf(x)<0;}).sort(function(){return Math.random()-.5;}); pick=pick.concat(rest.slice(0,5-pick.length)); }
+  var p=_amProg(), pick;
+  if(t==='rev'){ pick=AM.filter(function(x){ return p.rev[x.id]; }).slice(0,5); }
+  else {
+    var all=AM.filter(function(x){return x.t===t;});
+    var rev=all.filter(function(x){return p.rev[x.id];}).slice(0,2);
+    var fresh=all.filter(function(x){return !p.ok[x.id]&&rev.indexOf(x)<0;}).sort(function(a,b){return a.l-b.l;});
+    pick=rev.concat(fresh).slice(0,5);
+    if(pick.length<5){ var rest=_amShuf(all.filter(function(x){return pick.indexOf(x)<0;})); pick=pick.concat(rest.slice(0,5-pick.length)); }
+  }
+  if(!pick.length){ amMenu(); return; }
   var steps=pick.map(function(it){ return {k:'one',it:it}; });
-  // qo'shib aytish: yangi ibora + avval o'rganilgan ibora bitta gapda
-  var known=AM.filter(function(x){ return (p.ok[x.id]||p.learned[x.id])&&pick.indexOf(x)<0; });
-  pick.slice(0,3).forEach(function(it){ var pool=known.length?known:pick.filter(function(x){return x!==it;}); if(!pool.length) return; var o=pool[Math.floor(Math.random()*pool.length)]; steps.push({k:'combo',it:it,it2:o}); });
-  AMS.topic=t; AMS.lesson={steps:steps,i:0,tries:0,heard:'',state:'',got:0}; AMS.scr='lesson'; amRender(); setTimeout(amPlayStep,250);
+  var ids={}; pick.forEach(function(x){ ids[x.id]=1; });
+  var known=function(k){ return ids[k]||p.ok[k]; };
+  var cands=AM_COMBO.filter(function(c){ return c[0].every(known)&&c[0].some(function(k){return ids[k];}); });
+  cands.sort(function(a,b){ return (p.combo[a[1]]||0)-(p.combo[b[1]]||0); });
+  cands.slice(0,2).forEach(function(c){ steps.push({k:'combo',c:c}); });
+  AMS.topic=t; AMS.tr=false; AMS.lesson={items:pick,steps:steps,i:0,tries:0,heard:'',state:'',got:0}; AMS.scr='lesson'; amRender(); setTimeout(amPlayIntro,300);
 }
 function _amCur(){ var L=AMS.lesson; return L&&L.steps[L.i]; }
-function _amComboText(s){ return s.it.ex.replace(/[.!?]+$/,'')+', and '+s.it2.ex.charAt(0).toLowerCase()+s.it2.ex.slice(1); }
-function amPlayStep(){ var s=_amCur(); if(!s) return; if(s.k==='one') amSpeak(_amSpeakIntro(s.it),0.95); else amSpeak(_amComboText(s),0.95); }
-function amPlaySlow(){ var s=_amCur(); if(!s) return; amSpeak(s.k==='one'?s.it.am.replace(/"/g,'')+'. '+s.it.ex:_amComboText(s),0.75); }
+function _amTarget(s){ return s.k==='one'?_amExTarget(s.it):s.c[1]; }
+// birinchi ochilganda: ibora sekin, keyin gap tabiiy tezlikda
+function amPlayIntro(){ var s=_amCur(); if(!s) return; if(s.k==='one') amSpeakSeq([[_amSpoken(s.it),0.8],[_amTarget(s),1]]); else amSpeakSeq([[s.c[1],1]]); }
+function amPlayStep(){ var s=_amCur(); if(!s) return; amSpeakSeq([[_amTarget(s),1]]); }
+function amPlaySlow(){ var s=_amCur(); if(!s) return; if(s.k==='one') amSpeakSeq([[_amSpoken(s.it),0.75],[_amTarget(s),0.75]]); else amSpeakSeq([[s.c[1],0.75]]); }
+function amPlayEx(i){ var s=_amCur(); if(!s||s.k!=='one') return; amSpeakSeq([[s.it.ex[i].en,1]]); }
+function amToggleTr(){ AMS.tr=!AMS.tr; amRender(); }
+function _amTopicName(){ if(AMS.topic==='rev') return 'Takrorlash'; return (AM_TOPICS.filter(function(x){return x[0]===AMS.topic;})[0]||['',''])[1]; }
+function _amWhy(it){ if(it.why) return it.why;
+  if(it.t==='snd') return 'Amerikacha talaffuzda ikki unli orasidagi \u00abt\u00bb yumshoq aytiladi va \u00abd\u00bb ga o\'xshab eshitiladi: \u00ab'+it.full+'\u00bb \u2192 \u00ab'+it.am+'\u00bb.';
+  return ''; }
 function _amLessonRender(){
   var b=document.getElementById('am-body'), L=AMS.lesson, s=_amCur();
-  var tname=(AM_TOPICS.filter(function(x){return x[0]===AMS.topic;})[0]||['',''])[1];
-  if(!s){
-    b.innerHTML='<div class="am-top"><h2>'+_amE(tname)+'</h2><button class="am-x" onclick="AMS.scr=\'menu\';amRender()">Orqaga</button></div>'+
-      '<div class="am-card" style="text-align:center"><div class="am-am">Zo\'r!</div><div class="am-uz">'+L.got+' / '+L.steps.length+' ta topshiriq to\'g\'ri aytildi.</div>'+
-      '<div class="am-note" style="font-size:14px">Endi AI do\'st bilan gaplashing va shu iboralarni o\'zingiz ishlating — shunda ular "o\'rganildi" bo\'ladi.</div></div>'+
-      '<button class="am-big" onclick="amChatOpen(\''+(AMS.topic==='red'||AMS.topic==='snd'||AMS.topic==='feel'?'free':AMS.topic)+'\')">AI do\'st bilan suhbat</button>'+
-      '<button class="am-big sec" onclick="amLesson(\''+AMS.topic+'\')">Yana dars</button>';
-    return;
-  }
-  var head='<div class="am-top"><h2>'+_amE(tname)+'</h2><button class="am-x" onclick="try{speechSynthesis.cancel()}catch(e){};AMS.scr=\'menu\';amRender()">Orqaga</button></div>'+
-    '<div class="am-prog"><i style="width:'+Math.round(L.i*100/L.steps.length)+'%"></i></div>';
-  var card;
+  if(!s){ return amQuizStart(); }
+  var head='<div class="am-top"><h2>'+_amE(_amTopicName())+'</h2><button class="am-x" onclick="amMenu()">Orqaga</button></div>'+
+    '<div class="am-prog"><i style="width:'+Math.round(L.i*100/(L.steps.length+1))+'%"></i></div>';
+  var card, tgt=_amTarget(s);
   if(s.k==='one'){
-    var it=s.it, diff=it.am.toLowerCase()!==it.full.toLowerCase();
-    card='<div class="am-card">'+(diff&&it.t!=='snd'?'<div class="am-full" lang="en">'+_amE(it.full)+'</div>':'')+'<div class="am-am" lang="en">'+_amE(it.am)+'</div><div class="am-uz">'+_amE(it.uz)+'</div>'+
-      '<div class="am-ex" lang="en">'+_amE(it.ex)+'</div><div class="am-say">'+_amE(_amIntro(it))+'</div></div>';
+    var it=s.it, diff=it.t!=='snd'&&_amNorm(it.am)!==_amNorm(it.full), why=_amWhy(it);
+    card='<div class="am-card"><div class="am-stepname">Yangi ibora '+(L.i+1)+' / '+L.items.length+'</div>'+
+      (diff?'<div class="am-full" lang="en">'+_amE(it.full)+'</div>':'')+
+      '<div class="am-am" lang="en">'+_amE(it.t==='snd'?it.full:it.am)+'</div>'+
+      '<div class="am-pron">Aytilishi: <b>'+_amE(it.pron)+'</b>'+(it.t==='snd'?' &nbsp;(\u00ab<span lang="en">'+_amE(it.am)+'</span>\u00bb ga o\'xshaydi)':'')+'</div>'+
+      '<div class="am-uz"><b>Ma\'nosi:</b> '+_amE(it.uz)+'</div>'+
+      (why?'<div class="am-why">'+_amE(why)+'</div>':'')+
+      '<div class="am-exl">'+it.ex.map(function(e,i){ return '<div class="am-exi"><button class="am-pl" onclick="amPlayEx('+i+')" aria-label="Eshitish">\u25B6</button><div><div class="am-en" lang="en">'+
+        _amE(e.en).split(' / ').map(function(l){return '<div>'+l+'</div>';}).join('')+'</div>'+(AMS.tr?'<div class="am-tr">'+_amE(e.uz).split(' / ').join('<br>')+'</div>':'')+'</div></div>'; }).join('')+'</div>'+
+      '<div class="am-target"><small>Endi o\'zingiz ayting:</small><span lang="en">'+_amE(tgt)+'</span></div></div>';
   } else {
-    card='<div class="am-card"><div class="am-note" style="margin:0 0 6px;font-size:14px">Endi ikkalasini qo\'shib ayting:</div><div class="am-am" lang="en" style="font-size:22px">'+_amE(_amComboText(s))+'</div>'+
-      '<div class="am-uz"><span lang="en">'+_amE(s.it.am)+'</span> + <span lang="en">'+_amE(s.it2.am)+'</span></div></div>';
+    var c=s.c;
+    card='<div class="am-card"><div class="am-stepname">O\'rganganlaringizni birga ishlating</div>'+
+      '<div class="am-en" lang="en" style="font-size:20px;font-weight:700;line-height:1.45">'+_amE(c[1]).split(' / ').map(function(l){return '<div>'+l+'</div>';}).join('')+'</div>'+
+      '<div class="am-tr" style="font-size:15px;margin-top:8px">'+_amE(c[2]).split(' / ').join('<br>')+'</div>'+
+      '<div class="am-tags">'+c[0].map(function(k){ var x=AM_BY[k]; return '<span lang="en">'+_amE(x.t==='snd'?x.full:x.am)+'</span>'; }).join('')+'</div>'+
+      '<div class="am-target"><small>Butun gapni ayting:</small><span lang="en">'+_amE(_amLines(c[1]).join(' '))+'</span></div></div>';
   }
-  var st=L.state==='ok'?'<span class="am-ok">To\'g\'ri! +10 ball</span>':(L.state==='bad'?'<span class="am-bad">Yana bir bor urinib ko\'ring.</span>':(L.state==='err'?'<span class="am-bad">'+_amE(L.heard)+'</span>':''));
+  var st=L.state==='ok'?'<span class="am-ok">'+(L.self?'Yaxshi! +5 ball':'To\'g\'ri! +10 ball')+'</span>':(L.state==='bad'?'<span class="am-bad">Deyarli! Yana bir bor eshitib, qayta ayting.</span>':(L.state==='err'?'<span class="am-bad">'+_amE(L.heard)+'</span>':''));
   var heard=(L.state==='ok'||L.state==='bad')&&L.heard?'<div class="am-note">Eshitildi: <span lang="en">"'+_amE(L.heard)+'"</span></div>':'';
   var btns=L.state==='ok'?'<button class="am-big" onclick="amNext()">Keyingisi</button>':
     '<div class="am-row"><button class="am-big sec" onclick="amPlayStep()">Eshitish</button><button class="am-big sec" onclick="amPlaySlow()">Sekin</button></div>'+
+    (s.k==='one'?'<button class="am-big sec" onclick="amToggleTr()">'+(AMS.tr?'Tarjimani yashirish':'Tarjimani ko\'rsatish')+'</button>':'')+
     '<button class="am-big am-mic" id="am-mic-btn" onclick="amTry(this)">Aytib ko\'rish (mikrofon)</button>'+
-    (L.tries>=2?'<button class="am-big sec" onclick="amNext()">O\'tkazib yuborish</button>':'');
+    '<button class="am-small" onclick="amSelf()">O\'zim aytdim (mikrofonsiz)</button>'+
+    (L.tries>=2?'<button class="am-small" onclick="amNext()">O\'tkazib yuborish</button>':'');
   b.innerHTML=head+card+'<div class="am-heard">'+st+heard+'</div>'+btns;
 }
+function _amMarkOk(s,pts){ var p=_amProg(); if(s.k==='one'){ p.ok[s.it.id]=(p.ok[s.it.id]||0)+1; } else { s.c[0].forEach(function(k){ p.ok[k]=(p.ok[k]||0)+1; }); p.combo[s.c[1]]=(p.combo[s.c[1]]||0)+1; } p.pts=(p.pts||0)+pts; _amSave(p); }
 function amTry(btn){
   var L=AMS.lesson, s=_amCur(); if(!s||L.state==='ok') return;
   amListen(btn,function(alts,err){
     if(alts===null){ L.state='err'; L.heard=err||'Xato'; _amLessonRender(); return; }
     if(!alts.length){ L.state='bad'; L.heard=''; L.tries++; _amLessonRender(); return; }
-    var ok=alts.some(function(a){ return s.k==='one'?_amHas(a,s.it):(_amHas(a,s.it)&&_amHas(a,s.it2)); });
+    var tgt=_amTarget(s);
+    var ok=alts.some(function(a){ if(_amClose(a,tgt)) return true; return s.k==='one'?_amHas(a,s.it):s.c[0].every(function(k){ return _amHas(a,AM_BY[k]); }); });
     L.heard=alts[0]; L.tries++;
-    if(ok){ L.state='ok'; L.got++; var p=_amProg(); p.ok[s.it.id]=(p.ok[s.it.id]||0)+1; if(s.it2) p.ok[s.it2.id]=(p.ok[s.it2.id]||0)+1; p.pts=(p.pts||0)+10; _amSave(p);
-      amSpeak(['Nice!','Awesome!','You got it!','Sounds great!','Nailed it!'][Math.floor(Math.random()*5)]); }
-    else { L.state='bad'; setTimeout(amPlayStep,300); }
+    if(ok){ L.state='ok'; L.self=false; L.got++; _amMarkOk(s,10); }
+    else { L.state='bad'; setTimeout(amPlayStep,400); }
     _amLessonRender();
   });
 }
-function amNext(){ var L=AMS.lesson; L.i++; L.tries=0; L.state=''; L.heard=''; _amLessonRender(); if(_amCur()) setTimeout(amPlayStep,250); }
+function amSelf(){ var L=AMS.lesson, s=_amCur(); if(!s||L.state==='ok') return; L.state='ok'; L.self=true; L.heard=''; L.got++; _amMarkOk(s,5); _amLessonRender(); }
+function amNext(){ var L=AMS.lesson; L.i++; L.tries=0; L.state=''; L.heard=''; L.self=false; AMS.tr=false; _amLessonRender(); if(_amCur()) setTimeout(amPlayIntro,300); }
+
+// ─── dars oxiridagi test: 5 savol ───
+function _amBlank(it){ var forms=it.t==='snd'?[it.full]:[it.am];
+  for(var i=0;i<it.ex.length;i++){ var en=it.ex[i].en; for(var j=0;j<forms.length;j++){ var f=forms[j], k=en.toLowerCase().indexOf(f.toLowerCase());
+    if(k>=0) return {text:en.slice(0,k)+'_____'+en.slice(k+f.length),uz:it.ex[i].uz}; } } return null; }
+function _amOthers(it,n,field,pref){ var pool=AM.filter(function(x){ return x.id!==it.id&&x[field]&&_amNorm(x[field])!==_amNorm(it[field]); });
+  var same=_amShuf(pool.filter(function(x){return x.t===it.t;})), other=_amShuf(pool.filter(function(x){return x.t!==it.t;}));
+  var out=[], seen={}; seen[_amNorm(it[field])]=1; (pref?same.concat(other):other.concat(same)).forEach(function(x){ var k=_amNorm(x[field]); if(out.length<n&&!seen[k]){ seen[k]=1; out.push(x[field]); } }); return out; }
+function _amMakeQ(it,type){
+  var ans, opts, q, en='';
+  if(type==='short'){ q='\u00ab'+it.full+'\u00bb ni amerikaliklar so\'zlashuvda qanday aytadi?'; ans=it.am; opts=_amOthers(it,3,'am',true); }
+  else if(type==='fill'){ var bl=_amBlank(it); if(!bl) return _amMakeQ(it,'mean'); q='Bo\'sh joyga qaysi ibora mos keladi?'; en=bl.text; ans=it.t==='snd'?it.full:it.am; opts=_amOthers(it,3,it.t==='snd'?'full':'am',true); }
+  else { q='\u00ab'+(it.t==='snd'?it.full:it.am)+'\u00bb nimani anglatadi?'; ans=it.uz; opts=_amOthers(it,3,'uz',false); }
+  return {it:it,q:q,en:en,ans:ans,opts:_amShuf(opts.concat([ans])),pick:null};
+}
+function amQuizStart(){
+  var L=AMS.lesson, items=L.items, types=['mean','fill','short','fill','mean'], qs=[];
+  for(var i=0;i<5;i++){ var it=items[i%items.length], ty=types[i];
+    if(ty==='short'&&(it.t==='snd'||_amNorm(it.am)===_amNorm(it.full))) ty='fill';
+    if(i>=items.length) ty=(ty==='mean'?'fill':'mean');
+    qs.push(_amMakeQ(it,ty)); }
+  AMS.quiz={qs:qs,i:0,score:0,wrong:{}}; AMS.scr='quiz'; amRender();
+}
+function _amQuizRender(){
+  var b=document.getElementById('am-body'), Q=AMS.quiz, q=Q.qs[Q.i];
+  var head='<div class="am-top"><h2>'+_amE(_amTopicName())+' \u2014 test</h2><button class="am-x" onclick="amMenu()">Orqaga</button></div>';
+  if(!q){
+    var p=_amProg(), wrong=Object.keys(Q.wrong).map(function(k){return AM_BY[k];});
+    b.innerHTML=head+'<div class="am-card" style="text-align:center"><div class="am-am">'+Q.score+' / '+Q.qs.length+'</div><div class="am-uz">'+(Q.score===Q.qs.length?'A\'lo! Hammasi to\'g\'ri.':(Q.score>=3?'Yaxshi natija!':'Yana bir oz mashq qilamiz.'))+'</div>'+
+      (wrong.length?'<div class="am-note" style="font-size:14px;margin-top:10px">Keyingi darsda takrorlanadi: '+wrong.map(function(x){return '<b lang="en">'+_amE(x.t==='snd'?x.full:x.am)+'</b>';}).join(', ')+'</div>':'')+
+      '<div class="am-note" style="font-size:14px">Endi AI do\'st bilan gaplashib, shu iboralarni o\'zingiz ishlating.</div></div>'+
+      '<button class="am-big" onclick="amChatOpen(\''+(['home','street','shop','school','friends'].indexOf(AMS.topic)>=0?AMS.topic:'free')+'\')">AI do\'st bilan suhbat</button>'+
+      '<button class="am-big sec" onclick="amLesson(\''+(AMS.topic==='rev'?'rev':AMS.topic)+'\')">Yana dars</button>'+
+      '<button class="am-small" onclick="amMenu()">Menyuga qaytish</button>';
+    return;
+  }
+  var done=q.pick!==null;
+  b.innerHTML=head+'<div class="am-prog"><i style="width:'+Math.round(Q.i*100/Q.qs.length)+'%"></i></div>'+
+    '<div class="am-card"><div class="am-stepname">Savol '+(Q.i+1)+' / '+Q.qs.length+'</div><div class="am-q">'+_amE(q.q)+'</div>'+
+    (q.en?'<div class="am-qen" lang="en">'+_amE(q.en).split(' / ').join('<br>')+'</div>':'')+
+    '<div class="am-opts">'+q.opts.map(function(o,i){ var cls=done?(o===q.ans?' ok':(i===q.pick?' bad':'')):''; return '<button class="am-opt'+cls+'"'+(done?' disabled':'')+' onclick="amQuizPick('+i+')"'+(/[a-z]/i.test(o)&&q.ans!==q.it.uz?' lang="en"':'')+'>'+_amE(o)+'</button>'; }).join('')+'</div>'+
+    (done?'<div class="am-why" style="margin-top:12px">'+(q.opts[q.pick]===q.ans?'<span class="am-ok">To\'g\'ri! +5 ball</span>':'<span class="am-bad">To\'g\'ri javob: '+_amE(q.ans)+'</span>')+
+      '<div style="margin-top:6px"><b lang="en">'+_amE(q.it.t==='snd'?q.it.full:q.it.am)+'</b> \u2014 '+_amE(q.it.uz)+'</div><div class="am-tr" lang="en" style="color:#0f172a">'+_amE(q.it.ex[0].en).split(' / ').join('<br>')+'</div><div class="am-tr">'+_amE(q.it.ex[0].uz).split(' / ').join('<br>')+'</div></div>':'')+
+    '</div>'+(done?'<button class="am-big" onclick="amQuizNext()">'+(Q.i+1<Q.qs.length?'Keyingi savol':'Natijani ko\'rish')+'</button>':'');
+}
+function amQuizPick(i){ var Q=AMS.quiz, q=Q.qs[Q.i]; if(!q||q.pick!==null) return; q.pick=i; var p=_amProg(), id=q.it.id;
+  if(q.opts[i]===q.ans){ Q.score++; p.pts=(p.pts||0)+5; if(!Q.wrong[id]) delete p.rev[id]; }
+  else { Q.wrong[id]=1; p.rev[id]=Date.now(); }
+  _amSave(p); _amQuizRender(); amSpeakSeq([[q.it.ex[0].en,1]]); }
+function amQuizNext(){ AMS.quiz.i++; try{ speechSynthesis.cancel(); }catch(e){} _amQuizRender(); }
 
 // ─── AI do'st bilan suhbat ───
-var AM_OPEN={free:"Hey! What's up? Whatcha doing today?",home:"Hey! I'm home and I'm starving. What's for dinner at your place?",street:"Yo, long time no see! How's it goin'?",
-  shop:"Hi there! Welcome in. Can I getcha anything?",school:"Ugh, we've got a pop quiz tomorrow. You ready?",friends:"Dude! Wanna hang out this weekend?"};
-function _amPracticing(){ var p=_amProg(); return AM.filter(function(x){ return p.ok[x.id]&&!p.learned[x.id]; }); }
-function amChatOpen(topic){ topic=topic||'free'; AMS.chat={topic:topic,msgs:[{role:'assistant',content:AM_OPEN[topic]||AM_OPEN.free}],busy:false,err:''}; AMS.scr='chat'; amRender(); amSpeak(AMS.chat.msgs[0].content); }
+var AM_OPEN={free:["Hey! What's up? Whatcha doing today?","Salom! Nima gap? Bugun nima qilyapsan?"],
+  home:["Hey! I just got home. I'm starving! What's for dinner at your place?","Salom! Hozirgina uyga keldim. Qornim juda och! Sizlarda kechki ovqatga nima bor?"],
+  street:["Hey! Long time no see! How ya doin'?","Salom! Ko'rishmaganimizga ancha bo'ldi! Qalaysan?"],
+  shop:["Hi! Welcome in. What can I getcha?","Salom! Xush kelibsiz. Sizga nima olib beray?"],
+  school:["Oh no, we have a pop quiz tomorrow! Are you ready?","Voy, ertaga kutilmagan test bor! Tayyormisan?"],
+  friends:["Dude! Wanna hang out this weekend?","Og'ayni! Dam olish kunlari birga yuramizmi?"]};
+function _amPracticing(){ var p=_amProg(); return AM.filter(function(x){ return p.ok[x.id]&&!p.learned[x.id]&&x.t!=='snd'; }); }
+function amChatOpen(topic){ topic=topic||'free'; var o=AM_OPEN[topic]||AM_OPEN.free; AMS.chat={topic:topic,msgs:[{role:'assistant',content:o[0],uz:o[1]}],busy:false,err:''}; AMS.scr='chat'; amRender(); amSpeak(o[0]); }
 function _amChatRender(){
   var b=document.getElementById('am-body'), C=AMS.chat, pr=_amPracticing();
-  b.innerHTML='<div class="am-top"><h2>AI do\'st — Mia</h2><button class="am-x" onclick="try{speechSynthesis.cancel()}catch(e){};AMS.scr=\'menu\';amRender()">Orqaga</button></div>'+
+  b.innerHTML='<div class="am-top"><h2>AI do\'st \u2014 Mia</h2><button class="am-x" onclick="amMenu()">Orqaga</button></div>'+
     '<div class="am-chips">'+AM_CHAT_TOPICS.map(function(t){ return '<button class="'+(t[0]===C.topic?'on':'')+'" onclick="amChatOpen(\''+t[0]+'\')">'+_amE(t[1])+'</button>'; }).join('')+'</div>'+
-    (pr.length?'<div class="am-note" style="margin:0 0 10px;font-size:14px">Ishlatib ko\'ring: '+pr.slice(0,6).map(function(x){return '<b lang="en">'+_amE(x.am)+'</b>';}).join(', ')+'</div>':'')+
-    '<div class="am-chat" id="am-chat">'+C.msgs.map(function(m,i){ return '<div class="am-msg '+(m.role==='user'?'me':'ai')+'" lang="en">'+_amE(m.content)+
-      (m.role==='assistant'?'<div><button class="am-replay" onclick="amSpeak(AMS.chat.msgs['+i+'].content)">Yana eshitish</button></div>':'')+'</div>'; }).join('')+
+    (pr.length?'<div class="am-note" style="margin:0 0 10px;font-size:14px">Javobingizda ishlatib ko\'ring: '+pr.slice(0,6).map(function(x){return '<b lang="en">'+_amE(x.am)+'</b>';}).join(', ')+'</div>':
+      '<div class="am-note" style="margin:0 0 10px;font-size:14px">Inglizcha yozing yoki "Gapirish" tugmasini bosib ayting. Mia javobini ovozda o\'qiydi, ostida tarjimasi bo\'ladi.</div>')+
+    '<div class="am-chat" id="am-chat">'+C.msgs.map(function(m,i){ return '<div class="am-msg '+(m.role==='user'?'me':'ai')+'"><div lang="en">'+_amE(m.content)+'</div>'+
+      (m.role==='assistant'?(m.uz?'<div class="am-tr">'+_amE(m.uz)+'</div>':'')+'<div><button class="am-replay" onclick="amSpeak(AMS.chat.msgs['+i+'].content)">Yana eshitish</button></div>':'')+'</div>'; }).join('')+
       (C.busy?'<div class="am-msg ai">...</div>':'')+'</div>'+
     (C.err?'<div class="am-bad" style="margin-bottom:8px">'+_amE(C.err)+'</div>':'')+
     '<div class="am-inp"><button class="am-mic" id="am-cmic" onclick="amChatMic(this)" title="Mikrofon">Gapirish</button><input id="am-cin" lang="en" placeholder="Inglizcha yozing..." onkeydown="if(event.key===\'Enter\'){event.preventDefault();event.stopPropagation();amChatSend();}"><button onclick="amChatSend()">Yuborish</button></div>';
@@ -14104,15 +14229,15 @@ function amChatSend(text){
   var C=AMS.chat; if(!C||C.busy) return; var inp=document.getElementById('am-cin');
   text=String(text!=null?text:(inp?inp.value:'')).trim().slice(0,400); if(!text) return;
   C.msgs.push({role:'user',content:text}); C.err=''; C.busy=true;
-  // o'zlashtirish: suhbatda o'zi ishlatgan ibora → "o'rganildi"
-  var p=_amProg(), newL=[];
-  AM.forEach(function(x){ if(p.learned[x.id]) return; if(x.t==='snd') return; var n=_amNorm(text); if(n.indexOf(_amNorm(x.am))>=0 && (p.ok[x.id]||x.am.toLowerCase()!==x.full.toLowerCase()||x.am.split(' ').length>1)){ p.learned[x.id]=Date.now(); newL.push(x.am); } });
-  if(newL.length){ p.pts=(p.pts||0)+20*newL.length; _amSave(p); _amToast('Zo\'r! "'+newL.slice(0,3).join('", "')+'" ni o\'zingiz ishlatdingiz — o\'rganildi!'); }
+  // o'zlashtirish: suhbatda o'zi ishlatgan amerikacha ibora → "o'rganildi"
+  var p=_amProg(), newL=[], n=_amNorm(text);
+  AM.forEach(function(x){ if(p.learned[x.id]||x.t==='snd') return; if(n.indexOf(_amNorm(x.am))>=0 && (p.ok[x.id]||_amNorm(x.am)!==_amNorm(x.full)||x.am.split(' ').length>1)){ p.learned[x.id]=Date.now(); newL.push(x.am); } });
+  if(newL.length){ p.pts=(p.pts||0)+20*newL.length; _amSave(p); _amToast('Zo\'r! "'+newL.slice(0,3).join('", "')+'" ni o\'zingiz ishlatdingiz!'); }
   _amChatRender();
   var phrases=_amPracticing().slice(0,12).map(function(x){return x.am;});
-  fetch(DB_SERVER+'/am_chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:C.topic,msgs:C.msgs.slice(-10),phrases:phrases})})
+  fetch(DB_SERVER+'/am_chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:C.topic,msgs:C.msgs.slice(-10).map(function(m){return {role:m.role,content:m.content};}),phrases:phrases})})
     .then(function(r){ return r.json().then(function(j){ return [r.status,j]; }); })
-    .then(function(a){ C.busy=false; if(a[0]!==200||a[1].error||!a[1].reply){ C.err=(a[1]&&a[1].error)||'AI javob bermadi.'; } else { C.msgs.push({role:'assistant',content:a[1].reply}); amSpeak(a[1].reply); } if(AMS.chat===C) _amChatRender(); })
+    .then(function(a){ C.busy=false; if(a[0]!==200||a[1].error||!a[1].reply){ C.err=(a[1]&&a[1].error)||'AI javob bermadi.'; } else { C.msgs.push({role:'assistant',content:a[1].reply,uz:a[1].uz||''}); amSpeak(a[1].reply); } if(AMS.chat===C) _amChatRender(); })
     .catch(function(){ C.busy=false; C.err='Internet bilan muammo.'; if(AMS.chat===C) _amChatRender(); });
 }
 // ─── AMERICAN ENGLISH O'YINI OXIRI ───
