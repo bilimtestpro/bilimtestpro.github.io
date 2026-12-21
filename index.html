@@ -1485,7 +1485,7 @@ var INIT_META = [{"topic": "Guruhlash qonuni", "questionsToAsk": 20}, {"topic": 
 
 var SK = 'edutest_v3';
 // APP_VER sw.js dagi CACHE bilan bir xil bo'lishi SHART (sw versiyasini oshirganda buni ham oshiring)
-var APP_VER = 'bilimtest-v198';
+var APP_VER = 'bilimtest-v199';
 (function(){
   try{
     if('serviceWorker' in navigator && navigator.serviceWorker.controller) return; // SW bor - o'zining yangilanish banneri ishlaydi
@@ -2281,11 +2281,12 @@ function getDB() {
   return localGetDB();
 }
 // FAQAT O'QISH uchun (natijani o'zgartirmang!) - bitta vazifa davomida bitta nusxa
-var _dbRo=null;
+// 2026-12-21: nusxa baza matni o'zgarmaguncha saqlanadi (har bosishda 4 MB ni qayta o'qish qotirardi)
+var _dbRo=null, _dbRoRaw=null;
 function getDBro(){
-  if(_dbRo) return _dbRo;
-  _dbRo=localGetDB();
-  setTimeout(function(){ _dbRo=null; },0);
+  var r=dbGetRaw();
+  if(_dbRo&&r===_dbRoRaw) return _dbRo;
+  _dbRo=localGetDB(); _dbRoRaw=r;
   return _dbRo;
 }
 try{ window.addEventListener('storage',function(e){ if(!e.key||e.key===SK) _dbRo=null; }); }catch(e){}
@@ -3963,8 +3964,14 @@ function _teacherTeachesMe(t){
   var schoolOk=_schoolOkFor(ME,t), classOk=!(t.teachClasses&&t.teachClasses.length)||(ME.cls&&t.teachClasses.indexOf(ME.cls)>=0);
   return schoolOk&&classOk;
 }
+var _mssC=null;
 function myStudentSubjects(){
-  var set={}, db=getDBro();
+  var db=getDBro(), ck=ME?(ME.id+'|'+ME.cls+'|'+(ME.schoolId||'')):'';
+  if(_mssC&&_mssC.db===db&&_mssC.k===ck) return _mssC.v.slice();
+  var v=_myStudentSubjects0(db); _mssC={db:db,k:ck,v:v}; return v.slice();
+}
+function _myStudentSubjects0(db){
+  var set={};
   var keepS=_curSubjFilter, keepT=_curTeacherFilter; _curSubjFilter=null; _curTeacherFilter=null;
   try{ getAllQs().forEach(function(q){ if(q.subject) set[q.subject]=1; }); }finally{ _curSubjFilter=keepS; _curTeacherFilter=keepT; }
   if(typeof fcDecks==='function') fcDecks().filter(function(d){return fcDeckVisible(d,true);}).forEach(function(d){ if(d.subject) set[d.subject]=1; });
@@ -4583,7 +4590,7 @@ function recordMastery(db,res,testQs){
     tp.avg=tp.n?tp.avg*(1-MASTERY_ALPHA)+a*MASTERY_ALPHA:a;
     tp.n++; tp.last=now; if(g.subj) tp.subj=g.subj; });
 }
-function myMastery(){ var db=getDB(); return (db.mastery&&ME&&db.mastery[ME.id])||{q:{},t:{}}; }
+function myMastery(){ var db=getDBro(); return (db.mastery&&ME&&db.mastery[ME.id])||{q:{},t:{}}; }
 function myWeakTopics(){ var t=myMastery().t; return Object.keys(t).filter(function(k){return t[k].avg<MASTERY_WEAK;}).sort(function(a,b){return t[a].avg-t[b].avg;}); }
 function myDueQuestionIds(){ var q=myMastery().q, now=Date.now(); return Object.keys(q).filter(function(id){return q[id].due&&q[id].due<=now;}); }
 function renderMasteryAdvice(r){
@@ -6835,7 +6842,10 @@ async function doSubmitTest(){
   if(S.exits){ res.exits=S.exits; res.awaySec=S.awaySec||0; }
   S.lastRes=res;
   var isExam=(S.mode==='exam');
-  if(!isExam && ME && ME.role==='student'){ var pdb=getDB(); recordMastery(pdb,res,S.test); saveDB(pdb); }
+  if(!isExam && ME && ME.role==='student'){ var pdb=getDB(); recordMastery(pdb,res,S.test);
+    // 2026-12-21: mashqdan keyin butun bazani yubormaymiz — faqat o'zlashtirish (mastery) yengil yo'l bilan
+    try{ dbSetRaw(JSON.stringify(pdb)); }catch(e){}
+    pushResultsFast([]).then(function(fr){ if(fr===null) sbPush(getDB()); }); }
   if(isExam){
     // MUHIM
     var db=getDB();
@@ -12163,7 +12173,7 @@ function fcApplySubj(){
   document.getElementById('fc-paste').placeholder=f[2][0]+' - '+f[2][1]+'\n'+f[3][0]+' - '+f[3][1];
   fcRenderRows(); try{ fcPhotoToggle(); }catch(e){}
 }
-function fcDecks(){ return getDB().decks||[]; }
+function fcDecks(){ return getDBro().decks||[]; }
 // 2026-10-18: to'plam o'quvchiga FAQAT ustoz aniq uning sinfiga (shu fan bo'yicha) yasagan bo'lsa chiqadi.
 // Avval ustozning sinf ro'yxati bo'sh bo'lsa (yoki ustoz topilmasa) hamma o'quvchiga ko'rinib qolardi.
 function _teachesMeStrict(t,subj){
@@ -13582,7 +13592,7 @@ function sendReport(){
     var _sp=showPg;
     showPg=function(id){
       var r=_sp.apply(this,arguments);
-      try{ var el=document.getElementById(id); if(el){ el.classList.remove('pg-enter'); void el.offsetWidth; el.classList.add('pg-enter');
+      try{ var el=document.getElementById(id); if(el){ el.classList.remove('pg-enter'); requestAnimationFrame(function(){ el.classList.add('pg-enter'); });
         clearTimeout(el._etEnter); el._etEnter=setTimeout(function(){ el.classList.remove('pg-enter'); },900); } }catch(e){}
       return r;
     };
