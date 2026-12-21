@@ -15748,7 +15748,7 @@ async function _check(idx){
     try{
       var res = await fetch(DB_SERVER + '/q_check', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({reveal: true, items: [{id: q.id, ans: ans.map(function(k){ return q._oi ? q._oi[k] : k; })}]})});
       var j = await res.json(), fx = j && j.fix && j.fix[0];
-      if(j && j.oks) fb = {ok: !!j.oks[0], cor: fx ? _shown(q, fx.correct || []) : [], expl: fx ? (fx.expl || '') : ''};
+      if(j && j.oks) fb = {ok: !!j.oks[0], cor: (fx && !fx.locked) ? _shown(q, fx.correct || []) : [], expl: (fx && !fx.locked) ? (fx.expl || '') : '', locked: !!(fx && fx.locked)};
     }catch(e){}
   }
   if(!fb){ delete S._fb[idx]; try{ showTestToast("Tekshirib bo'lmadi — internetni tekshiring"); }catch(e){} renderQ(); return; }
@@ -15779,7 +15779,8 @@ if(typeof renderQ === 'function'){
           var c1 = fb.cor.indexOf(k) >= 0 ? ['#16a34a', '#dcfce7'] : ans.indexOf(k) >= 0 ? ['#dc2626', '#fee2e2'] : null;
           if(c1){ o.style.setProperty('border-color', c1[0], 'important'); o.style.setProperty('background', c1[1], 'important'); } });
         h = '<div class="qk-fb ' + (fb.ok ? 'ok' : 'no') + '"><b>' + (fb.ok ? "&#10003; To'g'ri!" : "&#10007; Noto'g'ri." + (fb.cor.length ? " To'g'ri javob: " + fb.cor.map(function(k){ return 'ABCDE'[k]; }).join(', ') : '')) + '</b>' +
-          (fb.expl ? '<div class="qk-fbex">' + esc(fb.expl) + '</div>' : '') + '</div>';
+          (fb.expl ? '<div class="qk-fbex">' + esc(fb.expl) + '</div>' : '') +
+          (fb.locked && !fb.ok ? '<div class="qk-fbex">To\'g\'ri javob va izoh shu mavzudan imtihon topshirganingizdan keyin ochiladi.</div>' : '') + '</div>';
       } else if(fb && fb.wait){ h = '<div class="qk-fb">Tekshirilmoqda...</div>'; }
       else if(q.isMulti && ans.length){ h = '<button type="button" class="btn bpu" style="margin-top:10px" onclick="qkCheckNow()">Tekshirish</button>'; }
       if(h){ var d = document.createElement('div'); d.innerHTML = h; box.appendChild(d); math(d); }
