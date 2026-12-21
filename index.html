@@ -566,6 +566,10 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
         <p class="ts tm pro-tip" style="margin-top:10px;text-align:center;line-height:1.5">Umumiy/maktab kompyuteridan foydalansangiz, brauzer parolni saqlashni so'rasa <b>"Hech qachon"</b> yoki <b>"Yo'q, rahmat"</b> tugmasini bosing - shunda boshqa o'quvchi sizning hisobingizdan foydalana olmaydi.</p>
       </div>
       <div id="form-rg" style="display:none">
+        <div id="rg-tmode" class="rg-tmode" style="display:none">
+          <button type="button" data-m="join" onclick="setRegTMode('join')"><b>Ustoz sifatida</b><small>Maktabingiz allaqachon ro'yxatda bo'lsa</small></button>
+          <button type="button" data-m="school" onclick="setRegTMode('school')"><b>Maktab / o'quv markazi</b><small>Mas'ul shaxs maktabni ro'yxatdan o'tkazadi</small></button>
+        </div>
         <div class="fg"><label id="rg-n-lb">Ism Familiya</label><input type="text" id="rg-n" placeholder="Masalan: Abror Karimov"></div>
         <div id="rg-addr-fg" style="display:none">
           <select id="rg-vil" onchange="onVilChange()"><option value="">-- Belgilanmagan --</option></select>
@@ -577,6 +581,7 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
         </div>
         <div id="rg-school-fg" class="fg" style="display:none">
           <label>Maktab *</label>
+          <input type="search" id="rg-school-q" placeholder="Maktab nomini yozib qidiring..." oninput="_fillSchoolSel()" style="display:none;margin-bottom:6px" autocomplete="off">
           <select id="rg-school" onchange="fillStudentClassSel()"><option value="">-- Maktabni tanlang --</option></select>
         </div>
         <div id="rg-cls-fg" class="fg">
@@ -877,14 +882,9 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
     <div id="staff-list"></div>
   </div>
   <div class="card" id="acc-card">
-    <h3 style="margin:0 0 4px">Ustozlar hisoblari (login va parol)</h3>
-    <p class="ts tm" style="margin:0 0 10px">Har ustoz o'z logini bilan kirib, to'g'ridan-to'g'ri o'z bo'limida ishlaydi. Ro'yxatni bir yo'la kiriting &#8212; login va parollar avtomatik yaratiladi, chop etish uchun kartochkalar tayyor bo'ladi.</p>
-    <div class="fg"><label>Ustozlar ro'yxati (har qatorda: Ism Familiya &#8212; fan)</label>
-      <textarea id="acc-rows" rows="6" placeholder="Karimova Aziza &#8212; Matematika&#10;Olimov Jasur, Fizika&#10;Rahimova Dilnoza &#8212; Ingliz tili"></textarea></div>
-    <div class="fx" style="gap:8px;flex-wrap:wrap;align-items:center">
-      <button class="btn bpu" onclick="accBulkPreview()">Hisoblar yaratish</button>
-      <label class="btn bg" style="cursor:pointer;margin:0">Excel / CSV fayldan<input type="file" id="acc-file" accept=".xlsx,.xls,.csv,.txt" style="display:none" onchange="accFile(this)"></label>
-    </div>
+    <h3 style="margin:0 0 4px">Maktabingiz ustozlari</h3>
+    <p class="ts tm" style="margin:0 0 10px">Ustozlar o'zlari ro'yxatdan o'tadi: saytda <b>Ustoz &#8594; Ro'yxatdan o'tish &#8594; Ustoz sifatida</b> ni tanlab, maktabingizni belgilaydi. Siz bu yerda bir bosishda tasdiqlaysiz &#8212; tasdiqlanmagan odam maktab ma'lumotlarini ko'ra olmaydi.</p>
+    <div id="acc-pend"></div>
     <div id="acc-msg"></div>
     <div id="acc-conv"></div>
     <div class="fg" style="margin-top:14px"><input type="search" id="acc-q" placeholder="Ustozni qidirish..." oninput="renderAccList()"></div>
@@ -1599,7 +1599,7 @@ function _sessionExpired(){
   }
 }
 var _AUTH_HOSTS=/^https:\/\/[^\/]*\.(?:nip\.io|duckdns\.org)(?::\d+)?(?=\/)/;
-var _AUTH_PATHS=/^\/(?:school\/teachers_bulk|school\/convert_profiles|school\/teacher_reset|school\/teacher_disable|auth\/change_pass|tg_link_start|tg_link_status|db_get|db_save|result_add|ai_check|parse|parse_batch|parse_batch_start|parse_batch_status\/[^\/?#]+|extract_batch_start|convert_emfs|compose_parts|parse_document|parse_image|eng_generate|practice_generate|mock_set|mock_practice|mock_grade_writing|generate_test_start|generate_test_status\/[^\/?#]+|upload_image|notify_teacher|notify_teacher_status|parent_link_create|report_issue|r2_stats|send_email_smtp|ms_draft_gen|ms_drafts|ms_bank_save|vocab_image|auth\/contact|grade_submit|q_check|qs_full|am_chat|stt|my_stats)(?:[?#]|$)/;
+var _AUTH_PATHS=/^\/(?:school\/teacher_approve|school\/teachers_bulk|school\/convert_profiles|school\/teacher_reset|school\/teacher_disable|auth\/change_pass|tg_link_start|tg_link_status|db_get|db_save|result_add|ai_check|parse|parse_batch|parse_batch_start|parse_batch_status\/[^\/?#]+|extract_batch_start|convert_emfs|compose_parts|parse_document|parse_image|eng_generate|practice_generate|mock_set|mock_practice|mock_grade_writing|generate_test_start|generate_test_status\/[^\/?#]+|upload_image|notify_teacher|notify_teacher_status|parent_link_create|report_issue|r2_stats|send_email_smtp|ms_draft_gen|ms_drafts|ms_bank_save|vocab_image|auth\/contact|grade_submit|q_check|qs_full|am_chat|stt|my_stats)(?:[?#]|$)/;
 (function(){
   var origFetch=window.fetch.bind(window);
   window.fetch=function(input,init){
@@ -3200,9 +3200,15 @@ function schoolClassList(maktab){
 }
 function _fillSchoolSel(){
   var fg=document.getElementById('rg-school-fg'), sel=document.getElementById('rg-school'); if(!fg||!sel) return;
-  var list=(authRole==='student')?schoolOwnersList():[];
-  if(list.length<2){ fg.style.display='none'; sel.innerHTML='<option value=""></option>'; return; }   // bitta maktab: so'ralmaydi
-  var cur=sel.value;
+  var join=authRole==='teacher'&&_rgTMode()==='join';
+  var list=(authRole==='student'||join)?schoolOwnersList():[];
+  var qi=document.getElementById('rg-school-q');
+  if(!join&&list.length<2){ fg.style.display='none'; if(qi) qi.style.display='none'; sel.innerHTML='<option value=""></option>'; return; }   // bitta maktab: so'ralmaydi
+  if(join&&!list.length){ fg.style.display='block'; if(qi) qi.style.display='none'; sel.innerHTML='<option value="">Hali birorta maktab ro\'yxatdan o\'tmagan</option>'; return; }
+  if(qi) qi.style.display=list.length>6?'block':'none';
+  var q=qi?String(qi.value||'').toLowerCase().trim():'';
+  if(q) list=list.filter(function(u){ return String(u.maktab||u.name||'').toLowerCase().indexOf(q)>=0; });
+  var cur=sel.value||(list.length===1?list[0].id:'');
   list.sort(function(a,b){ return String(a.maktab||a.name).localeCompare(String(b.maktab||b.name),'uz'); });
   sel.innerHTML='<option value="">-- Maktabni tanlang --</option>'+list.map(function(u){ return '<option value="'+_cEsc(u.id)+'"'+(u.id===cur?' selected':'')+'>'+_cEsc(u.maktab||u.name||'Maktab')+'</option>'; }).join('');
   fg.style.display='block';
@@ -3455,8 +3461,21 @@ function goAuth(role){
     var el=document.getElementById(id);
     if(el) el.setAttribute('name','f_'+_rndSuffix+'_'+id);
   });
+  var _tm=document.getElementById('rg-tmode'); if(_tm) _tm.style.display=isT?'grid':'none';
+  if(isT) setRegTMode(_rgTMode()||'join');
   showAuthTab('li');
   showPg('pg-auth');
+}
+function _rgTMode(){ return window._rgTM||''; }
+function setRegTMode(m){
+  window._rgTM=m; var join=m==='join';
+  Array.prototype.forEach.call(document.querySelectorAll('#rg-tmode button'),function(b){ b.classList.toggle('on',b.getAttribute('data-m')===m); });
+  var nl=document.getElementById('rg-n-lb'); if(nl) nl.textContent=join?'Ism Familiya':"Mas'ul shaxs: ism va familiya";
+  document.getElementById('rg-maktab-fg').style.display=join?'none':'block';
+  document.getElementById('rg-subj-fg').style.display=join?'block':'none';
+  var el=document.getElementById('rg-email-lb'); if(el) el.textContent=join?'Email (ixtiyoriy)':'Email';
+  _fillSchoolSel();
+  if(!join){ document.getElementById('rg-school-fg').style.display='none'; var qi=document.getElementById('rg-school-q'); if(qi) qi.style.display='none'; }
 }
 function onVilChange(){
   var vil=document.getElementById('rg-vil').value;
@@ -3490,6 +3509,7 @@ async function doLogin(){
   var srv=await serverLogin(u,p,authRole);
   if(srv && !srv.ok){
     if(srv.status===403 && srv.error==='not_approved') showErr("Hisobingiz hali admin tomonidan tasdiqlanmagan. Iltimos, kuting yoki admin bilan boglaning.");
+    else if(srv.status===403 && srv.error==='not_approved_school') showErr("Maktabingiz mas'uli hali tasdiqlamadi. Tasdiqlashini kuting &#8212; tasdiqlangach shu login va parol bilan kirasiz.");
     else if(srv.status===403 && srv.error==='disabled') showErr("Bu hisob maktab mas'uli tomonidan to'xtatilgan. Mas'ulga murojaat qiling.");
     else if(srv.status===429) showErr("Juda ko'p noto'g'ri urinish. Bir necha daqiqadan so'ng qayta urinib ko'ring.");
     else showErr("Login yoki parol noto'g'ri!");
@@ -3539,13 +3559,16 @@ async function doRegister(){
   if(!name){showErr("Ism familiya kiriting!");return;}
   if(!user){showErr("Login kiriting!");return;}
   if(!pass){showErr("Parol kiriting!");return;}
-  if(authRole==='teacher'&&!maktab){showErr("Maktab nomini kiriting!");return;}
-  var _schList=authRole==='student'?schoolOwnersList():[], schoolId=(document.getElementById('rg-school')||{}).value||'';
+  var _join=authRole==='teacher'&&_rgTMode()==='join';
+  if(authRole==='teacher'&&!_join&&!maktab){showErr("Maktab nomini kiriting!");return;}
+  var _schList=(authRole==='student'||_join)?schoolOwnersList():[], schoolId=(document.getElementById('rg-school')||{}).value||'';
   if(_schList.length===1) schoolId=_schList[0].id;
   if(authRole==='student'&&_schList.length>1&&!schoolId){showErr("Maktabingizni tanlang!");return;}
+  if(_join&&!schoolId){showErr("Maktabingizni ro'yxatdan tanlang! Agar maktabingiz ro'yxatda bo'lmasa, avval maktab mas'uli uni ro'yxatdan o'tkazishi kerak.");return;}
+  if(_join&&!subj){showErr("Qaysi fandan dars berishingizni tanlang!");return;}
   if(authRole==='student'&&!cls){showErr("Sinf tanlang!");return;}
   var _phTyped=(document.getElementById('rg-phone').value||'').trim();
-  if(authRole==='teacher'&&!email){showErr("Email kiriting! Parolni unutsangiz va admin xabarlari shu emailga yuboriladi.");return;}
+  if(authRole==='teacher'&&!_join&&!email){showErr("Email kiriting! Parolni unutsangiz va admin xabarlari shu emailga yuboriladi.");return;}
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showErr("Email noto'g'ri formatda!");return;}
   if(_phTyped&&!_rgV.ptok){showErr("Telefon raqam kiritilgan — uni Telegram orqali tasdiqlang (\"Telegram orqali tasdiqlash\" tugmasi) yoki raqamni o'chirib qo'ying (telefon ixtiyoriy).");return;}
   if(email&&(!_rgV.etok||_rgV.email!==email.toLowerCase())){showErr("Emailni tasdiqlang: \"Kod yuborish\" ni bosing va kelgan kodni kiriting (yoki emailni o'chirib qo'ying — o'quvchiga ixtiyoriy).");return;}
@@ -3553,7 +3576,7 @@ async function doRegister(){
   var dup=db.users.filter(function(x){return x.login===user;});
   if(dup.length){showErr("Bu login band! Boshqa login tanlang.");return;}
   // MUHIM: endi maxfiy kod tizimi YOQ - uning ornini admin tasdigi
-  var nu={id:'u'+Date.now(),role:authRole,name:name,login:user,pass:pass,cls:cls,subject:subj,school:authRole==='teacher',email:email,teachClasses:tclasses,myClasses:tclasses,viloyat:vil,tuman:tum,maktab:maktab,schoolId:schoolId,plan:'free',approved:(authRole!=='teacher'),usage:{month:curMonthKey(),images:0,pages:0,questions:0}};
+  var nu={id:'u'+Date.now(),role:authRole,name:name,login:user,pass:pass,cls:cls,subject:subj,school:authRole==='teacher'&&!_join,mode:_join?'join':'',email:email,teachClasses:tclasses,myClasses:tclasses,viloyat:vil,tuman:tum,maktab:maktab,schoolId:schoolId,plan:'free',approved:(authRole!=='teacher'),usage:{month:curMonthKey(),images:0,pages:0,questions:0}};
   nu.phone=_rgV.ptok?_rgV.phone:''; nu.tgId=_rgV.ptok?_rgV.tg:''; nu.email=_rgV.etok?_rgV.email:'';
   // ro'yxatdan o'tish SERVERDA (baza endi kirmaganlarga parollarsiz
   var reg=null;
@@ -3563,13 +3586,20 @@ async function doRegister(){
     if(rr.status===409){ if(await _rgTryLogin(user,pass,email)) return; showErr("Bu login band! Boshqa login tanlang.");return;}
     if(rr.status===429){showErr("Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring.");return;}
     if(rr.status===400){ var _eb={}; try{ _eb=await rr.clone().json(); }catch(e){}
-      if(_eb.error==='school_required'){ _fillSchoolSel(); showErr("Maktabingizni tanlang!"); return; } }
+      if(_eb.error==='school_required'){ _fillSchoolSel(); showErr("Maktabingizni tanlang!"); return; }
+      if(_eb.error==='subject_required'){ showErr("Qaysi fandan dars berishingizni tanlang!"); return; }
+      if(_eb.error){ showErr(_cEsc(_eb.error)); return; } }
     if(rr.ok) reg=await rr.json();
     else if(rr.status!==404){showErr("Serverda xato. Qaytadan urinib ko'ring.");return;}
   }catch(e){ showErr("&#x26A0;&#xFE0F; Server bilan bog'lanib bo'lmadi. Internetni tekshiring."); return; }
   if(reg && reg.ok){
     _authToken=reg.token||null;
     try{ await syncFromCloud(); }catch(e){}
+    if(!reg.approved&&reg.join){
+      showAuthTab('li');
+      document.getElementById('auth-err').innerHTML='<div class="alt as mt8">&#x2705; So\'rovingiz maktabingiz mas\'uliga yuborildi. Mas\'ul tasdiqlagach, shu login va parol bilan kirasiz.</div>';
+      return;
+    }
     if(!reg.approved){
       showAuthTab('li');
       document.getElementById('auth-err').innerHTML='<div class="alt as mt8">&#x2705; Ma\'lumotlaringiz adminga jo\'natildi! Admin tasdiqlagandan keyin tizimga kirishingiz mumkin bo\'ladi. Admin tasdiqlagach (yoki rad etsa), natija <b>'+email+'</b> manziliga xabar qilinadi.</div>';
@@ -3599,7 +3629,7 @@ async function doRegister(){
 
 // ── Umumiy hisob (maktab/markaz): ichida ustoz profillari (faqat ism-familiya) ──
 function _ownerOf(u){ if(!u) return null; if(!u.parentId) return u; return (getDB().users||[]).filter(function(x){return x.id===u.parentId;})[0]||u; }
-function staffProfiles(owner){ return (getDB().users||[]).filter(function(x){ return x.parentId===owner.id && x.role==='teacher'; }); }
+function staffProfiles(owner){ return (getDB().users||[]).filter(function(x){ return x.parentId===owner.id && x.role==='teacher' && x.approved!==false; }); }
 function _needStaffPick(){ return !!ME&&ME.role==='teacher'&&!ME.parentId&&!window._staffChosen&&(!!ME.school||staffProfiles(ME).length>0); }
 function showStaffPicker(){
   if(!ME||ME.role!=='teacher') return;
@@ -15131,6 +15161,12 @@ document.addEventListener('DOMContentLoaded',function(){ if(!_tgpUrl||_tgpUrl.o.
 .acc-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff}
 .acc-row .nm{flex:1;min-width:160px}.acc-row.off{opacity:.55}
 .acc-row .lg{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#1d4ed8}
+.acc-pend{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.rg-tmode{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.rg-tmode button{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;border:1.5px solid #e2e8f0;background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit}
+.rg-tmode button small{color:#64748b;font-size:12px;line-height:1.3}
+.rg-tmode button.on{border-color:#1d4ed8;background:#eff6ff}
+@media(max-width:420px){.rg-tmode{grid-template-columns:1fr}}
 @media print{body *{visibility:hidden!important}#acc-cards,#acc-cards *{visibility:visible!important}#acc-cards{position:absolute;left:0;top:0;width:100%}.acc-cards{grid-template-columns:repeat(3,1fr)}}
 </style>
 <script id="acc-js">
@@ -15200,12 +15236,28 @@ function accDownload(kind){
   var csv='\ufeff'+[head].concat(rows).map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(','); }).join('\r\n');
   var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download='ustozlar_loginlari.csv'; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); },500);
 }
+function accApprove(id,ok){
+  var u=(getDBro().users||[]).filter(function(x){return x.id===id;})[0]; if(!u) return;
+  if(!ok&&!confirm((u.name||'')+' so\'rovi rad etilsinmi?')) return;
+  fetch(DB_SERVER+'/school/teacher_approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,ok:!!ok})}).then(function(r){ return r.json(); }).then(function(j){
+    if(!j||!j.ok){ alert((j&&j.error)||'Xatolik'); return; }
+    try{ showTestToast(ok?'Ustoz tasdiqlandi':'So\'rov rad etildi'); }catch(e){} _accResync();
+  }).catch(function(){ alert('Internet bilan bog\'lanib bo\'lmadi.'); });
+}
+function renderAccPending(){
+  var host=document.getElementById('acc-pend'); if(!host||!ME) return;
+  var pend=(getDBro().users||[]).filter(function(u){ return u&&u.parentId===ME.id&&u.role==='teacher'&&u.approved===false; });
+  host.innerHTML=pend.length?'<div class="acc-pend"><b>Tasdiqlash kutayotgan ustozlar ('+pend.length+')</b>'+pend.map(function(u){
+    return '<div class="acc-row"><div class="nm"><b>'+_cEsc(u.name||'')+'</b><div class="ts tm">'+_cEsc(subjName(u.subject)||'')+' &#183; <span class="lg">'+_cEsc(u.login||'')+'</span></div></div>'+
+      '<button class="btn bpu bsm" onclick="accApprove(\''+_cEsc(u.id)+'\',true)">Tasdiqlash</button><button class="btn bg bsm" onclick="accApprove(\''+_cEsc(u.id)+'\',false)">Rad etish</button></div>'; }).join('')+'</div>':'';
+}
 function renderAccList(){
+  try{ renderAccPending(); }catch(e){}
   var host=document.getElementById('acc-list'), conv=document.getElementById('acc-conv'); if(!host||!ME) return;
   var q=((document.getElementById('acc-q')||{}).value||'').toLowerCase().trim();
-  var all=(getDBro().users||[]).filter(function(u){ return u&&u.parentId===ME.id&&u.role==='teacher'; });
+  var all=(getDBro().users||[]).filter(function(u){ return u&&u.parentId===ME.id&&u.role==='teacher'&&u.approved!==false; });
   var prof=all.filter(function(u){ return !u.login; });
-  conv.innerHTML=prof.length?'<div class="alt aw mt8">'+prof.length+' ta ustozda hali shaxsiy login yo\'q (eski profil). Ularga login-parol bering &#8212; testlari va natijalari o\'zida qoladi.<br><button class="btn bpu bsm mt8" onclick="accConvert()">Hammasiga login-parol yaratish</button></div>':'';
+  conv.innerHTML=prof.length?'<div class="ts tm mt8">'+prof.length+' ta eski profilda shaxsiy login yo\'q. <a href="#" onclick="accConvert();return false">Ularga login-parol berish</a> (testlari va natijalari o\'zida qoladi).</div>':'';
   var list=all.filter(function(u){ return !q||String(u.name||'').toLowerCase().indexOf(q)>=0||String(u.login||'').toLowerCase().indexOf(q)>=0; })
     .sort(function(a,b){ return String(a.name||'').localeCompare(String(b.name||'')); });
   host.innerHTML=list.map(function(u){
