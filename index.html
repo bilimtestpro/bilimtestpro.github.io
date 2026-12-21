@@ -755,6 +755,8 @@ html[data-px=night] #tab-rg.on{background:#7a4fd6!important;color:#fff!important
     .rk-tn{font-size:28px;font-weight:800;color:#1d4ed8}.rk-tn small{font-size:15px;color:#6b7280;font-weight:600}
     .rk-sec{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px 14px;margin-top:12px}
     .rk-chip{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+    .rk-tg{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:12px 14px;margin-top:12px}
+    .rk-tg.ok{background:#f0fdf4;border-color:#bbf7d0;font-size:14px}
     .rk-bar-row{display:grid;grid-template-columns:minmax(70px,30%) 1fr auto;gap:8px;align-items:center;margin-top:8px;font-size:14px}
     .rk-bar-row.me .rk-bl{font-weight:800;color:#1d4ed8}
     .rk-bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1485,7 +1487,7 @@ var INIT_META = [{"topic": "Guruhlash qonuni", "questionsToAsk": 20}, {"topic": 
 
 var SK = 'edutest_v3';
 // APP_VER sw.js dagi CACHE bilan bir xil bo'lishi SHART (sw versiyasini oshirganda buni ham oshiring)
-var APP_VER = 'bilimtest-v199';
+var APP_VER = 'bilimtest-v200';
 (function(){
   try{
     if('serviceWorker' in navigator && navigator.serviceWorker.controller) return; // SW bor - o'zining yangilanish banneri ishlaydi
@@ -1583,7 +1585,7 @@ function _sessionExpired(){
   }
 }
 var _AUTH_HOSTS=/^https:\/\/[^\/]*\.(?:nip\.io|duckdns\.org)(?::\d+)?(?=\/)/;
-var _AUTH_PATHS=/^\/(?:db_get|db_save|result_add|ai_check|parse|parse_batch|parse_batch_start|parse_batch_status\/[^\/?#]+|extract_batch_start|convert_emfs|compose_parts|parse_document|parse_image|eng_generate|practice_generate|mock_set|mock_practice|mock_grade_writing|generate_test_start|generate_test_status\/[^\/?#]+|upload_image|notify_teacher|notify_teacher_status|parent_link_create|report_issue|r2_stats|send_email_smtp|ms_draft_gen|ms_drafts|ms_bank_save|vocab_image|auth\/contact|grade_submit|q_check|qs_full|am_chat|stt|my_stats)(?:[?#]|$)/;
+var _AUTH_PATHS=/^\/(?:tg_link_start|tg_link_status|db_get|db_save|result_add|ai_check|parse|parse_batch|parse_batch_start|parse_batch_status\/[^\/?#]+|extract_batch_start|convert_emfs|compose_parts|parse_document|parse_image|eng_generate|practice_generate|mock_set|mock_practice|mock_grade_writing|generate_test_start|generate_test_status\/[^\/?#]+|upload_image|notify_teacher|notify_teacher_status|parent_link_create|report_issue|r2_stats|send_email_smtp|ms_draft_gen|ms_drafts|ms_bank_save|vocab_image|auth\/contact|grade_submit|q_check|qs_full|am_chat|stt|my_stats)(?:[?#]|$)/;
 (function(){
   var origFetch=window.fetch.bind(window);
   window.fetch=function(input,init){
@@ -4743,12 +4745,38 @@ function _rkBars(rows,hl){
   return rows.map(function(r){ var v=Math.max(0,Math.min(100,r.val));
     return '<div class="rk-bar-row'+(r.label===hl?' me':'')+'"><div class="rk-bl">'+_cEsc(r.label)+'</div><div class="rk-bt"><div style="width:'+Math.max(3,v)+'%;background:'+(r.label===hl?'#1d4ed8':'#93c5fd')+'"></div></div><div class="rk-bv">'+Math.round(v)+'%'+(r.sub?'<small> '+_cEsc(r.sub)+'</small>':'')+'</div></div>'; }).join('');
 }
+// ─── 2026-12-21: Telegramni bir bosishda ulash (reyting xabarlari uchun) ───
+var _rkTgT=null;
+function _rkTgCard(){
+  if(!ME||ME.role!=='student') return '';
+  if(ME.tgId) return '<div class="rk-tg ok"><i class="tg-logo"></i><span><b>Telegram ulangan.</b> Reytingingiz o\'zgarsa, botga qisqa xabar keladi.</span></div>';
+  return '<div class="rk-tg"><div style="flex:1;min-width:200px"><b>Telegramga xabar olish</b><div class="ts tm" style="margin-top:3px">Reytingda ko\'tarilsangiz yoki kimdir yetib kelsa, Telegramga qisqa xabar keladi — kuniga ko\'pi bilan bitta.</div><div id="rk-tg-st" class="ts" style="margin-top:6px"></div></div>'+
+    '<button type="button" class="btn bpu" onclick="rkTgLink()"><i class="tg-logo"></i>Ulash</button></div>';
+}
+function rkTgLink(){
+  var st=document.getElementById('rk-tg-st'); if(st){ st.style.color='#6b7280'; st.textContent='Havola tayyorlanmoqda...'; }
+  fetch(DB_SERVER+'/tg_link_start',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(function(r){ return r.json().then(function(j){ return [r.status,j]; }); }).then(function(a){
+    var j=a[1]; if(!j||!j.url){ if(st){ st.style.color='#dc2626'; st.textContent=(j&&j.error)||'Xatolik, qayta urinib ko\'ring.'; } return; }
+    if(st){ st.style.color='#1d4ed8'; st.innerHTML='Telegram ochildi — botda <b>Start</b> tugmasini bosing. Ochilmasa: <a href="'+_cEsc(j.url)+'" target="_blank" rel="noopener">shu yerni bosing</a>'; }
+    try{ var w=window.open(j.url,'_blank'); if(!w) location.href=j.url; }catch(e){ location.href=j.url; }
+    clearInterval(_rkTgT); var n=0;
+    _rkTgT=setInterval(function(){
+      if(++n>300){ clearInterval(_rkTgT); return; }
+      if(document.hidden) return;
+      fetch(DB_SERVER+'/tg_link_status?code='+encodeURIComponent(j.code)).then(function(r){ return r.json(); }).then(function(s){
+        if(s&&s.st==='ok'){ clearInterval(_rkTgT); ME.tgId=1; try{ var db=getDB(); var u=(db.users||[]).find(function(x){return x.id===ME.id;}); if(u){ u.tgId=1; dbSetRaw(JSON.stringify(db)); } }catch(e){} try{ _rkRender(_rankData||{}); }catch(e){} try{ showTestToast('Telegram ulandi!'); }catch(e){} }
+        else if(s&&s.st==='expired'){ clearInterval(_rkTgT); var e2=document.getElementById('rk-tg-st'); if(e2){ e2.style.color='#dc2626'; e2.textContent='Havola eskirdi — «Ulash»ni qayta bosing.'; } }
+      }).catch(function(){});
+    },2000);
+  }).catch(function(){ if(st){ st.style.color='#dc2626'; st.textContent='Internet bilan bog\'lanib bo\'lmadi.'; } });
+}
 function _rkRender(d){
   var el=document.getElementById('st-rank-body'); if(!el) return;
-  if(!d||!d.has){ el.innerHTML='<div class="rk-empty"><b>Hali reyting yo\'q</b><div class="ts tm" style="margin-top:6px">Ustoz testlarini <b>Imtihon</b> rejimida topshirsangiz, darajangiz va sinfdagi o\'rningiz shu yerda chiqadi.</div></div>'; return; }
+  if(!d||!d.has){ el.innerHTML='<div class="rk-empty"><b>Hali reyting yo\'q</b><div class="ts tm" style="margin-top:6px">Ustoz testlarini <b>Imtihon</b> rejimida topshirsangiz, darajangiz va sinfdagi o\'rningiz shu yerda chiqadi.</div></div>'+_rkTgCard(); return; }
   var lv=_rkLevel(d.avg), c=d['class']||{}, h='';
   h+='<div class="rk-level" style="border-color:'+lv.color+'"><div class="rk-lv-num" style="color:'+lv.color+'">'+Math.round(d.avg)+'%</div><div><div class="rk-lv-name" style="color:'+lv.color+'">'+lv.name+'</div><div class="ts tm">'+d.n+' ta imtihon bo\'yicha o\'rtacha'+(lv.next?' · "'+lv.next[1]+'" darajasigacha '+Math.max(0,Math.ceil(lv.next[0]-d.avg))+'%':'')+'</div></div></div>';
   h+=_rkMotiv(d);
+  h+=_rkTgCard();
   h+='<div class="rk-tiles"><div class="rk-tile"><div class="rk-tn">'+c.rank+'<small>/'+c.total+'</small></div><div class="ts tm">Sinfda ('+_cEsc(d.cls||'')+')</div></div>';
   if(d.parallel) h+='<div class="rk-tile"><div class="rk-tn">'+d.parallel.rank+'<small>/'+d.parallel.total+'</small></div><div class="ts tm">'+d.parallel.grade+'-sinflar orasida</div></div>';
   if(d.school) h+='<div class="rk-tile"><div class="rk-tn">'+d.school.rank+'<small>/'+d.school.total+'</small></div><div class="ts tm">Maktabda</div></div>';
